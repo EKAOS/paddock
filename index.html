@@ -1238,7 +1238,7 @@ const uniq=()=>Object.keys(S.col).length;
 const total=()=>Object.values(S.col).reduce((a,b)=>a+b,0);
 
 /* ---------- notes de mise à jour ---------- */
-const PATCHES=[{"title": "La Série 02 arrive", "d": "2026-11-24", "v": "cd02", "sum": "Compte à rebours lancé : la Série 02 sort le dimanche 30 novembre à 21 h.", "items": ["Un compte à rebours sur l'écran des paquets jusqu'à la sortie de la Série 02, le 30 novembre à 21 h", "Offre exceptionnelle de fin de Série 01 : 200 paquets pour 10 pistons, une fois par compte, jusqu'au 30 novembre à 21 h", "Achetez les voitures qui vous manquent : 2 500 pistons la carte, depuis sa fiche"]}];
+const PATCHES=[{"title": "La Série 02 arrive", "d": "2026-11-24", "v": "cd02", "sum": "Compte à rebours lancé : la Série 02 sort le lundi 30 novembre à 21 h.", "items": ["Un compte à rebours sur l'écran des paquets jusqu'à la sortie de la Série 02, le 30 novembre à 21 h", "Offre exceptionnelle de fin de Série 01 : 200 paquets pour 10 pistons, une fois par compte, jusqu'au 30 novembre à 21 h", "Achetez les voitures qui vous manquent : 2 500 pistons la carte, depuis sa fiche"]}];
 const PKEY_SEEN="paddock-patch-seen";
 function patchSeen(){try{return localStorage.getItem(PKEY_SEEN)===PATCHES[0].v}catch(e){return true}}
 function markPatchSeen(){try{localStorage.setItem(PKEY_SEEN,PATCHES[0].v)}catch(e){}}
@@ -2009,7 +2009,7 @@ setInterval(()=>{try{if(!offOn()||S.loggedOut||!tutoDone()||!patchPopSeen()||doc
  if(offSeenToday())return;offModal()}catch(e){}},2000);
 function offSeenToday(){try{return localStorage.getItem("paddock-offs1")===new Date().toDateString()}catch(e){return true}}
 function s2cdHTML(){if(Date.now()>S2_AT+864e5)return"";const t=s2cdTxt();
- return`<div class="s2cd" id="s2cd"><div class="s2cd-k">✦ La Série 02 arrive</div><div class="s2cd-t">${t?t.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join(""):'<div class="s2cd-now">C\'est l\'heure ! La mise à jour arrive dans quelques instants…</div>'}</div><div class="s2cd-s">Dimanche 30 novembre à 21 h · 2 150 nouvelles voitures, un nouveau paquet et des surprises</div></div>`}
+ return`<div class="s2cd" id="s2cd"><div class="s2cd-k">✦ La Série 02 arrive</div><div class="s2cd-t">${t?t.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join(""):'<div class="s2cd-now">C\'est l\'heure ! La mise à jour arrive dans quelques instants…</div>'}</div><div class="s2cd-s">Lundi 30 novembre à 21 h · 2 150 nouvelles voitures, un nouveau paquet et des surprises</div></div>`}
 setInterval(()=>{const el=document.getElementById("s2cd");if(!el)return;const t=s2cdTxt(),bs=el.querySelectorAll(".s2cd-t b");if(t&&bs.length===4)t.forEach(([v],i)=>{if(bs[i].textContent!==String(v))bs[i].textContent=v});else if(!t&&bs.length)el.outerHTML=s2cdHTML()},1000);
 V.packs=()=>{refillPacks();const tz=teaser(),td=tdyList(),nt=td.filter(x=>x.todo).length,fd="";return`${installBar()}<div class="packview hx">
  <div class="heye">Série 01</div><h1>Ouvrir un paquet</h1>
