@@ -204,6 +204,8 @@
         U.season = ss ? Object.assign({}, ss, { until: T(ss.until), top: (ss.top || []).map(p => ({ u: absorb(p), pts: p.pts, w: p.w, g: p.g, r: p.r, me: p.me })) }) : null;
         U.rank = rk.map(p => { absorb(p); return p; });
         U.lrank = (lr || []).map(p => ({ u: absorb(p), w: p.w, g: p.g, me: p.me }));
+      } else if (v === "pantheon") {
+        const c = myComp(); U.pantheon = await rpc(c.s1 || c.s2 ? "claim_complete" : "get_pantheon");
       } else if (v === "mod") {
         const [ml, rp, ch] = await Promise.all([rpc("mod_list", { q: "" }), rpc("get_reports").catch(() => []), isAdminMe() ? rpc("cheat_list").catch(() => null) : null]);
         if (ch) U.cheats = ch;
@@ -222,6 +224,9 @@
   const flushViews = () => { const k = Object.keys(VC); if (!k.length || !S || !S.user) return; const v = {}; k.forEach(x => { v[x] = Math.min(50, VC[x]); delete VC[x]; }); rpc("log_views", { v }).catch(() => {}); };
   setInterval(flushViews, 60000); window.paddockFlushViews = flushViews;
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushViews(); });
+  // entrée au Panthéon dès que la collection d'une série est complète
+  const _compCheck = window.compCheck, pthSent = {};
+  window.compCheck = function () { _compCheck(); try { const c = myComp(); ["s1", "s2"].forEach(k => { if (c[k] && !pthSent[k]) { pthSent[k] = 1; rpc("claim_complete").then(p => { U.pantheon = p; }).catch(() => {}); } }); } catch (e) {} };
   const _go = window.go;
   window.go = function (v) { _go(v); if (S && S.user) loadFor(v); };
 

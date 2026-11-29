@@ -2619,3 +2619,41 @@ begin
 end $$;
 revoke all on function public.cheat_delete(text) from public, anon;
 grant execute on function public.cheat_delete(text) to authenticated;
+
+-- =====================================================================
+--  Panthéon : ceux qui ont toutes les cartes d'une série, dans l'ordre d'arrivée
+-- =====================================================================
+create table if not exists public.pantheon (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  serie smallint not null check (serie in (1, 2)),
+  done_at timestamptz not null default now(),
+  primary key (user_id, serie)
+);
+alter table public.pantheon enable row level security;
+
+-- vérifie la collection du joueur et l'inscrit (une seule fois par série)
+create or replace function public.claim_complete() returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); a int; b int; ta int; tb int;
+begin
+  if u is null then raise exception 'Connectez-vous.'; end if;
+  select count(*) filter (where card_id < 4327), count(*) filter (where card_id >= 4327) into a, b from inventory where user_id = u and n > 0;
+  select count(*) filter (where id < 4327), count(*) filter (where id >= 4327) into ta, tb from cards;
+  if a >= ta then insert into pantheon(user_id, serie) values (u, 1) on conflict do nothing; end if;
+  if b >= tb and tb > 0 then insert into pantheon(user_id, serie) values (u, 2) on conflict do nothing; end if;
+  return get_pantheon();
+end $$;
+
+create or replace function public.get_pantheon() returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    's1', coalesce((select jsonb_agg(jsonb_build_object('n', p.username, 'at', x.done_at) order by x.done_at) from (select * from pantheon where serie = 1 order by done_at limit 200) x join profiles p on p.id = x.user_id and not p.banned), '[]'::jsonb),
+    's2', coalesce((select jsonb_agg(jsonb_build_object('n', p.username, 'at', x.done_at) order by x.done_at) from (select * from pantheon where serie = 2 order by done_at limit 200) x join profiles p on p.id = x.user_id and not p.banned), '[]'::jsonb),
+    'n1', (select count(*) from pantheon where serie = 1), 'n2', (select count(*) from pantheon where serie = 2));
+$$;
+revoke all on function public.claim_complete(), public.get_pantheon() from public, anon;
+grant execute on function public.claim_complete(), public.get_pantheon() to authenticated;
+
+-- les joueurs déjà complets au moment de la sortie entrent tout de suite (date de leur dernière carte inconnue : date du jour)
+insert into pantheon(user_id, serie)
+select i.user_id, 1 from inventory i where i.n > 0 and i.card_id < 4327 group by i.user_id
+having count(*) >= (select count(*) from cards where id < 4327)
+on conflict do nothing;
