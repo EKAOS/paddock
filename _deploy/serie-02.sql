@@ -2571,3 +2571,18 @@ begin
   perform _push_send(new.user_id, new.body);
   return new;
 end $$;
+
+-- =====================================================================
+--  Actions rapides payantes : « Tout ouvrir » et « Tout fusionner » coûtent 50 pistons
+-- =====================================================================
+create or replace function public.pay_quick(k text) returns int language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); c int;
+begin
+  if u is null then raise exception 'Connectez-vous.'; end if;
+  if k not in ('open', 'fuse') then raise exception 'Action inconnue.'; end if;
+  update wallets set coins = coins - 50 where user_id = u and coins >= 50 returning coins into c;
+  if not found then raise exception 'Il faut 50 pistons.'; end if;
+  return c;
+end $$;
+revoke all on function public.pay_quick(text) from public, anon;
+grant execute on function public.pay_quick(text) to authenticated;

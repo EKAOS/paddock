@@ -601,7 +601,9 @@
       const r = await rpc("claim_advent_bonus"); blip(880); S.advB = true;
       if (r.card != null && CARS[r.card]) { U.reveal = packOrder([{ id: r.card, new: r.new, holo: false }]); _go("reveal"); sync().catch(() => {}); }
     }),
-    openall: async () => { if (!(S.packs > 1)) return; askTilt(); buzz([20, 40, 20]); const n = Math.min(S.packs, 10);
+    openall: async () => { if (!(S.packs > 1)) return; if (S.coins < QUICK_COST) return toast(`Il faut ${QUICK_COST} pistons pour tout ouvrir d'un coup.`);
+      try { const c = await rpc("pay_quick", { k: "open" }); if (typeof c === "number") S.coins = c; } catch (e) { return toast(e.message); }
+      askTilt(); buzz([20, 40, 20]); const n = Math.min(S.packs, 10);
       for (let i = 0; i < n; i++) { openKind("normal").catch(x => toast(x.message)); await wait(140); } },
     lchgift: act(async () => { await rpc("claim_launch_gift"); blip(880); toast(`Cadeau de lancement : +${LCH_GIFT} paquets !`); await after(); openTdy("launch"); }),
     lchleg: act(async () => { const r = await rpc("claim_launch_leg"); blip(880); await after(); if (r && r.card != null && CARS[r.card]) { U.reveal = packOrder([{ id: r.card, new: r.new, holo: false }]); _go("reveal"); } }),
@@ -754,6 +756,9 @@
     claim: act(async (el, d) => { const n = await rpc("claim_ach", { i: +d.i }); toast(`+${n} pistons`); await after(); }),
     brandclaim: act(async (el, d) => { const n = await rpc("claim_brand", { b: d.b }); toast(`Marque ${d.b} complétée : +${n} pistons`); await after(); }),
     fuseall: act(async (el) => {
+      if (!fuseAllN()) return toast("Pas assez de doublons pour fusionner.");
+      if (S.coins < QUICK_COST) return toast(`Il faut ${QUICK_COST} pistons pour tout fusionner d'un coup.`);
+      const c = await rpc("pay_quick", { k: "fuse" }); if (typeof c === "number") S.coins = c;
       el.disabled = true; el.textContent = "Fusion en cours…"; const got = [], fresh = [];
       for (const r of FUSE_RS) { for (let g = 0; g < 200; g++) { let x; try { x = await rpc("fuse", { r }); } catch (e) { break; } if (!x || x.id == null) break; got.push(x.id); fresh.push(!!x.new); } }
       await sync(); closeModal(); if (!got.length) return toast("Pas assez de doublons pour fusionner."); fuseAllDone(got, fresh);
