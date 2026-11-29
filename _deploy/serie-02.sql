@@ -2586,3 +2586,36 @@ begin
 end $$;
 revoke all on function public.pay_quick(text) from public, anon;
 grant execute on function public.pay_quick(text) to authenticated;
+
+-- =====================================================================
+--  Codes : suppression depuis Modération, et jusqu'à 500 paquets par code
+-- =====================================================================
+alter table public.cheat_codes drop constraint if exists cheat_codes_packs_check;
+alter table public.cheat_codes add constraint cheat_codes_packs_check check (packs between 0 and 500);
+
+create or replace function public.cheat_save(c text, p int, co int, days int default null, mx int default null, on_ boolean default true) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare k text := _cheat_norm(c);
+begin
+  if not exists (select 1 from profiles where id = _uid() and is_admin) then raise exception 'Réservé aux administrateurs.'; end if;
+  if length(k) < 3 or length(k) > 24 then raise exception 'Le code doit faire entre 3 et 24 lettres ou chiffres.'; end if;
+  insert into cheat_codes(code, packs, coins, ends_at, max_uses, active)
+  values (k, greatest(0, least(500, coalesce(p,0))), greatest(0, least(5000, coalesce(co,0))),
+          case when days is null or days <= 0 then null else now() + make_interval(days => days) end, nullif(mx, 0), on_)
+  on conflict (code) do update set packs = excluded.packs, coins = excluded.coins, ends_at = excluded.ends_at,
+    max_uses = excluded.max_uses, active = excluded.active;
+  return cheat_list();
+end $$;
+
+create or replace function public.cheat_delete(c text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare k text := _cheat_norm(c);
+begin
+  if not exists (select 1 from profiles where id = _uid() and is_admin) then raise exception 'Réservé aux administrateurs.'; end if;
+  delete from cheat_uses where code = k;
+  delete from cheat_codes where code = k;
+  if not found then raise exception 'Code introuvable.'; end if;
+  return cheat_list();
+end $$;
+revoke all on function public.cheat_delete(text) from public, anon;
+grant execute on function public.cheat_delete(text) to authenticated;

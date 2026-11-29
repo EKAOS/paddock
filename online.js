@@ -644,6 +644,10 @@
       const days = c.ends ? Math.max(1, Math.ceil((T(c.ends) - Date.now()) / 864e5)) : null;
       U.cheats = await rpc("cheat_save", { c: c.code, p: c.packs, co: c.coins, days, mx: c.max, on_: !c.active }); render(true);
     }),
+    chdel: act(async (el, d) => {
+      if (U.chDel !== d.c) { U.chDel = d.c; render(true); setTimeout(() => { if (U.chDel === d.c) { U.chDel = null; render(true); } }, 4000); return; }
+      U.chDel = null; U.cheats = await rpc("cheat_delete", { c: d.c }); toast(`Code ${d.c} supprimé.`); render(true);
+    }),
     oauth: (el, d) => {
       const back = location.origin + location.pathname;
       try { sessionStorage.setItem("paddock-oauth", d.p); } catch (x) {}
