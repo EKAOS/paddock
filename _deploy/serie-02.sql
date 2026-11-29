@@ -2223,14 +2223,12 @@ begin
       select coalesce(max(serial), 0) + 1 into num from numbered where card_id = c;
       if num <= 100 then
         insert into numbered(card_id, serial, user_id) values (c, num, u) on conflict do nothing;
-        perform _notify(u, 'Incroyable : vous avez obtenu une carte numérotée N° ' || num || ' / 100 !');
       else num := null; end if;
     end if;
     res := res || jsonb_build_array(jsonb_build_object('id', c, 'holo', h, 'vint', v, 'new', isnew) || case when num is null then '{}'::jsonb else jsonb_build_object('num', num) end);
   end loop;
   if kind in ('normal', 'pro') then perform _launch_count(u, ids); end if;   -- semaine de lancement de la Série 02
   perform _stat_inc(u, 'packs'); perform _wk_inc(u, 'packs'); perform _comm_inc(u);
-  if got_holo then perform _notify(u, 'Vous avez obtenu une carte brillante !'); end if;
   return res;
 end $$;
 revoke all on function public.open_pack(text) from public, anon;
@@ -2657,3 +2655,67 @@ insert into pantheon(user_id, serie)
 select i.user_id, 1 from inventory i where i.n > 0 and i.card_id < 4327 group by i.user_id
 having count(*) >= (select count(*) from cards where id < 4327)
 on conflict do nothing;
+
+-- =====================================================================
+--  Demandes d'ami : à accepter ou refuser, annoncées dans la cloche
+-- =====================================================================
+create table if not exists public.friend_requests (
+  from_id uuid not null references auth.users(id) on delete cascade,
+  to_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (from_id, to_id)
+);
+alter table public.friend_requests enable row level security;
+
+create or replace function public._make_friends(a uuid, b uuid) returns void language plpgsql security definer set search_path = public as $$
+begin
+  insert into friendships(user_id, friend_id) select a, b where not exists (select 1 from friendships where user_id = a and friend_id = b);
+  insert into friendships(user_id, friend_id) select b, a where not exists (select 1 from friendships where user_id = b and friend_id = a);
+  delete from friend_requests where (from_id = a and to_id = b) or (from_id = b and to_id = a);
+end $$;
+
+create or replace function public.request_friend(name text) returns text language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); t uuid; me text;
+begin
+  if u is null then raise exception 'Connectez-vous.'; end if;
+  select id into t from profiles where lower(username) = lower(name) and not banned;
+  if t is null then raise exception 'Joueur introuvable.'; end if;
+  if t = u then raise exception 'Vous ne pouvez pas vous ajouter vous-même.'; end if;
+  if exists (select 1 from friendships where user_id = u and friend_id = t) then return 'ami'; end if;
+  select username into me from profiles where id = u;
+  -- il m'avait déjà demandé : on devient amis directement
+  if exists (select 1 from friend_requests where from_id = t and to_id = u) then
+    perform _make_friends(u, t);
+    perform _notify(t, me || ' a accepté votre demande d''ami.');
+    return 'ami';
+  end if;
+  if (select count(*) from friend_requests where from_id = u and created_at > now() - interval '1 day') >= 30 then raise exception 'Trop de demandes aujourd''hui.'; end if;
+  insert into friend_requests(from_id, to_id) values (u, t) on conflict do nothing;
+  if found then perform _notify(t, me || ' vous demande en ami. Répondez depuis la cloche.'); end if;
+  return 'envoyee';
+end $$;
+
+create or replace function public.answer_friend(name text, ok boolean) returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); f uuid; me text;
+begin
+  if u is null then raise exception 'Connectez-vous.'; end if;
+  select id into f from profiles where lower(username) = lower(name);
+  if f is null or not exists (select 1 from friend_requests where from_id = f and to_id = u) then raise exception 'Demande introuvable.'; end if;
+  if ok then
+    perform _make_friends(u, f);
+    select username into me from profiles where id = u;
+    perform _notify(f, me || ' a accepté votre demande d''ami.');
+  else
+    delete from friend_requests where from_id = f and to_id = u;
+  end if;
+  return get_friend_reqs();
+end $$;
+
+create or replace function public.get_friend_reqs() returns jsonb language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'in', coalesce((select jsonb_agg(jsonb_build_object('n', p.username, 't', r.created_at) order by r.created_at desc) from friend_requests r join profiles p on p.id = r.from_id and not p.banned where r.to_id = _uid()), '[]'::jsonb),
+    'out', coalesce((select jsonb_agg(p.username) from friend_requests r join profiles p on p.id = r.to_id where r.from_id = _uid()), '[]'::jsonb));
+$$;
+revoke all on function public._make_friends(uuid, uuid) from public, anon, authenticated;
+revoke all on function public.request_friend(text), public.answer_friend(text, boolean), public.get_friend_reqs() from public, anon;
+grant execute on function public.request_friend(text), public.answer_friend(text, boolean), public.get_friend_reqs() to authenticated;

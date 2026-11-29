@@ -87,7 +87,7 @@
     S.ref = { count: w.ref_count, draws: w.ref_draws, wins: w.ref_wins };
     S.col = {}; S.holo = {};
     for (const [id, n, h] of s.inventory || []) { if (!CARS[id]) continue; S.col[id] = n; if (h) S.holo[id] = h; }
-    S.notifs = (s.notifs || []).map(n => ({ t: T(n.t), txt: n.txt, read: n.read }));
+    S.notifs = (s.notifs || []).filter(n => !/^(Incroyable : )?[Vv]ous avez obtenu une carte/.test(n.txt || "")).map(n => ({ t: T(n.t), txt: n.txt, read: n.read }));
     S.evUntil = T(s.event_until);
     const sc = (me.showcase || []).slice(0, 9); while (sc.length < 9) sc.push(null); S.show = sc;
     S.set.pub = me.public; S.pendIn = s.pending_in || 0; S.unreadMsgs = s.unread_msgs || 0;
@@ -227,6 +227,7 @@
   // entrée au Panthéon dès que la collection d'une série est complète
   const _compCheck = window.compCheck, pthSent = {};
   window.compCheck = function () { _compCheck(); try { const c = myComp(); ["s1", "s2"].forEach(k => { if (c[k] && !pthSent[k]) { pthSent[k] = 1; rpc("claim_complete").then(p => { U.pantheon = p; }).catch(() => {}); } }); } catch (e) {} };
+  window.freqLoad = () => rpc("get_friend_reqs").then(r => { U.freq = r; render(true); }).catch(() => {});
   const _go = window.go;
   window.go = function (v) { _go(v); if (S && S.user) loadFor(v); };
 
@@ -255,7 +256,7 @@
   function signedOut() { try { localStorage.removeItem(OKEY); } catch (e) {} window.OFFLINE = false; S = null; U.view = "packs"; render(); }
 
   async function afterLogin(msg) {
-    await sync(); U.view = "packs"; render(); window.scrollTo(0, 0); if (msg) toast(msg); loadFor("packs");
+    await sync(); U.view = "packs"; render(); window.scrollTo(0, 0); if (msg) toast(msg); loadFor("packs"); freqLoad();
     if (window.PLAY) playRestore(); else playInit();
   }
 
@@ -788,7 +789,9 @@
     notifs: act(async () => {
       const h = S.notifs.length ? `<div class="stack">${S.notifs.map(n => `<div class="lrow" style="${n.read ? "" : "border:1px solid var(--green-d)"}"><div class="grow"><div>${esc(n.txt)}</div><div class="sub">${new Date(n.t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div></div></div>`).join("")}</div>` : '<div class="empty">Aucune notification.</div>';
       const ph = patchHTML(); markPatchSeen(); render(true);
-      modal(`<h2><span>Notifications</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack">${ph}${h}</div>`);
+      U.freq = await rpc("get_friend_reqs").catch(() => U.freq || { in: [], out: [] });
+      const rq = (U.freq.in || []).length ? `<div class="freqs"><div class="mgt">Demandes d'ami</div>${U.freq.in.map(r => `<div class="lrow freq"><div class="av" style="background:${avColor(r.n)}">${avInner(r.n)}</div><div class="grow"><b>${nm(r.n)}</b><div class="sub">veut devenir votre ami</div></div><button class="btn green" style="padding:8px 12px" data-act="frans" data-f="${esc(r.n)}" data-ok="1">Accepter</button><button class="btn ghost" style="padding:8px 12px" data-act="frans" data-f="${esc(r.n)}" data-ok="0">Refuser</button></div>`).join("")}</div>` : "";
+      modal(`<h2><span>Notifications</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack">${rq}${ph}${h}</div>`);
       if (S.notifs.some(n => !n.read)) { await rpc("mark_notifs_read"); S.notifs.forEach(n => n.read = true); render(true); }
     }),
     // marché
@@ -830,7 +833,18 @@
         }, 300);
       });
     }),
-    addf: act(async (el, d) => { await rpc("add_friend", { name: d.f }); toast(`${d.f} ajouté à vos amis.`); el.outerHTML = '<span class="pill">Ami</span>'; await loadFor("friends"); }),
+    addf: act(async (el, d) => {
+      const r = await rpc("request_friend", { name: d.f });
+      if (r === "ami") { toast(`${d.f} et vous êtes maintenant amis !`); el.outerHTML = '<span class="pill">Ami</span>'; await loadFor("friends"); }
+      else { toast(`Demande d'ami envoyée à ${d.f}.`); el.outerHTML = '<span class="pill">Demande envoyée</span>'; (U.freq = U.freq || { in: [], out: [] }).out.push(d.f); }
+    }),
+    frans: act(async (el, d) => {
+      U.freq = await rpc("answer_friend", { name: d.f, ok: d.ok === "1" });
+      toast(d.ok === "1" ? `${d.f} est maintenant votre ami !` : `Demande de ${d.f} refusée.`);
+      const row = el.closest(".freq"); if (row) row.remove();
+      if (d.ok === "1") S.friends = (await rpc("get_friends")).map(absorb);
+      render(true);
+    }),
     chat: act(async (el, d) => { U.chat = d.f; S.chats[d.f] = S.chats[d.f] || { msgs: [], unread: false }; closeModal(); window.go("chat"); setTimeout(() => sync().then(() => render(true)).catch(() => {}), 1500); }),
     // batailles
     bgo: act(async () => {
@@ -988,7 +1002,7 @@
     }
     S = null;
     if (sess) { try { await sync(); } catch (e) { if (!sess || !offlineBoot()) { if (!sess) S = null; } } }
-    render();
+    render(); if (S && S.user && !window.OFFLINE) freqLoad();
     window.__booted = true; if (window.paddockReady) window.paddockReady();   // l'écran de chargement reste jusqu'ici : plus de page de connexion qui clignote
     if (S && S.user) namePending();
     const pm = location.hash.match(/^#profil-(.+)$/);
