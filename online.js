@@ -87,7 +87,7 @@
     S.ref = { count: w.ref_count, draws: w.ref_draws, wins: w.ref_wins };
     S.col = {}; S.holo = {};
     for (const [id, n, h] of s.inventory || []) { if (!CARS[id]) continue; S.col[id] = n; if (h) S.holo[id] = h; }
-    S.notifs = (s.notifs || []).filter(n => !/^(Incroyable : )?[Vv]ous avez obtenu une carte/.test(n.txt || "")).map(n => ({ t: T(n.t), txt: n.txt, read: n.read }));
+    S.notifs = (s.notifs || []).filter(n => T(n.t) >= Date.UTC(2026, 10, 30, 20) && !/^(Incroyable : )?[Vv]ous avez obtenu une carte/.test(n.txt || "")).map(n => ({ t: T(n.t), txt: n.txt, read: n.read }));
     S.evUntil = T(s.event_until);
     const sc = (me.showcase || []).slice(0, 9); while (sc.length < 9) sc.push(null); S.show = sc;
     S.set.pub = me.public; S.pendIn = s.pending_in || 0; S.unreadMsgs = s.unread_msgs || 0;
