@@ -611,7 +611,19 @@
       try { const c = await rpc("pay_quick", { k: "open" }); if (typeof c === "number") S.coins = c; } catch (e) { return toast(e.message); }
       askTilt(); buzz([20, 40, 20]); const n = Math.min(S.packs, 10);
       for (let i = 0; i < n; i++) { openKind("normal").catch(x => toast(x.message)); await wait(140); } },
-    lchgift: act(async () => { await rpc("claim_launch_gift"); blip(880); toast(`Cadeau de lancement : +${LCH_GIFT} paquets !`); await after(); openTdy("launch"); }),
+    lchgift: async (el) => {
+      if (el) { el.disabled = true; el.textContent = "Ouverture…"; }
+      const slow = setTimeout(() => toast("Le serveur met du temps à répondre, patientez…"), 6000);
+      try {
+        await rpc("claim_launch_gift"); clearTimeout(slow); blip(880);
+        S.launch = Object.assign({}, S.launch, { gift: true }); S.packs += LCH_GIFT;
+        toast(`Cadeau de lancement : +${LCH_GIFT} paquets !`); openTdy("launch"); after().catch(() => {});
+      } catch (x) {
+        clearTimeout(slow); if (el) { el.disabled = false; el.textContent = "Ouvrir"; }
+        if (/déjà ouvert/i.test(x.message || "")) { S.launch = Object.assign({}, S.launch, { gift: true }); openTdy("launch"); }
+        toast(x.message || "Impossible d'ouvrir le cadeau, réessayez.");
+      }
+    },
     lchleg: act(async () => { const r = await rpc("claim_launch_leg"); blip(880); await after(); if (r && r.card != null && CARS[r.card]) { U.reveal = packOrder([{ id: r.card, new: r.new, holo: false }]); _go("reveal"); } }),
     lchrank: act(async () => { const r = await rpc("claim_launch_rank"); blip(880); await after(); const l = (r && r.cards) || []; if (l.length) { U.reveal = packOrder(l.map(x => ({ id: x.id, new: x.new, holo: false }))); _go("reveal"); } else toast("Récompense récupérée !"); }),
     s2claimpro: act(async () => { const r = await rpc("claim_s2pass_pro"); S.s2pass = r.claimed || S.s2pass; await after(); blip(880); toast(`Bonus Paddock Pro : +${S2PRO[2]} paquets !`); openTdy("s2p"); }),
