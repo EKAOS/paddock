@@ -5059,7 +5059,7 @@ function showTuto(i=0){const [ic,t,p]=TUTO[i];const last=i===TUTO.length-1;
  <div class="row" style="width:100%">${i?`<button class="btn ghost grow" data-act="tuto" data-i="${i-1}">Retour</button>`:`<button class="btn ghost grow" data-act="tutoend">Passer</button>`}<button class="btn green grow" data-act="${last?"tutoend":"tuto"}" data-i="${i+1}">${last?"C'est parti !":"Suivant"}</button></div></div>`,1)}
 function maybeTuto(){if(S&&S.user&&!tutoDone()&&!document.querySelector(".overlay"))setTimeout(()=>{if(!tutoDone()&&!document.querySelector(".overlay"))showTuto(0)},500)}
 function buzz(p){try{if(navigator.vibrate&&!(S&&S.noVib))navigator.vibrate(p)}catch(e){}}
-function askTilt(){try{if(window.__tiltAsk)return;window.__tiltAsk=1;const D=window.DeviceOrientationEvent;if(D&&typeof D.requestPermission==="function")D.requestPermission().catch(()=>{})}catch(e){}}
+function askTilt(){}
 try{U.cview=localStorage.getItem("paddock-cview")||"grid";U.mview=localStorage.getItem("paddock-mview")||"list"}catch(e){}
 function colSeenK(){return"paddock-colseen-"+(S&&S.user&&S.user.name||"")}
 function colNew(){const n=Object.keys(S.col).length;let v=null;try{v=localStorage.getItem(colSeenK())}catch(e){}if(v===null){try{localStorage.setItem(colSeenK(),n)}catch(e){}return 0}return Math.max(0,n-(+v||0))}
