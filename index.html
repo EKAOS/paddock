@@ -97,6 +97,10 @@ html #splash .sp-foot{color:#c9a8a0;letter-spacing:.24em}
 .modal:has(.mnc4){overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}.mnc4{overflow:hidden;max-width:100%}
 .mnc4 .mnbot{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.mnc4 .mnpill{width:100%;overflow:hidden;font-size:13px;gap:5px}.mnc4 .mnpill svg{flex-shrink:0;width:17px;height:17px}
 .mnc4 .mtile{overflow:hidden}.mnc4 .mgrid>*{min-width:0}
+/* podiums : pseudo entier sur sa ligne, badges dessous */
+.pd b,.pthp b{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%}
+.pd .nm,.pthp .nm{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 4px;max-width:100%}
+.pd .nmt,.pthp .nmt{flex:0 0 100%;max-width:100%;overflow-wrap:anywhere;word-break:break-word;line-height:1.15;text-align:center}
 </style>
 
 <meta name="claude:viewport-fit-sides" content="cover">
