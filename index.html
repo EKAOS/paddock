@@ -5656,6 +5656,8 @@ setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 @media (prefers-reduced-motion:reduce){.s2i *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 /* profil : le titre et « Vu il y a… » sur deux lignes séparées */
 div.ptitle~span.seen{display:flex!important;width:fit-content}
+/* flamme de série : toujours une petite pastille sur une ligne, à côté des badges */
+span.flame{white-space:nowrap!important;flex:0 0 auto!important;width:auto!important;min-width:0;height:24px;line-height:1;border-radius:99px!important}
 </style>
 <script>
 (function(){
