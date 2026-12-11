@@ -5165,9 +5165,12 @@ try{U.cview=localStorage.getItem("paddock-cview")||"grid";U.mview=localStorage.g
 function colSeenK(){return"paddock-colseen-"+(S&&S.user&&S.user.name||"")}
 function colNew(){const n=Object.keys(S.col).length;let v=null;try{v=localStorage.getItem(colSeenK())}catch(e){}if(v===null){try{localStorage.setItem(colSeenK(),n)}catch(e){}return 0}return Math.max(0,n-(+v||0))}
 function colSeen(){try{localStorage.setItem(colSeenK(),Object.keys(S.col).length)}catch(e){}}
+const SNOWCAP_SEL=".cta.openbtn,.hdash,.wrapban,.mnnew,.mnme";
+function snowCaps(){try{if(!document.body.classList.contains("xmas"))return;document.querySelectorAll(SNOWCAP_SEL).forEach((el,k)=>{if(el.querySelector(":scope>.snowcap"))return;const r=el.getBoundingClientRect();if(r.width<60)return;el.classList.add("sch");el.insertAdjacentHTML("beforeend",`<i class="snowcap${k%2?" f":""}${r.width>260?" big":""}" aria-hidden="true"></i>`)})}catch(e){}}
+{let t=0;try{new MutationObserver(()=>{clearTimeout(t);t=setTimeout(snowCaps,60)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
 function render(keep){
  if(S&&S.packs<0)S.packs=0;document.body.classList.toggle("light",!!(S&&S.set.light));document.body.classList.toggle("inapp",IN_APP);document.body.classList.toggle("playbill",!!window.PLAYBILL);
- {const d=new Date(),m=d.getMonth(),j=d.getDate();document.body.classList.toggle("halloween",(m===9&&j>=20)||(m===10&&j<=2));const xm=!!window.NOEL_FORCE||m===11||(m===0&&j<=6);{const on=xm&&S&&S.user&&U.view==="packs";document.body.classList.toggle("flakeson",!!on);let fl=document.getElementById("flakes");
+ {const d=new Date(),m=d.getMonth(),j=d.getDate();document.body.classList.toggle("halloween",(m===9&&j>=20)||(m===10&&j<=2));const xm=!!window.NOEL_FORCE||m===11||(m===0&&j<=6);{const on=xm&&S&&S.user&&U.view==="packs";document.body.classList.toggle("flakeson",!!on);document.body.classList.toggle("xmas",!!xm&&!window.NO_SNOWCAP);if(xm)setTimeout(snowCaps,0);let fl=document.getElementById("flakes");
   if(on&&!fl){fl=document.createElement("div");fl.id="flakes";fl.setAttribute("aria-hidden","true");const F=["❄\uFE0E","❅\uFE0E","❆\uFE0E"];fl.innerHTML=Array.from({length:26},()=>{const s=10+Math.random()*20;return`<i style="left:${(Math.random()*100).toFixed(1)}%;font-size:${s.toFixed(0)}px;opacity:${(.45+Math.random()*.5).toFixed(2)};animation-duration:${(9+Math.random()*10+(30-s)/3).toFixed(1)}s;animation-delay:-${(Math.random()*18).toFixed(1)}s">${F[Math.floor(Math.random()*3)]}</i>`}).join("");document.body.appendChild(fl)}
   else if(!on&&fl)fl.remove()}document.body.classList.toggle("noel",xm);if(xm&&!document.getElementById("snow")){const sn=document.createElement("div");sn.id="snow";sn.setAttribute("aria-hidden","true");sn.innerHTML=Array.from({length:28},()=>`<i style="left:${(Math.random()*100).toFixed(1)}%;animation-duration:${(7+Math.random()*9).toFixed(1)}s;animation-delay:-${(Math.random()*12).toFixed(1)}s;width:${(3+Math.random()*4).toFixed(1)}px;height:${(3+Math.random()*4).toFixed(1)}px;opacity:${(.35+Math.random()*.5).toFixed(2)}"></i>`).join("");document.body.appendChild(sn)}}
  const app=$("#app"),nav=$("#nav");
@@ -5761,6 +5764,12 @@ div.ptitle~span.seen{display:flex!important;width:fit-content}
 span.flame{white-space:nowrap!important;flex:0 0 auto!important;width:auto!important;min-width:0;height:24px;line-height:1;border-radius:99px!important}
 .wrapcd{cursor:default}.wcdk{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9;display:flex;gap:8px;align-items:center}.wcdn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.wcdn div{background:rgba(0,0,0,.22);border-radius:12px;padding:8px 4px;text-align:center}.wcdn b{display:block;font-family:var(--f-head);font-size:24px;font-variant-numeric:tabular-nums}.wcdn small{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
 .wgift{background:linear-gradient(135deg,#fde68a,#f59e0b)!important;color:#1c1206!important;font-weight:800;margin-bottom:8px;box-shadow:0 8px 24px rgba(245,158,11,.45)}.wgift.done{text-align:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none}
+/* ---------- neige posée sur l'interface (période de Noël) ---------- */
+.snowcap{position:absolute;left:12px;right:12px;top:-4px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 14%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 6 Q6 0 14 4 T30 3 T46 5 T60 2 T76 5 T92 3 T108 5 T120 4 V9 Q112 14 104 10 Q98 13 90 9 Q84 12 76 10 Q68 14 60 10 Q52 13 44 9 Q36 12 28 10 Q20 13 12 9 Q6 12 0 10 Z%22 fill=%22%23f4f8ff%22/%3E%3Cpath d=%22M0 9 Q6 12 12 9 Q20 13 28 10 Q36 12 44 9 Q52 13 60 10 Q68 14 76 10 Q84 12 90 9 Q98 13 104 10 Q112 14 120 9 V10 Q112 15 104 11 Q98 14 90 10 Q84 13 76 11 Q68 15 60 11 Q52 14 44 10 Q36 13 28 11 Q20 14 12 10 Q6 13 0 11 Z%22 fill=%22%23b9d3f0%22 opacity=%22.7%22/%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none;z-index:5;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3));display:none}
+body.xmas .snowcap{display:block}
+.snowcap.f{transform:scaleX(-1)}
+.snowcap.big{height:10px;top:-5px;left:18px;right:18px}
+body.xmas .sch{position:relative;overflow:visible!important}
 </style>
 <script>
 (function(){
