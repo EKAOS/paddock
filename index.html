@@ -3987,10 +3987,13 @@ function wrapSlides(w){const S2=[];const pl=n=>n>1?"s":"";
  S2.push(`<div class="wkick">En piste</div><div class="wbig">${fmt(w.wins)}</div><div class="wlab">victoire${pl(w.wins)} en ${fmt(w.battles)} bataille${pl(w.battles)}</div>${w.rival?`<div class="wsub">Ton plus grand rival : <b>${esc(w.rival)}</b>, ${w.rival_g} duel${pl(w.rival_g)} (${w.rival_w} gagné${pl(w.rival_w)}).</div>`:`<div class="wsub">Défie tes amis en direct pour avoir un rival l'an prochain !</div>`}`);
  S2.push(`<div class="wkick">Ton année ${w.year} en résumé</div><div class="wgrid"><div><b>${fmt(w.packs)}</b><span>paquets</span></div><div><b>${fmt(w.unique)}</b><span>voitures</span></div><div><b>${fmt(w.legend)}</b><span>légendaires</span></div><div><b>${fmt(w.wins)}</b><span>victoires</span></div><div><b>${fmt(w.trades+w.sales)}</b><span>échanges et ventes</span></div><div><b>${w.lv}</b><span>niveau</span></div></div>`);
  return S2}
+const WRAP_GIFT=20;
+function wrapGiftGot(){return window.ONLINE?!!U.wgift:!!(S.wgiftL&&S.wgiftL[2026])}
+function wrapGiftBtn(){return wrapGiftGot()?`<div class="wgift done">✓ ${WRAP_GIFT} paquets offerts récupérés</div>`:`<button class="btn block wgift" data-act="wgift">🎁 Récupérer mes ${WRAP_GIFT} paquets offerts</button>`}
 function wrappedView(){const w=window.ONLINE?U.wrap:(U.wrap||(U.wrap=wrapLocal()));if(!w)return'<div class="panel" style="margin-top:30px"><div class="spin"></div></div>';const L=wrapSlides(w);const i=Math.max(0,Math.min(U.wi||0,L.length-1));const last=i===L.length-1;
  return`<div class="wrapv" style="background:${WBG[i%WBG.length]}"><div class="wbars">${L.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div><div class="whead"><span>PADDOCK</span><button data-act="wclose" aria-label="Fermer">×</button></div>
  <button class="wtap l" data-act="wprev" aria-label="Précédent"></button><button class="wtap r" data-act="wnext" aria-label="Suivant"></button>
- <div class="wbody">${L[i]}</div><div class="wfoot">${last?`<button class="btn block" style="background:#fff;color:#111" data-act="wshare">Partager mon année</button><button class="btn ghost block" style="color:#fff;border-color:rgba(255,255,255,.4)" data-act="wclose">Fermer</button>`:`<div style="text-align:center;opacity:.7;font-size:13px">${i+1} / ${L.length}</div>`}</div></div>`}
+ <div class="wbody">${L[i]}</div><div class="wfoot">${last?`${wrapGiftBtn()}<button class="btn block" style="background:#fff;color:#111" data-act="wshare">Partager mon année</button><button class="btn ghost block" style="color:#fff;border-color:rgba(255,255,255,.4)" data-act="wclose">Fermer</button>`:`<div style="text-align:center;opacity:.7;font-size:13px">${i+1} / ${L.length}</div>`}</div></div>`}
 async function wrapCanvas(w){const W=1080,Hh=1920,cv=document.createElement("canvas");cv.width=W;cv.height=Hh;const g=cv.getContext("2d");const HEAD='"Archivo","Helvetica Neue",Arial,sans-serif',BODY='"Manrope","Helvetica Neue",Arial,sans-serif';
  try{await document.fonts.load(`800 60px Archivo`);await document.fonts.load(`600 30px Manrope`)}catch(e){}
  let bg=g.createLinearGradient(0,0,W,Hh);bg.addColorStop(0,"#1e1b4b");bg.addColorStop(.55,"#7c3aed");bg.addColorStop(1,"#db2777");g.fillStyle=bg;g.fillRect(0,0,W,Hh);
@@ -5561,7 +5564,7 @@ document.addEventListener("click",e=>{
  wnext:()=>{U.wi=(U.wi||0)+1;const n=wrapSlides(window.ONLINE?U.wrap:U.wrap).length;if(U.wi>=n)U.wi=n-1;render()},
  wprev:()=>{U.wi=Math.max(0,(U.wi||0)-1);render()},
  wclose:()=>{U.wi=0;go("packs")},
- wshare:()=>shareWrap(),
+ wshare:()=>shareWrap(), wgift:()=>{if(wrapGiftGot())return;(S.wgiftL=S.wgiftL||{})[2026]=1;S.packs+=WRAP_GIFT;save();blip&&blip(880);toast(`Cadeau du Wrapped : +${WRAP_GIFT} paquets !`);render(true)},
  serclaim:()=>{const s=SERIES.find(x=>x.k===d.k);if(!s||serClaimed().includes(s.k)||serOwned(s)<s.ids.length)return;S.seriesClaimed.push(s.k);S.packs+=s.p;save();blip(880);toast(`Série « ${s.n} » complétée : +${s.p} paquets !`);render()},
  updup:()=>{const id=+d.id,l=lvOf(id);if(l>=LVMAX||dupSpare(id)<l)return;own(id,-l);S.lvl=S.lvl||{};S.lvl[id]=l+1;save();blip(880);toast(`${CARS[id].n} passe au niveau ${l+1} !`);cardModal(id);render(true)},
  advopen:()=>{const t=advToday();if(!t)return;const y=new Date().getFullYear();if(!S.advL||S.advL.y!==y)S.advL={y,d:[]};if(S.advL.d.includes(t))return;S.advL.d.push(t);U.advJust=t;const r=ADV[t-1];
@@ -5757,6 +5760,7 @@ div.ptitle~span.seen{display:flex!important;width:fit-content}
 /* flamme de série : toujours une petite pastille sur une ligne, à côté des badges */
 span.flame{white-space:nowrap!important;flex:0 0 auto!important;width:auto!important;min-width:0;height:24px;line-height:1;border-radius:99px!important}
 .wrapcd{cursor:default}.wcdk{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9;display:flex;gap:8px;align-items:center}.wcdn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.wcdn div{background:rgba(0,0,0,.22);border-radius:12px;padding:8px 4px;text-align:center}.wcdn b{display:block;font-family:var(--f-head);font-size:24px;font-variant-numeric:tabular-nums}.wcdn small{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
+.wgift{background:linear-gradient(135deg,#fde68a,#f59e0b)!important;color:#1c1206!important;font-weight:800;margin-bottom:8px;box-shadow:0 8px 24px rgba(245,158,11,.45)}.wgift.done{text-align:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none}
 </style>
 <script>
 (function(){

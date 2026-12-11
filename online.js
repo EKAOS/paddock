@@ -214,6 +214,7 @@
         U.blocks = await rpc("get_blocks");
       } else if (v === "wrapped") {
         U.wrap = await rpc("get_wrapped");
+        U.wgift = await rpc("wrap_gift_state").catch(() => false);
       } else return;
       if (U.view === v || (v === "market" && U.view === "listing")) render(true);
     } catch (e) { toast(e.message); }
@@ -661,6 +662,12 @@
       const c = (U.cheats || []).find(x => x.code === d.c); if (!c) return;
       const days = c.ends ? Math.max(1, Math.ceil((T(c.ends) - Date.now()) / 864e5)) : null;
       U.cheats = await rpc("cheat_save", { c: c.code, p: c.packs, co: c.coins, days, mx: c.max, on_: !c.active }); render(true);
+    }),
+    wgift: act(async (el) => {
+      el.disabled = true; el.textContent = "Ouverture…";
+      try { const p = await rpc("claim_wrap_gift"); if (typeof p === "number") S.packs = p; U.wgift = true; blip(880); toast(`Cadeau du Wrapped : +${WRAP_GIFT} paquets !`); }
+      catch (x) { if (/déjà/i.test(x.message || "")) U.wgift = true; throw x; }
+      finally { render(true); }
     }),
     chdel: act(async (el, d) => {
       if (U.chDel !== d.c) { U.chDel = d.c; render(true); setTimeout(() => { if (U.chDel === d.c) { U.chDel = null; render(true); } }, 4000); return; }
