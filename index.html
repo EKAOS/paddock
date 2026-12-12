@@ -4284,18 +4284,26 @@ function dleState(){let st=null;try{st=JSON.parse(localStorage.getItem(DLE_KEY)|
 function dleSave(st){try{localStorage.setItem(DLE_KEY,JSON.stringify(st))}catch(e){}}
 function dleDone(){const st=dleState();return st.won||st.g.length>=DLE_MAX}
 const DLE_R=["C","PC","R","SR","UR","L","ED"];
-function dleRow(id,tg){const a=CARS[id],b=CARS[tg];const ar=(x,y)=>x===y?"✓":x<y?"↑":"↓";const ch=(ok,t)=>`<span class="dc ${ok?"y":"n"}">${t}</span>`;
- return`<div class="adr"><b>${esc(a.n)}</b><div class="dcs">${ch(a.b===b.b,esc(a.b))}${ch(a.y1===b.y1,`${a.y1} ${ar(a.y1,b.y1)}`)}${ch(Math.abs(a.hp-b.hp)<=5,`${fmt(a.hp)} ch ${Math.abs(a.hp-b.hp)<=5?"✓":ar(a.hp,b.hp)}`)}${ch(a.t===b.t,esc(tlabel(a.t,a.y1)[0]))}${ch(a.r===b.r,RSHORT[a.r])}</div></div>`}
-function autodlePanel(){const tg=dleTarget();if(tg==null)return"";const st=dleState(),done=st.won||st.g.length>=DLE_MAX,blur=done?0:Math.max(0,22-st.g.length*4);const c=CARS[tg];
- return`<div class="stack dle"><div style="text-align:center"><div class="heye">Un jeu par jour ${NB()}</div><b class="s2pt">Autodle</b><p class="s2ps">Devinez la voiture du jour, choisie dans la Série 02. ${DLE_MAX} essais : la photo se dévoile à chaque erreur.</p></div>
- <div class="dlph"><img src="${esc(c.th)}" alt="" referrerpolicy="no-referrer" style="filter:blur(${blur}px)${done?"":" grayscale(.35)"}" onerror="this.remove()">${carSVG(c)}</div>
- ${done?`<div class="dlend ${st.won?"w":""}">${st.won?`Trouvée en ${st.g.length} essai${st.g.length>1?"s":""} ! ${st.paid?`+${DLE_PRIZE} pistons`:""}`:"Perdu…"} C'était la <b>${esc(c.n)}</b>. Nouvelle voiture demain.</div>`
- :`<div class="dlin"><input class="input" id="dleq" placeholder="Tapez une marque ou un modèle…" autocomplete="off" oninput="dleSuggest(this.value)"><div id="dlesug" class="dlsug"></div></div><div class="dlleft">${DLE_MAX-st.g.length} essai${DLE_MAX-st.g.length>1?"s":""} restant${DLE_MAX-st.g.length>1?"s":""}</div>`}
- <div class="dll">${st.g.slice().reverse().map(id=>dleRow(id,tg)).join("")}</div>
- <div class="dlleg">✓ juste · ↑ plus récente / plus puissante · ↓ plus ancienne / moins puissante</div></div>`}
+function dleRow(id,tg){const a=CARS[id],b=CARS[tg];const ar=(x,y)=>x<y?"↑":"↓";
+ const tile=(st,lab,val)=>`<div class="dlt ${st}"><small>${lab}</small><b>${val}</b></div>`;
+ const yd=Math.abs(a.y1-b.y1),hd=Math.abs(a.hp-b.hp);
+ const yS=yd===0?"y":yd<=3?"p":"n",hS=hd<=5?"y":hd<=40?"p":"n";
+ return`<div class="adr"><div class="adh"><span class="adth">${a.th?`<img src="${esc(a.th)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span><b>${esc(a.n)}</b>${id===b.id?`<em>Trouvée</em>`:""}</div>
+ <div class="dlts">${tile(a.b===b.b?"y":"n","Marque",esc(a.b))}${tile(yS,"Année",`${a.y1}${yd?` ${ar(a.y1,b.y1)}`:""}`)}${tile(hS,"Puissance",`${fmt(a.hp)} ch${hd>5?` ${ar(a.hp,b.hp)}`:""}`)}${tile(a.t===b.t?"y":"n","Type",esc(tlabel(a.t,a.y1)[0]))}${tile(a.r===b.r?"y":"n","Rareté",RSHORT[a.r])}</div></div>`}
+function autodlePanel(){const tg=dleTarget();if(tg==null)return"";const st=dleState(),done=st.won||st.g.length>=DLE_MAX,blur=done?0:Math.max(0,22-st.g.length*4);const c=CARS[tg],left=DLE_MAX-st.g.length;
+ const pips=Array.from({length:DLE_MAX},(_,i)=>`<i class="${i<st.g.length?(st.g[i]===tg?"w":"x"):""}"></i>`).join("");
+ return`<div class="stack dle"><div style="text-align:center"><div class="heye">Un jeu par jour ${NB()}</div><b class="s2pt">Autodle</b><p class="s2ps">Devinez la voiture du jour en ${DLE_MAX} essais. La photo se dévoile à chaque erreur.</p></div>
+ <div class="dlph${done?" done":""}${st.won?" won":""}"><img src="${esc(c.th)}" alt="" referrerpolicy="no-referrer" style="filter:blur(${blur}px)${done?"":" grayscale(.35)"}" onerror="this.remove()">${carSVG(c)}
+  ${done?`<div class="dlcap"><small>${st.won?"Bravo !":"C'était"}</small><b>${esc(c.n)}</b></div>`:`<div class="dlq">?</div>`}
+  <div class="dlpips">${pips}<span>${done?(st.won?`Trouvée en ${st.g.length} essai${st.g.length>1?"s":""}`:"Perdu"):`${left} essai${left>1?"s":""}`}</span></div></div>
+ ${done?`<div class="dlend ${st.won?"w":""}">${st.won?`${st.paid?`<b>+${DLE_PRIZE} pistons</b> gagnés. `:""}`:"Pas cette fois. "}Nouvelle voiture demain.</div>`
+ :`<div class="dlin"><span class="dlico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input class="input" id="dleq" placeholder="Marque ou modèle…" autocomplete="off" oninput="dleSuggest(this.value)"><div id="dlesug" class="dlsug"></div></div>`}
+ ${st.g.length?`<div class="dll">${st.g.slice().reverse().map(id=>dleRow(id,tg)).join("")}</div>`:""}
+ <div class="dlleg"><span><i class="y"></i>juste</span><span><i class="p"></i>proche</span><span><i class="n"></i>faux</span><span>↑ ↓ plus récente / plus puissante, ou l'inverse</span></div></div>`}
 window.dleSuggest=function(q){const box=document.getElementById("dlesug");if(!box)return;q=(q||"").trim().toLowerCase();if(q.length<2){box.innerHTML="";return}
- const st=dleState(),out=[];for(const c of CARS){if(c.id>=S2_FROM&&c.n.toLowerCase().includes(q)&&!st.g.includes(c.id)){out.push(c);if(out.length>=6)break}}
- box.innerHTML=out.length?out.map(c=>`<button class="dlsb" data-act="dleg" data-id="${c.id}">${esc(c.n)} <small>${c.y1}</small></button>`).join(""):`<div class="dlnone">Aucune voiture de la Série 02 ne correspond.</div>`};
+ const st=dleState(),a=[],b2=[];for(const c of CARS){if(!c||st.g.includes(c.id))continue;const n=c.n.toLowerCase();if(!n.includes(q))continue;(n.startsWith(q)||n.includes(" "+q)?a:b2).push(c);if(a.length>=6)break}
+ const out=a.concat(b2).slice(0,6);
+ box.innerHTML=out.length?out.map(c=>`<button class="dlsb" data-act="dleg" data-id="${c.id}"><span class="adth">${c.th?`<img src="${esc(c.th)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span><span class="dlsn">${esc(c.n)}</span><small>${c.y1}</small></button>`).join(""):`<div class="dlnone">Aucune voiture ne correspond.</div>`};
 function dleGuess(id){const tg=dleTarget(),st=dleState();if(tg==null||st.won||st.g.length>=DLE_MAX||st.g.includes(id))return;st.g.push(id);if(id===tg){st.won=true;blip(990,.2)}else blip(330,.08);dleSave(st);
  if(st.won&&!st.paid){const pay=window.OA&&OA.dlewin?OA.dlewin():Promise.resolve((S.coins+=DLE_PRIZE,save(),true));Promise.resolve(pay).then(ok=>{if(ok){st.paid=true;dleSave(st);toast(`Bravo ! +${DLE_PRIZE} pistons`)}openTdy("dle")}).catch(()=>openTdy("dle"));return}
  openTdy("dle")}
@@ -5846,7 +5854,48 @@ body.xmas .sch{position:relative;overflow:visible!important}
 .chmp{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.chmp span{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:linear-gradient(135deg,#fde68a,#d97706);color:#1c1206;letter-spacing:.02em}
 .chpan{margin-bottom:12px}.chgrid{display:grid;gap:12px;margin-top:10px}.chgrid small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}.chgrid p{margin:4px 0;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.chgrid em{font-style:normal;color:var(--muted);font-size:12.5px;margin-left:auto}
 .mnc4 .mnme b{white-space:normal!important;overflow:visible!important;flex-wrap:wrap;row-gap:2px}.mnc4 .mnme .nmt{overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
-body.xmas .mnc4{overflow-x:clip;overflow-y:visible}</style>
+body.xmas .mnc4{overflow-x:clip;overflow-y:visible}.dle{gap:14px}
+.dlph{aspect-ratio:16/10;border-radius:18px;border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.03)}
+.dlph:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.72));pointer-events:none}
+.dlph.won{border-color:rgba(74,222,128,.55);box-shadow:0 0 0 3px rgba(74,222,128,.15),0 10px 30px rgba(0,0,0,.45)}
+.dlq{position:absolute;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-weight:800;line-height:1;color:#fff;background:rgba(10,10,14,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.18)}
+.dlcap{position:absolute;z-index:3;left:14px;right:14px;bottom:40px;color:#fff}
+.dlcap small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.dlcap b{font-size:20px;font-weight:800;line-height:1.15}
+.dlpips{position:absolute;z-index:3;left:14px;right:14px;bottom:12px;display:flex;align-items:center;gap:5px}
+.dlpips i{width:18px;height:6px;border-radius:3px;background:rgba(255,255,255,.22)}
+.dlpips i.x{background:#f87171}.dlpips i.w{background:#4ade80}
+.dlpips span{margin-left:auto;font-size:12px;font-weight:700;color:#fff;opacity:.9}
+.dlin{position:relative}
+.dlico{position:absolute;left:14px;top:14px;width:20px;height:20px;color:var(--dim);pointer-events:none;z-index:1}
+.dlico svg{width:20px;height:20px;display:block}
+.dlin .input{padding:14px 14px 14px 44px;font-size:16px;border-radius:14px}
+.dlsug{display:grid;gap:0;margin-top:6px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+.dlsug:empty{display:none}
+.dlsb{display:flex;align-items:center;gap:10px;border:0;border-radius:0;border-top:1px solid var(--line);background:none;padding:8px 12px;color:var(--text);font-size:14px;font-weight:600}
+.dlsb:first-child{border-top:0}
+.dlsb .dlsn{flex:1;min-width:0}
+.dlsb small{color:var(--dim);font-weight:500;margin:0}
+.adth{flex:none;width:44px;height:28px;border-radius:6px;overflow:hidden;background:var(--panel2);display:block}
+.adth img{width:100%;height:100%;object-fit:cover;display:block}
+.dlnone{padding:12px;text-align:center}
+.adr{padding:10px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}
+.adh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.adh b{flex:1;min-width:0;margin:0;font-size:14px}
+.adh em{font-style:normal;font-size:11px;font-weight:800;color:#86efac;background:rgba(74,222,128,.14);padding:3px 8px;border-radius:99px}
+.dlts{display:flex;flex-wrap:wrap;gap:5px}
+.dlt{flex:1 1 auto;border-radius:9px;padding:6px 9px;text-align:center;min-width:0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
+.dlt small{display:block;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.dlt b{display:block;font-size:12px;font-weight:800;line-height:1.2;color:var(--muted);white-space:nowrap}
+.dlt.y{background:rgba(74,222,128,.16);border-color:rgba(74,222,128,.4)}.dlt.y b{color:#86efac}.dlt.y small{color:rgba(134,239,172,.7)}
+.dlt.p{background:rgba(251,191,36,.14);border-color:rgba(251,191,36,.4)}.dlt.p b{color:#fcd34d}.dlt.p small{color:rgba(252,211,77,.7)}
+.dlleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;font-size:11.5px;color:var(--dim)}
+.dlleg span{display:inline-flex;align-items:center;gap:5px}
+.dlleg i{width:10px;height:10px;border-radius:3px;background:rgba(255,255,255,.12)}
+.dlleg i.y{background:#4ade80}.dlleg i.p{background:#fbbf24}
+.dlend{border-radius:14px}
+.dlend.w b{color:#86efac}
+</style>
 <script>
 (function(){
  const KEY="paddock-intro-s02";
