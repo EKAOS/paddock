@@ -778,6 +778,11 @@
     open: act(async () => { if (window.askTilt) askTilt(); if (window.buzz) buzz(15); if (!(S.packs > 0)) return toast("Plus de paquet disponible pour l'instant."); await openKind("normal"); }),
     openpro: act(async () => { await openKind("pro"); }),
     openev: act(async () => { await openKind("event"); }),
+    wishall: act(async (el) => {
+      el.disabled = true; el.textContent = "Envoi…"; const sent = S.wishSent = S.wishSent || []; let n = 0;
+      for (const f of (S.friends || [])) { if (sent.includes(f)) continue; try { await rpc("send_xmas_wish", { nm: f }); n++; sent.push(f); } catch (x) { if (/déjà/i.test(x.message || "")) sent.push(f); else if (/24/.test(x.message || "")) { toast(x.message); break; } } }
+      try { jingle(); } catch (e) {} if (n) toast(`Joyeux Noël envoyé à ${n} ami${n > 1 ? "s" : ""} !`); render(true);
+    }),
     giftsend: act(async (el, d) => { await rpc("send_gift", { nm: d.f }); toast(`Paquet offert à ${d.f} !`); blip(880, .12); await sync(); closeModal(); openTdy("gift"); render(true); }),
     duelnew: act(async (el, d) => { await rpc("duel_create", { nm: d.f }); toast(`Défi lancé contre ${d.f} !`); await sync(); closeModal(); openTdy("duel"); render(true); }),
     duelopen: act(async (el, d) => {
