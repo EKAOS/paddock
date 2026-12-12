@@ -669,6 +669,12 @@
       catch (x) { if (/déjà/i.test(x.message || "")) U.wgift = true; throw x; }
       finally { render(true); }
     }),
+    nygift: act(async (el) => {
+      el.disabled = true; el.textContent = "Ouverture…";
+      try { S.ny = await rpc("claim_ny_gift"); S.packs = S.ny.packs != null ? S.ny.packs : S.packs + NY_PACKS; blip(880); toast(`Cadeau du Nouvel An : +${NY_PACKS} paquets${S.ny.card != null ? " et une légendaire Édition 2027" : ""} !`); try { nyFireworks(true); } catch (e) {} await after(); }
+      catch (x) { if (/déjà/i.test(x.message || "")) S.ny = Object.assign({}, S.ny, { gift: true }); throw x; }
+      finally { render(true); }
+    }),
     chdel: act(async (el, d) => {
       if (U.chDel !== d.c) { U.chDel = d.c; render(true); setTimeout(() => { if (U.chDel === d.c) { U.chDel = null; render(true); } }, 4000); return; }
       U.chDel = null; U.cheats = await rpc("cheat_delete", { c: d.c }); toast(`Code ${d.c} supprimé.`); render(true);
@@ -1022,6 +1028,7 @@
     S = null;
     if (sess) { try { await sync(); } catch (e) { if (!sess || !offlineBoot()) { if (!sess) S = null; } } }
     render(); if (S && S.user && !window.OFFLINE) freqLoad();
+    if (S && S.user && !window.OFFLINE) { const t = nyNow(); if (t >= NY_CD - 864e5 && t < NY_GIFT_B + 864e5 * 7) rpc("get_ny_state").then(r => { S.ny = r || {}; render(true); }).catch(() => {}); if (t >= NY_AT) rpc("get_year_champs").then(r => { U.champs = r || []; render(true); }).catch(() => {}); }
     window.__booted = true; if (window.paddockReady) window.paddockReady();   // l'écran de chargement reste jusqu'ici : plus de page de connexion qui clignote
     if (S && S.user) namePending();
     const pm = location.hash.match(/^#profil-(.+)$/);
