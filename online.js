@@ -342,7 +342,7 @@
     blip((kind === "pro" ? 500 : 380) + (b.n - 1) * 40, .15);
     try { const res = await rpc("open_pack", { kind }); b.cards.push(...res.filter(x => CARS[x.id]));
       for (const x of res) if (x.num) { S.numb = S.numb || {}; S.numb[x.id] = x.num; setTimeout(() => toast(`Carte numérotée N° ${x.num} / 100 : ${CARS[x.id].n} !`), 1500); }
-      if (nyNow() < XM_END) { try { const r = await Promise.race([rpc("get_xmas_ed"), wait(1500)]); if (r) xmasSet(r, true).forEach(id => setTimeout(() => toast(`Édition Noël N° ${S.xmas[id]} : ${CARS[id].n} !`), 1700)); } catch (e) {} }
+      if (nyNow() < XM_END) { try { const r = await Promise.race([rpc("get_xmas_ed"), wait(1500)]); if (r) xmasSet(r, true).forEach(id => setTimeout(() => { toast(`Édition Noël N° ${S.xmas[id]} : ${CARS[id].n} !`); try { jingle(); } catch (e) {} }, 1700)); } catch (e) {} }
       if (kind === "normal" && typeof S.pity === "number") S.pity = res.some(x => CARS[x.id] && CARS[x.id].r === "L") ? 0 : S.pity + 1; }
     catch (x) { b.err = b.err || x; }
     b.done++;
