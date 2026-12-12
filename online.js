@@ -1029,7 +1029,7 @@
     S = null;
     if (sess) { try { await sync(); } catch (e) { if (!sess || !offlineBoot()) { if (!sess) S = null; } } }
     render(); if (S && S.user && !window.OFFLINE) freqLoad();
-    if (S && S.user && !window.OFFLINE) { const t = nyNow(); if (t >= NY_CD - 864e5 && t < NY_GIFT_B + 864e5 * 7) rpc("get_ny_state").then(r => { S.ny = r || {}; render(true); }).catch(() => {}); rpc("get_xmas_ed").then(r => { xmasSet(r); render(true); }).catch(() => {}); if (t >= NY_AT) rpc("get_year_champs").then(r => { U.champs = r || []; render(true); }).catch(() => {}); }
+    if (S && S.user && !window.OFFLINE) { const t = nyNow(); if (t >= NY_CD - 864e5 && t < NY_GIFT_B + 864e5 * 7) rpc("get_ny_state").then(r => { S.ny = r || {}; render(true); }).catch(() => {}); rpc("get_xmas_ed").then(r => { xmasSet(r); render(true); }).catch(() => {}); window.xpkFetch = () => rpc("get_xmas_pack").then(r => { S.xpk = !!(r && r.got); }).catch(() => { setTimeout(() => { xpkAsked = 0; }, 60000); }); window.xpkClaim = async () => { const r = await rpc("claim_xmas_pack"); S.xpk = true; try { xmasSet(await rpc("get_xmas_ed")); } catch (e) {} try { await after(); } catch (e) {} return r; }; if (t >= NY_AT) rpc("get_year_champs").then(r => { U.champs = r || []; render(true); }).catch(() => {}); }
     window.__booted = true; if (window.paddockReady) window.paddockReady();   // l'écran de chargement reste jusqu'ici : plus de page de connexion qui clignote
     if (S && S.user) namePending();
     const pm = location.hash.match(/^#profil-(.+)$/);
