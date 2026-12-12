@@ -4276,7 +4276,8 @@ function s2Done(t,card){blip(880);toast(card!=null?`Palier atteint : ${CARS[card
 
 /* ---------- Autodle : deviner chaque jour une voiture de la Série 02 ---------- */
 const DLE_KEY="paddock-autodle",DLE_MAX=6,DLE_PRIZE=25;
-function dlePool(){return CARS.filter(c=>c.id>=S2_FROM&&c.th&&["L","UR","SR","R"].includes(c.r)).map(c=>c.id)}
+// voitures connues de tous : les 300 plus consultées sur Wikipédia (avec photo), toutes séries confondues
+function dlePool(){if(dlePool.c)return dlePool.c;return dlePool.c=CARS.filter(c=>c.th&&c.views>0&&!/[()]/.test(c.m)&&c.m.replace(c.b,"").trim().length<=12&&c.m.replace(c.b,"").trim().split(" ").length<=2).sort((a,b)=>b.views-a.views||a.id-b.id).slice(0,300).map(c=>c.id).sort((a,b)=>a-b)}
 function dleDay(){return parisDay(now())}
 function dleTarget(){const p=dlePool();if(!p.length)return null;const d=dleDay();let h=2166136261;for(const ch of String(d))h=Math.imul(h^ch.charCodeAt(0),16777619);return p[Math.abs(h)%p.length]}
 function dleState(){let st=null;try{st=JSON.parse(localStorage.getItem(DLE_KEY)||"null")}catch(e){}if(!st||st.d!==dleDay())st={d:dleDay(),g:[],won:false,paid:false};return st}
@@ -5795,10 +5796,10 @@ span.flame{white-space:nowrap!important;flex:0 0 auto!important;width:auto!impor
 .wrapcd{cursor:default}.wcdk{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9;display:flex;gap:8px;align-items:center}.wcdn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.wcdn div{background:rgba(0,0,0,.22);border-radius:12px;padding:8px 4px;text-align:center}.wcdn b{display:block;font-family:var(--f-head);font-size:24px;font-variant-numeric:tabular-nums}.wcdn small{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
 .wgift{background:linear-gradient(135deg,#fde68a,#f59e0b)!important;color:#1c1206!important;font-weight:800;margin-bottom:8px;box-shadow:0 8px 24px rgba(245,158,11,.45)}.wgift.done{text-align:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none}
 /* ---------- neige posée sur l'interface (période de Noël) ---------- */
-.snowcap{position:absolute;left:12px;right:12px;top:-4px;height:9px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 14%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M0 6 Q6 0 14 4 T30 3 T46 5 T60 2 T76 5 T92 3 T108 5 T120 4 V9 Q112 14 104 10 Q98 13 90 9 Q84 12 76 10 Q68 14 60 10 Q52 13 44 9 Q36 12 28 10 Q20 13 12 9 Q6 12 0 10 Z%22 fill=%22%23f4f8ff%22/%3E%3Cpath d=%22M0 9 Q6 12 12 9 Q20 13 28 10 Q36 12 44 9 Q52 13 60 10 Q68 14 76 10 Q84 12 90 9 Q98 13 104 10 Q112 14 120 9 V10 Q112 15 104 11 Q98 14 90 10 Q84 13 76 11 Q68 15 60 11 Q52 14 44 10 Q36 13 28 11 Q20 14 12 10 Q6 13 0 11 Z%22 fill=%22%23b9d3f0%22 opacity=%22.7%22/%3E%3C/svg%3E") center/100% 100% no-repeat;pointer-events:none;z-index:5;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.3));display:none}
+.snowcap{position:absolute;left:16px;right:16px;top:-4px;height:8px;pointer-events:none;z-index:5;display:none;border-radius:6px 6px 2px 2px;background:radial-gradient(circle at 9px 9px,#f3f7ff 7px,transparent 7.6px) 0 0/18px 9px repeat-x,linear-gradient(#f3f7ff,#f3f7ff) 0 5px/100% 4px no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 body.xmas .snowcap{display:block}
-.snowcap.f{transform:scaleX(-1)}
-.snowcap.big{height:10px;top:-5px;left:18px;right:18px}
+.snowcap.f{background-position:9px 0,0 5px}
+.snowcap.big{left:20px;right:20px}
 body.xmas .sch{position:relative;overflow:visible!important}
 /* ---------- Père Noël qui passe dans le fond (période de Noël) ---------- */
 #santa{position:fixed;left:0;top:0;width:min(62vw,300px);color:#f1dcab;opacity:0;pointer-events:none;z-index:0;filter:drop-shadow(0 0 10px rgba(245,210,122,.55));will-change:transform,opacity}
@@ -5831,6 +5832,7 @@ body.xmas .sch{position:relative;overflow:visible!important}
 @keyframes nyin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 .chmp{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.chmp span{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:linear-gradient(135deg,#fde68a,#d97706);color:#1c1206;letter-spacing:.02em}
 .chpan{margin-bottom:12px}.chgrid{display:grid;gap:12px;margin-top:10px}.chgrid small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}.chgrid p{margin:4px 0;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.chgrid em{font-style:normal;color:var(--muted);font-size:12.5px;margin-left:auto}
+.mnc4 .mnme b{white-space:normal!important;overflow:visible!important;flex-wrap:wrap;row-gap:2px}.mnc4 .mnme .nmt{overflow:visible!important;text-overflow:clip!important;white-space:nowrap}
 </style>
 <script>
 (function(){
