@@ -342,6 +342,7 @@
     blip((kind === "pro" ? 500 : 380) + (b.n - 1) * 40, .15);
     try { const res = await rpc("open_pack", { kind }); b.cards.push(...res.filter(x => CARS[x.id]));
       for (const x of res) if (x.num) { S.numb = S.numb || {}; S.numb[x.id] = x.num; setTimeout(() => toast(`Carte numérotée N° ${x.num} / 100 : ${CARS[x.id].n} !`), 1500); }
+      if (nyNow() < XM_END) { try { const r = await Promise.race([rpc("get_xmas_ed"), wait(1500)]); if (r) xmasSet(r, true).forEach(id => setTimeout(() => toast(`Édition Noël N° ${S.xmas[id]} : ${CARS[id].n} !`), 1700)); } catch (e) {} }
       if (kind === "normal" && typeof S.pity === "number") S.pity = res.some(x => CARS[x.id] && CARS[x.id].r === "L") ? 0 : S.pity + 1; }
     catch (x) { b.err = b.err || x; }
     b.done++;
@@ -1028,7 +1029,7 @@
     S = null;
     if (sess) { try { await sync(); } catch (e) { if (!sess || !offlineBoot()) { if (!sess) S = null; } } }
     render(); if (S && S.user && !window.OFFLINE) freqLoad();
-    if (S && S.user && !window.OFFLINE) { const t = nyNow(); if (t >= NY_CD - 864e5 && t < NY_GIFT_B + 864e5 * 7) rpc("get_ny_state").then(r => { S.ny = r || {}; render(true); }).catch(() => {}); if (t >= NY_AT) rpc("get_year_champs").then(r => { U.champs = r || []; render(true); }).catch(() => {}); }
+    if (S && S.user && !window.OFFLINE) { const t = nyNow(); if (t >= NY_CD - 864e5 && t < NY_GIFT_B + 864e5 * 7) rpc("get_ny_state").then(r => { S.ny = r || {}; render(true); }).catch(() => {}); rpc("get_xmas_ed").then(r => { xmasSet(r); render(true); }).catch(() => {}); if (t >= NY_AT) rpc("get_year_champs").then(r => { U.champs = r || []; render(true); }).catch(() => {}); }
     window.__booted = true; if (window.paddockReady) window.paddockReady();   // l'écran de chargement reste jusqu'ici : plus de page de connexion qui clignote
     if (S && S.user) namePending();
     const pm = location.hash.match(/^#profil-(.+)$/);
