@@ -5197,7 +5197,18 @@ function colSeenK(){return"paddock-colseen-"+(S&&S.user&&S.user.name||"")}
 function colNew(){const n=Object.keys(S.col).length;let v=null;try{v=localStorage.getItem(colSeenK())}catch(e){}if(v===null){try{localStorage.setItem(colSeenK(),n)}catch(e){}return 0}return Math.max(0,n-(+v||0))}
 function colSeen(){try{localStorage.setItem(colSeenK(),Object.keys(S.col).length)}catch(e){}}
 const SNOWCAP_SEL=".cta.openbtn,.hdash,.wrapban,.mnnew,.mnme";
-function snowCaps(){try{if(!document.body.classList.contains("xmas"))return;document.querySelectorAll(SNOWCAP_SEL).forEach((el,k)=>{if(el.querySelector(":scope>.snowcap"))return;const r=el.getBoundingClientRect();if(r.width<60)return;el.classList.add("sch");el.insertAdjacentHTML("beforeend",`<i class="snowcap${k%2?" f":""}${r.width>260?" big":""}" aria-hidden="true"></i>`)})}catch(e){}}
+/* couche de neige dessinée à la largeur exacte du bloc : bosses irrégulières, plus épaisse au milieu, fine aux bouts, une ou deux coulures */
+function snowSVG(w,seed){let x=seed>>>0||1;const rnd=()=>(x=Math.imul(x^x>>>15,2246822507)^Math.imul(x^x>>>13,3266489909),((x^=x>>>16)>>>0)/4294967296);
+ const H=16,base=9,top=[],bot=[];let px=0;const thick=t=>Math.sin(Math.PI*Math.min(1,Math.max(0,t)))**.7;
+ top.push([0,base]);while(px<w){const step=10+rnd()*22;px=Math.min(w,px+step);const t=px/w,h=px>=w?0:.4+thick(t)*(2.5+rnd()*5.5)*(rnd()<.2?1.35:1);top.push([px,base-h])}
+ let d=`M0 ${base}`;for(let i=1;i<top.length;i++){const[x0,y0]=top[i-1],[x1,y1]=top[i],mx=(x0+x1)/2;d+=` Q${(x0+(x1-x0)*.25).toFixed(1)} ${Math.min(y0,y1)-1.2-rnd()*1.5} ${mx.toFixed(1)} ${((y0+y1)/2-.6).toFixed(1)} T${x1.toFixed(1)} ${y1.toFixed(1)}`}
+ // dessous : suit le bord du bloc, avec des coulures
+ const drips=[];const nd=w>200?2:1;for(let i=0;i<nd;i++)drips.push(w*(.2+rnd()*.6));drips.sort((a,b)=>b-a);
+ d+=` L${w} ${base}`;let cx=w;for(const dx of drips){d+=` L${(dx+4).toFixed(1)} ${base+1.5} Q${(dx+3).toFixed(1)} ${base+5+rnd()*3} ${dx.toFixed(1)} ${base+6+rnd()*3} Q${(dx-3).toFixed(1)} ${base+5} ${(dx-4).toFixed(1)} ${base+1.5}`}
+ d+=` L0 ${base} Z`;
+ return`<svg viewBox="0 0 ${w.toFixed(0)} ${H}" preserveAspectRatio="none"><defs><linearGradient id="sg${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#eef4fc"/><stop offset="1" stop-color="#c9daf0"/></linearGradient></defs><path d="${d}" fill="url(#sg${seed})"/><path d="${d}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width=".6"/></svg>`}
+function snowCaps(){try{if(!document.body.classList.contains("xmas"))return;document.querySelectorAll(SNOWCAP_SEL).forEach((el,k)=>{if(el.querySelector(":scope>.snowcap"))return;const r=el.getBoundingClientRect();if(r.width<60)return;el.classList.add("sch");const cs=getComputedStyle(el),rad=Math.min(18,parseFloat(cs.borderTopLeftRadius)||0),w=Math.round(r.width-rad*1.2-12);
+  el.insertAdjacentHTML("beforeend",`<i class="snowcap" aria-hidden="true" style="left:${(rad*.6+6).toFixed(0)}px;width:${w}px">${snowSVG(w,(k+1)*7919+Math.round(r.width))}</i>`)})}catch(e){}}
 {let t=0;try{new MutationObserver(()=>{clearTimeout(t);t=setTimeout(snowCaps,60)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
 function render(keep){
  if(S&&S.packs<0)S.packs=0;document.body.classList.toggle("light",!!(S&&S.set.light));document.body.classList.toggle("inapp",IN_APP);document.body.classList.toggle("playbill",!!window.PLAYBILL);
@@ -5796,10 +5807,10 @@ span.flame{white-space:nowrap!important;flex:0 0 auto!important;width:auto!impor
 .wrapcd{cursor:default}.wcdk{font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9;display:flex;gap:8px;align-items:center}.wcdn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.wcdn div{background:rgba(0,0,0,.22);border-radius:12px;padding:8px 4px;text-align:center}.wcdn b{display:block;font-family:var(--f-head);font-size:24px;font-variant-numeric:tabular-nums}.wcdn small{font-size:11px;opacity:.85;text-transform:uppercase;letter-spacing:.06em}
 .wgift{background:linear-gradient(135deg,#fde68a,#f59e0b)!important;color:#1c1206!important;font-weight:800;margin-bottom:8px;box-shadow:0 8px 24px rgba(245,158,11,.45)}.wgift.done{text-align:center;padding:12px;border-radius:14px;background:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:none}
 /* ---------- neige posée sur l'interface (période de Noël) ---------- */
-.snowcap{position:absolute;left:16px;right:16px;top:-4px;height:8px;pointer-events:none;z-index:5;display:none;border-radius:6px 6px 2px 2px;background:radial-gradient(circle at 9px 9px,#f3f7ff 7px,transparent 7.6px) 0 0/18px 9px repeat-x,linear-gradient(#f3f7ff,#f3f7ff) 0 5px/100% 4px no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.snowcap{position:absolute;left:6px;top:-7px;height:16px;pointer-events:none;z-index:5;display:none;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.35))}.snowcap svg{display:block;width:100%;height:100%;overflow:visible}
 body.xmas .snowcap{display:block}
-.snowcap.f{background-position:9px 0,0 5px}
-.snowcap.big{left:20px;right:20px}
+
+
 body.xmas .sch{position:relative;overflow:visible!important}
 /* ---------- Père Noël qui passe dans le fond (période de Noël) ---------- */
 #santa{position:fixed;left:0;top:0;width:min(62vw,300px);color:#f1dcab;opacity:0;pointer-events:none;z-index:0;filter:drop-shadow(0 0 10px rgba(245,210,122,.55));will-change:transform,opacity}
