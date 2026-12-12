@@ -5232,18 +5232,20 @@ function colSeen(){try{localStorage.setItem(colSeenK(),Object.keys(S.col).length
 const SNOWCAP_SEL=".cta.openbtn,.hdash,.wrapban,.mnnew,.mnme";
 /* couche de neige posée exactement sur le bord haut du bloc, coins arrondis compris : épaisse au milieu, s'affine dans les coins, quelques coulures */
 function snowSVG(w,r,seed){let x=seed>>>0||1;const rnd=()=>(x=Math.imul(x^x>>>15,2246822507)^Math.imul(x^x>>>13,3266489909),((x^=x>>>16)>>>0)/4294967296);
- const B=10,H=B+r+10,edge=X=>X<r?B+r-Math.sqrt(Math.max(0,r*r-(r-X)**2)):X>w-r?B+r-Math.sqrt(Math.max(0,r*r-(X-w+r)**2)):B;
+ const B=10,H=B+Math.max(r,18)+10,edge=X=>X<r?B+r-Math.sqrt(Math.max(0,r*r-(r-X)**2)):X>w-r?B+r-Math.sqrt(Math.max(0,r*r-(X-w+r)**2)):B;
  const ph=[rnd()*6.3,rnd()*6.3,rnd()*6.3],lumps=[];for(let i=0;i<Math.max(3,w/45);i++)lumps.push([rnd()*w,8+rnd()*22,.6+rnd()*.9]);
  const env=X=>{const d=Math.min(X,w-X),k=Math.min(1,d/(r*.9+18));return k*k*(3-2*k)},
   th=X=>{let n=.55+.18*Math.sin(X/23+ph[0])+.12*Math.sin(X/9+ph[1])+.08*Math.sin(X/4.3+ph[2]);for(const[c,s2,h]of lumps)n+=h*.5*Math.exp(-(((X-c)/s2)**2));return env(X)*(2+n*5)};
  const pts=[];for(let X=0;X<=w;X+=2)pts.push(X);if(pts[pts.length-1]!==w)pts.push(w);
  let d=`M0 ${edge(0).toFixed(1)}`;for(const X of pts)d+=` L${X} ${(edge(X)-th(X)).toFixed(1)}`;
- const drips=[];const nd=w>200?2:1;for(let i=0;i<nd;i++)drips.push(r+14+rnd()*(w-2*r-28));drips.sort((p,q)=>q-p);
+ const drips=[];const nd=0;for(let i=0;i<nd;i++)drips.push(r+14+rnd()*(w-2*r-28));drips.sort((p,q)=>q-p);
  const bot=[...pts].reverse();let di=0;for(const X of bot){const dx=drips[di];if(dx!==undefined&&X<=dx+4){const L=3+rnd()*4;d+=` L${(dx+3.5).toFixed(1)} ${B} Q${(dx+2.5).toFixed(1)} ${B+L} ${dx.toFixed(1)} ${B+L+1} Q${(dx-2.5).toFixed(1)} ${B+L} ${(dx-3.5).toFixed(1)} ${B}`;di++}if(dx===undefined||X<dx-4||X>dx+4)d+=` L${X} ${edge(X).toFixed(1)}`}
  d+=" Z";
- return`<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}"><defs><linearGradient id="sg${seed}" x1="0" y1="0" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset="${(B/H).toFixed(2)}" stop-color="#eef4fc"/><stop offset="1" stop-color="#c9daf0"/></linearGradient></defs><path d="${d}" fill="url(#sg${seed})"/></svg>`}
+ let ice="";const L0=r+8,L1=w-r-8;for(let X=L0+rnd()*14;X<L1;X+=10+rnd()*26){if(rnd()<.25)continue;const iw=2.6+rnd()*3.4,L=4+rnd()*rnd()*16,y0=B-1;
+  ice+=`<path d="M${(X-iw/2).toFixed(1)} ${y0} L${(X+iw/2).toFixed(1)} ${y0} Q${(X+iw*.18).toFixed(1)} ${(y0+L*.55).toFixed(1)} ${X.toFixed(1)} ${(y0+L).toFixed(1)} Q${(X-iw*.18).toFixed(1)} ${(y0+L*.55).toFixed(1)} ${(X-iw/2).toFixed(1)} ${y0}Z" fill="url(#si${seed})"/><path d="M${(X-iw*.2).toFixed(1)} ${y0+1} L${(X-iw*.05).toFixed(1)} ${(y0+L*.7).toFixed(1)}" stroke="rgba(255,255,255,.85)" stroke-width=".7" stroke-linecap="round"/>`}
+ return`<svg width="${w}" height="${H}" viewBox="0 0 ${w} ${H}"><defs><linearGradient id="si${seed}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#dbeafe" stop-opacity=".92"/><stop offset="1" stop-color="#bfdbfe" stop-opacity=".55"/></linearGradient><linearGradient id="sg${seed}" x1="0" y1="0" x2="0" y2="${H}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff"/><stop offset="${(B/H).toFixed(2)}" stop-color="#eef4fc"/><stop offset="1" stop-color="#c9daf0"/></linearGradient></defs>${ice}<path d="${d}" fill="url(#sg${seed})"/></svg>`}
 function snowCaps(){try{if(!document.body.classList.contains("xmas"))return;document.querySelectorAll(SNOWCAP_SEL).forEach((el,k)=>{if(el.querySelector(":scope>.snowcap"))return;const rc=el.getBoundingClientRect();if(rc.width<60)return;el.classList.add("sch");const cs=getComputedStyle(el),bl=parseFloat(cs.borderLeftWidth)||0,bt=parseFloat(cs.borderTopWidth)||0,r=Math.min(rc.height/2,parseFloat(cs.borderTopLeftRadius)||0),w=Math.round(rc.width);
-  el.insertAdjacentHTML("beforeend",`<i class="snowcap" aria-hidden="true" style="left:${-bl}px;top:${-bt-10}px;width:${w}px;height:${Math.round(r)+20}px">${snowSVG(w,Math.round(r),(k+1)*7919+w)}</i>`)})}catch(e){}}
+  el.insertAdjacentHTML("beforeend",`<i class="snowcap" aria-hidden="true" style="left:${-bl}px;top:${-bt-10}px;width:${w}px;height:${Math.max(Math.round(r),18)+20}px">${snowSVG(w,Math.round(r),(k+1)*7919+w)}</i>`)})}catch(e){}}
 {let t=0;try{new MutationObserver(()=>{clearTimeout(t);t=setTimeout(snowCaps,60)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}}
 function render(keep){
  if(S&&S.packs<0)S.packs=0;document.body.classList.toggle("light",!!(S&&S.set.light));document.body.classList.toggle("inapp",IN_APP);document.body.classList.toggle("playbill",!!window.PLAYBILL);
