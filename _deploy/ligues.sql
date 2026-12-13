@@ -1,7 +1,9 @@
 -- =====================================================================
 --  Paddock — Ligues mensuelles (Bronze, Argent, Or, Diamant)
 --  Points : chaque paquet ouvert rapporte 1 point + les points des cartes tirées
---           (commune/peu commune 1, rare 2, super rare 3, ultra rare 5, légendaire 10).
+--           (commune/peu commune 1, rare 2, super rare 3, ultra rare 5, légendaire 10),
+--           plus l'activité du jour, plafonnée : connexion 5, Autodle réussi 15, roue 3,
+--           cadeau à un ami 5, défi d'ouverture 5 (3 par jour), bataille gagnée 8 (5 par jour).
 --  Fin du mois : le premier quart de chaque ligue (avec au moins 1 point) monte, le dernier quart
 --  (et ceux à 0 point) descend. Récompense à récupérer selon la ligue et la place.
 -- =====================================================================
@@ -94,6 +96,30 @@ begin
   update wallets set packs = packs + k where user_id = u;
   return jsonb_build_object('packs', k, 'tier', pv.tier, 'rk', pv.rk);
 end $$;
+
+create table if not exists public.lg_ev (
+  day date not null, user_id uuid not null references auth.users(id) on delete cascade, kind text not null, n int not null default 0,
+  primary key (day, user_id, kind)
+);
+alter table public.lg_ev enable row level security;
+
+create or replace function public.lg_event(kind text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid(); gain int; mx int; c int;
+begin
+  if u is null then return null; end if;
+  select x.p, x.m into gain, mx from (values ('login', 5, 1), ('dle', 15, 1), ('wheel', 3, 1), ('gift', 5, 1), ('duel', 5, 3), ('battle', 8, 5)) x(k, p, m) where x.k = lg_event.kind;
+  if gain is null then raise exception 'Inconnu.'; end if;
+  insert into lg_ev as e(day, user_id, kind, n) values (_paris_day(), u, lg_event.kind, 1)
+    on conflict on constraint lg_ev_pkey do update set n = e.n + 1 where e.n < mx
+    returning e.n into c;
+  if c is null then return jsonb_build_object('pts', 0); end if;
+  perform _lg_row(u);
+  update lg_month set pts = lg_month.pts + gain where m = _lg_m() and user_id = u;
+  return jsonb_build_object('pts', gain);
+end $$;
+create or replace function public._paris_day() returns date language sql stable as $$ select (now() at time zone 'Europe/Paris')::date $$;
+revoke all on function public.lg_event(text) from public, anon;
+grant execute on function public.lg_event(text) to authenticated;
 
 revoke all on function public._lg_row(uuid), public._lg_add(uuid, int[]), public._lg_rank(date, uuid) from public, anon, authenticated;
 revoke all on function public.get_lg(), public.claim_lg() from public, anon;
