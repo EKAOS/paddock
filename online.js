@@ -526,7 +526,8 @@
       modal(profileHTML(Object.assign({}, r, { name, seen: T(r.seen), show: r.show || [] })));
     } catch (x) { closeModal(); toast(x.message); }
   };
-  { const _cm = window.cardModal; window.cardModal = function (id, mode) { _cm(id, mode); if (!U.prices || !(id in U.prices)) window.OPRICES([id]); }; }
+  { const _cm = window.cardModal; window.cardModal = function (id, mode) { _cm(id, mode); if (!U.prices || !(id in U.prices)) window.OPRICES([id]); window.OHIST(id); }; }
+  window.OHIST = async id => { U.hist = U.hist || {}; if (!(id in U.hist)) { try { U.hist[id] = await rpc("get_price_hist", { card: id }); } catch (x) { U.hist[id] = null; } } const el = document.getElementById("pxhist"); if (el && +el.dataset.id === id) el.innerHTML = histHTML(id); };
   window.OPRICES = async ids => {
     try {
       const r = await rpc("get_prices", { cards: ids }); U.prices = Object.assign(U.prices || {}, r);
