@@ -112,3 +112,16 @@ revoke all on function public.buy_shop(int) from public, anon;
 revoke all on function public.get_eve_auction() from public, anon;
 revoke all on function public.bid_eve(int) from public, anon;
 grant execute on function public.get_shop(), public.buy_shop(int), public.get_eve_auction(), public.bid_eve(int) to authenticated;
+
+-- Historique des prix d'une carte : chaque vente des 90 derniers jours (date de fin, meilleure offre)
+create or replace function public.get_price_hist(card int) returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_array((extract(epoch from x.t) * 1000)::bigint, x.p) order by x.t), '[]'::jsonb) from (
+    select l.ends_at as t, (select max(b.amount) from bids b where b.listing_id = l.id) as p
+    from listings l
+    where l.card_id = get_price_hist.card and l.ends_at <= now() and l.ends_at > now() - interval '90 days'
+      and coalesce(l.status, '') not in ('cancelled', 'canceled', 'annulee', 'annulée', 'deleted')
+      and exists (select 1 from bids b where b.listing_id = l.id)
+    order by l.ends_at desc limit 80) x;
+$$;
+revoke all on function public.get_price_hist(int) from public, anon;
+grant execute on function public.get_price_hist(int) to authenticated;
