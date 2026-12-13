@@ -299,7 +299,7 @@
   };
 
   // ---------- actions ----------
-  window.BONUS_API = { spin: () => rpc("spin_wheel"), claim: () => rpc("claim_surprise"), after: () => sync() };
+  window.BONUS_API = { spin: () => rpc("spin_wheel").then(r => { LGEV("wheel"); return r; }), claim: () => rpc("claim_surprise"), after: () => sync() };
   const act = (fn) => async (el, d, e) => { try { await fn(el, d, e); } catch (x) { toast(x.message); } };
   const after = async (v) => { await sync(); if (v) await loadFor(v); render(true); };
   const packOrder = list => {
@@ -641,7 +641,7 @@
     s2claim: act(async (el, d) => {
       const r = await rpc("claim_s2pass", { i: +d.i }); S.s2pass = r.claimed || S.s2pass; await after(); s2Done(S2PASS[+d.i - 1], r.card);
     }),
-    dlewin: () => rpc("claim_autodle").then(r => { if (r && r.coins != null) S.coins = r.coins; render(true); return !!(r && r.paid); }),
+    dlewin: () => rpc("claim_autodle").then(r => { if (r && r.coins != null) S.coins = r.coins; render(true); if (r && r.paid) LGEV("dle"); return !!(r && r.paid); }),
     serclaim: act(async (el, d) => {
       const n = await rpc("claim_series", { sk: d.k }); blip(880); toast(`Série complétée : +${n} paquets !`); await after();
     }),
@@ -801,10 +801,10 @@
       for (const f of (S.friends || [])) { if (sent.includes(f)) continue; try { await rpc("send_xmas_wish", { nm: f }); n++; sent.push(f); } catch (x) { if (/déjà/i.test(x.message || "")) sent.push(f); else if (/24/.test(x.message || "")) { toast(x.message); break; } } }
       try { jingle(); } catch (e) {} if (n) toast(`Joyeux Noël envoyé à ${n} ami${n > 1 ? "s" : ""} !`); render(true);
     }),
-    giftsend: act(async (el, d) => { await rpc("send_gift", { nm: d.f }); toast(`Paquet offert à ${d.f} !`); blip(880, .12); await sync(); closeModal(); openTdy("gift"); render(true); }),
+    giftsend: act(async (el, d) => { await rpc("send_gift", { nm: d.f }); LGEV("gift"); toast(`Paquet offert à ${d.f} !`); blip(880, .12); await sync(); closeModal(); openTdy("gift"); render(true); }),
     duelnew: act(async (el, d) => { await rpc("duel_create", { nm: d.f }); toast(`Défi lancé contre ${d.f} !`); await sync(); closeModal(); openTdy("duel"); render(true); }),
     duelopen: act(async (el, d) => {
-      el.disabled = true; const r = await rpc("duel_open", { did: +d.id });
+      el.disabled = true; const r = await rpc("duel_open", { did: +d.id }); LGEV("duel");
       const rv = packOrder(r.cards.filter(id => CARS[id]).map(id => ({ id, new: !S.col[id], holo: false })));
       closeModal(); U.reveal = rv; blip(700, .12); _go("reveal"); toast(`Votre score : ${r.score} points`); sync().then(() => render(true)).catch(() => {});
     }),
@@ -903,7 +903,7 @@
     bstat: act(async (el, d) => {
       const B = U.battle; if (B.res) return;
       const r = await rpc("battle_play", { bid: B.id, stat: d.s === "ai" ? "hp" : d.s });
-      B.foeCards[B.round] = r.foe; B.foeLv[B.round] = r.foe_lv || 1; B.score = r.score; B.reward = r.reward; B.done = r.done;
+      B.foeCards[B.round] = r.foe; B.foeLv[B.round] = r.foe_lv || 1; B.score = r.score; if (r.done && r.score && r.score[0] > r.score[1]) LGEV("battle"); B.reward = r.reward; B.done = r.done;
       B.res = bResTxt(r.res, r.a, r.z, r.stat, B.round === 1 ? B.foe : "");
       blip(r.res > 0 ? 780 : r.res < 0 ? 240 : 500); render();
     }),
@@ -1052,7 +1052,7 @@
     S = null;
     if (sess) { try { await sync(); } catch (e) { if (!sess || !offlineBoot()) { if (!sess) S = null; } } }
     render(); if (S && S.user && !window.OFFLINE) freqLoad();
-    if (S && S.user && !window.OFFLINE) { const t = nyNow(); if (t >= NY_CD - 864e5 && t < NY_GIFT_B + 864e5 * 7) rpc("get_ny_state").then(r => { S.ny = r || {}; render(true); }).catch(() => {}); rpc("get_xmas_ed").then(r => { xmasSet(r); render(true); }).catch(() => {}); window.LGLOAD = () => rpc("get_lg").then(r => { if (r) { S.lg = r; render(true); } }).catch(() => {}); LGLOAD(); window.SHOPLOAD = () => rpc("get_shop").then(r => { S.shop = r; render(true); }).catch(() => {}); SHOPLOAD(); window.AUCTLOAD = () => rpc("get_eve_auction").then(r => { if (!r) return; S.auctSkew = r.now - Date.now(); S.auct = r; const m = document.querySelector("#layer .tdym[data-k='auct']"); if (m) { const b = document.getElementById("aucbest"), w = document.getElementById("aucwho"); if (b && auctPhase(r) === "live" && document.getElementById("aucin")) { b.textContent = r.best ? fmt(r.best) : "—"; w.textContent = r.best ? (r.mine ? "Vous êtes en tête" : r.who || "") : ""; const q = document.getElementById("aucq"); if (q) q.innerHTML = [0, 100, 500].map(x => `<button class="chip" data-act="aucbid" data-v="${r.min + x}">${coinIc}${fmt(r.min + x)}</button>`).join(""); const inp = document.getElementById("aucin"); if (inp && +inp.value < r.min) inp.value = r.min; } else openTdy("auct"); } if (U.view === "market" || !m) render(true); }).catch(() => {}); AUCTLOAD(); setInterval(() => { const a = S.auct; if (!a || document.hidden) return; const ph = auctPhase(a), t = Date.now() + (S.auctSkew || 0); const open = document.querySelector("#layer .tdym[data-k='auct']"); if (ph === "live" && (open || U.view === "market")) AUCTLOAD(); else if (ph === "soon" && a.starts - t < 1500) AUCTLOAD(); else if (ph === "live" && t >= a.ends) AUCTLOAD(); }, 3000); setInterval(() => { if (S.shop && S.shop.day !== new Date().toLocaleDateString("sv", { timeZone: "Europe/Paris" })) { SHOPLOAD(); AUCTLOAD(); } }, 60000); rpc("get_cosm", { name: S.user.name }).then(r => { S.cosm = { f: r.f || null, ps: r.ps || null, gf: r.gf || null, gl: r.gl || null }; render(true); }).catch(() => {}); window.xpkFetch = () => rpc("get_xmas_pack").then(r => { S.xpk = !!(r && r.got); }).catch(() => { setTimeout(() => { xpkAsked = 0; }, 60000); }); window.xpkClaim = async () => { const r = await rpc("claim_xmas_pack"); S.xpk = true; try { xmasSet(await rpc("get_xmas_ed")); } catch (e) {} try { await after(); } catch (e) {} return r; }; if (t >= NY_AT) rpc("get_year_champs").then(r => { U.champs = r || []; render(true); }).catch(() => {}); }
+    if (S && S.user && !window.OFFLINE) { const t = nyNow(); if (t >= NY_CD - 864e5 && t < NY_GIFT_B + 864e5 * 7) rpc("get_ny_state").then(r => { S.ny = r || {}; render(true); }).catch(() => {}); rpc("get_xmas_ed").then(r => { xmasSet(r); render(true); }).catch(() => {}); window.LGEV = k => rpc("lg_event", { kind: k }).then(r => { if (r && r.pts && S.lg) { S.lg.pts += r.pts; } }).catch(() => {}); LGEV("login"); window.LGLOAD = () => rpc("get_lg").then(r => { if (r) { S.lg = r; render(true); } }).catch(() => {}); LGLOAD(); window.SHOPLOAD = () => rpc("get_shop").then(r => { S.shop = r; render(true); }).catch(() => {}); SHOPLOAD(); window.AUCTLOAD = () => rpc("get_eve_auction").then(r => { if (!r) return; S.auctSkew = r.now - Date.now(); S.auct = r; const m = document.querySelector("#layer .tdym[data-k='auct']"); if (m) { const b = document.getElementById("aucbest"), w = document.getElementById("aucwho"); if (b && auctPhase(r) === "live" && document.getElementById("aucin")) { b.textContent = r.best ? fmt(r.best) : "—"; w.textContent = r.best ? (r.mine ? "Vous êtes en tête" : r.who || "") : ""; const q = document.getElementById("aucq"); if (q) q.innerHTML = [0, 100, 500].map(x => `<button class="chip" data-act="aucbid" data-v="${r.min + x}">${coinIc}${fmt(r.min + x)}</button>`).join(""); const inp = document.getElementById("aucin"); if (inp && +inp.value < r.min) inp.value = r.min; } else openTdy("auct"); } if (U.view === "market" || !m) render(true); }).catch(() => {}); AUCTLOAD(); setInterval(() => { const a = S.auct; if (!a || document.hidden) return; const ph = auctPhase(a), t = Date.now() + (S.auctSkew || 0); const open = document.querySelector("#layer .tdym[data-k='auct']"); if (ph === "live" && (open || U.view === "market")) AUCTLOAD(); else if (ph === "soon" && a.starts - t < 1500) AUCTLOAD(); else if (ph === "live" && t >= a.ends) AUCTLOAD(); }, 3000); setInterval(() => { if (S.shop && S.shop.day !== new Date().toLocaleDateString("sv", { timeZone: "Europe/Paris" })) { SHOPLOAD(); AUCTLOAD(); } }, 60000); rpc("get_cosm", { name: S.user.name }).then(r => { S.cosm = { f: r.f || null, ps: r.ps || null, gf: r.gf || null, gl: r.gl || null }; render(true); }).catch(() => {}); window.xpkFetch = () => rpc("get_xmas_pack").then(r => { S.xpk = !!(r && r.got); }).catch(() => { setTimeout(() => { xpkAsked = 0; }, 60000); }); window.xpkClaim = async () => { const r = await rpc("claim_xmas_pack"); S.xpk = true; try { xmasSet(await rpc("get_xmas_ed")); } catch (e) {} try { await after(); } catch (e) {} return r; }; if (t >= NY_AT) rpc("get_year_champs").then(r => { U.champs = r || []; render(true); }).catch(() => {}); }
     window.__booted = true; if (window.paddockReady) window.paddockReady();   // l'écran de chargement reste jusqu'ici : plus de page de connexion qui clignote
     if (S && S.user) namePending();
     const pm = location.hash.match(/^#profil-(.+)$/);
