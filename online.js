@@ -1058,7 +1058,7 @@
       if (S && S.user) setTimeout(() => openProfile(who), 300);
       else {
         try {
-          const pr = await http("POST", "/rest/v1/rpc/get_public_profile", { name: who });
+          const pr = await http("POST", "/rest/v1/rpc/get_public_profile", { name: who }); if (pr) { try { pr.cosm = await http("POST", "/rest/v1/rpc/get_cosm", { name: who }); } catch (e) {} }
           if (pr) { $("#app").innerHTML = publicProfileHTML(pr); window.scrollTo(0, 0); }
           else toast("Ce joueur n'existe pas ou n'est plus sur Paddock.");
         } catch (x) { toast(x.message); }
