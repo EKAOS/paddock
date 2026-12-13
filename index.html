@@ -3820,7 +3820,7 @@ function patchPop(){try{localStorage.setItem(PKEY_POP,PATCHES[0].v)}catch(e){}co
  modal(`<div class="supm"><div class="supi">🚀</div><div class="heye">Nouvelle mise à jour</div><h2 class="suph">${esc(p.title)}</h2><p class="supt" style="margin-bottom:6px">Mise à jour du ${patchDate(p)}</p><p style="text-align:center">${esc(p.sum||"Découvrez toutes les nouveautés de cette mise à jour.")}</p>
  <div class="stack" style="margin-top:6px"><button class="cta whgo" data-act="patchmore">En savoir plus</button><button class="btn ghost block" data-act="close">Plus tard</button></div></div>`)}
 const patchDate=p=>p.d?new Date(p.d+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"";
-function patchHTML(){return PATCHES.map((p,i)=>`<div class="patch"><div class="k">Mise à jour${p.d?" du "+patchDate(p):""}${i||patchSeen()?"":" · nouveau"}</div><b>${esc(p.title)}</b><ul>${p.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+function patchHTML(){return PATCHES.map((p,i)=>`<div class="patch"><div class="k">Mise à jour${p.d?" du "+patchDate(p):""}${i||patchSeen()?"":" · nouveau"}</div><b>${esc(p.title)}</b>${patchItemsHTML(p.items)}</div>`).join("")}
 function notify(txt){S.notifs.unshift({t:now(),txt,read:false});S.notifs=S.notifs.slice(0,40)}
 function toast(t){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 let actx=null;
@@ -4474,6 +4474,11 @@ function auctPanel(){const a=auctData();if(!a||!CARS[a.card])return"";const ph=a
  <div class="chips" id="aucq">${[0,100,500].map(x=>`<button class="chip" data-act="aucbid" data-v="${a.min+x}">${coinIc}${fmt(a.min+x)}</button>`).join("")}</div><small style="color:var(--dim);text-align:center">Vous avez ${fmt(S.coins)} pistons.</small>`
  :ph==="soon"?`<div class="dlend">Revenez à 21 h pour enchérir.</div>`:`<div class="dlend ${a.mine?"w":""}">${a.mine?`Bravo, la carte est à vous !`:a.best?`Remportée par ${esc(a.who||"")}.`:"Personne n'a enchéri."} Prochaine enchère demain à 21 h.</div>`}</div>`}
 setInterval(()=>{try{const a=auctData();if(!a)return;document.querySelectorAll("[data-auccd]").forEach(el=>{el.textContent=auctPhase(a)==="done"?(el.tagName==="B"?"—":"FINI"):auctLeft(a)})}catch(e){}},1000);
+/* Note de mise à jour : une seule date par jour, les nouveautés du jour en dessous */
+function patchItemsHTML(items){const out=[];let cur=null,ul=[];const flush=()=>{if(cur!==null)out.push(`<div class="pday">✦ ${esc(cur)}</div>`);if(ul.length)out.push(`<ul>${ul.join("")}</ul>`);ul=[]};
+ for(const x of items||[]){const m=String(x).match(/^✦\s*(\d{1,2}(?:er)?\s+[a-zéû]+)\s*:\s*([\s\S]*)$/i);
+  if(m){if(m[1]!==cur){flush();cur=m[1]}const t=m[2].trim();ul.push(`<li>${esc(t.charAt(0).toUpperCase()+t.slice(1))}</li>`)}else{if(cur!==null){flush();cur=null}ul.push(`<li>${esc(x)}</li>`)}}
+ flush();return out.join("")}
 const TDYH={launch:()=>launchPanel(),eve:()=>evePanel(),strk:()=>streakPanel(),flash:()=>flashPanel(),s2p:()=>s2passPanel(),dle:()=>autodlePanel(),gift:()=>giftPanel(),duel:()=>duelPanel(),wheel:()=>wheelPanel(),surp:()=>surprisePanel(),cheat:()=>cheatPanel(),sacc:()=>accPanel(),sinv:()=>invPanel(),sblk:()=>blocksHTML(),liv:()=>livPanel(),tit:()=>titPanel(),plate:()=>platePanel(),frame:()=>framePanel(),auct:()=>auctPanel(),gopt:()=>garOptPanel(),seek:()=>seekPanel(),adv:()=>advPanel(),hunt:()=>huntPanel(),cotm:()=>cotmPanel(),mys:()=>mysteryPanel(),loy:()=>loyaltyPanel(),poll:()=>pollPanel(),gar:()=>garagePanel(),comm:()=>commPanel(),pro:()=>proPanel(),
  ev:()=>evPanel()+'<button class="linkbtn" data-act="evcal" style="display:block;margin:12px auto 0">Voir le calendrier des événements</button>'};
 function openTdy(k){const f=TDYH[k],h=f?f():"";if(!h)return;modal(`<div class="tdym" data-k="${k}">${h}</div><button class="btn ghost block" data-act="close" style="margin-top:12px">Fermer</button>`);const m=document.querySelector("#layer .tdym");if(m){m._h=h;m.parentNode.classList.add("sheet")}}
@@ -6116,6 +6121,7 @@ body.xmas .av>img,body.xmas .av>.avsvg{border-radius:50%;overflow:hidden}
 .shopc small{padding:0 8px;font-size:9.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--rc)}.shopc b{padding:0 8px;font-size:12.5px;line-height:1.25}
 .pxh{margin:-4px 0 14px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}.pxhh{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:6px}.pxhh b.up{color:#86efac}.pxhh b.down{color:#fca5a5}
 .pxh svg{display:block;width:100%;height:84px}.pxhf{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--dim);margin-top:4px}
+.pday{margin:12px 0 4px;font-family:var(--f-head);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
 </style>
 <script>
 (function(){
