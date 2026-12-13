@@ -1,0 +1,37 @@
+-- =====================================================================
+--  Paddock — Personnalisation : cadre d'avatar, style de plaque, garage 3D
+--  Un réglage par joueur, visible par tous sur son profil.
+-- =====================================================================
+create table if not exists public.cosm (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  frame text, plate_style text, g_floor text, g_light text,
+  updated timestamptz not null default now()
+);
+alter table public.cosm enable row level security;
+
+create or replace function public.set_cosm(k text, v text) returns jsonb language plpgsql security definer set search_path = public as $$
+declare u uuid := _uid();
+begin
+  if u is null then raise exception 'Connectez-vous.'; end if;
+  if v = '' then v := null; end if;
+  if k = 'frame' and (v is null or v in ('acier','argent','or','carbone','neon','diamant','givre')) then
+    insert into cosm(user_id, frame) values (u, v) on conflict (user_id) do update set frame = excluded.frame, updated = now();
+  elsif k = 'plate' and (v is null or v in ('fr','ancienne','us','jdm','uk')) then
+    insert into cosm(user_id, plate_style) values (u, v) on conflict (user_id) do update set plate_style = excluded.plate_style, updated = now();
+  elsif k = 'floor' and (v is null or v in ('miroir','damier','beton','neige','bois')) then
+    insert into cosm(user_id, g_floor) values (u, v) on conflict (user_id) do update set g_floor = excluded.g_floor, updated = now();
+  elsif k = 'light' and (v is null or v in ('chaud','blanc','neon','noel','coucher')) then
+    insert into cosm(user_id, g_light) values (u, v) on conflict (user_id) do update set g_light = excluded.g_light, updated = now();
+  else raise exception 'Réglage inconnu.'; end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.get_cosm(name text) returns jsonb language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('f', c.frame, 'ps', c.plate_style, 'gf', c.g_floor, 'gl', c.g_light)
+    from cosm c join profiles p on p.id = c.user_id where lower(p.username) = lower(name) limit 1), '{}'::jsonb);
+$$;
+
+revoke all on function public.set_cosm(text, text) from public, anon;
+grant execute on function public.set_cosm(text, text) to authenticated;
+revoke all on function public.get_cosm(text) from public;
+grant execute on function public.get_cosm(text) to anon, authenticated;
