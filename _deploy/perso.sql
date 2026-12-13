@@ -1,5 +1,5 @@
 -- =====================================================================
---  Paddock — Personnalisation : cadre d'avatar, style de plaque, garage 3D
+--  Paddock — Personnalisation : cadre d'avatar, style de plaque, garage 3D, fond de vitrine
 --  Un réglage par joueur, visible par tous sur son profil.
 -- =====================================================================
 create table if not exists public.cosm (
@@ -8,6 +8,7 @@ create table if not exists public.cosm (
   updated timestamptz not null default now()
 );
 alter table public.cosm enable row level security;
+alter table public.cosm add column if not exists vbg text;
 
 create or replace function public.set_cosm(k text, v text) returns jsonb language plpgsql security definer set search_path = public as $$
 declare u uuid := _uid();
@@ -22,12 +23,14 @@ begin
     insert into cosm(user_id, g_floor) values (u, v) on conflict (user_id) do update set g_floor = excluded.g_floor, updated = now();
   elsif k = 'light' and (v is null or v in ('chaud','blanc','neon','noel','coucher')) then
     insert into cosm(user_id, g_light) values (u, v) on conflict (user_id) do update set g_light = excluded.g_light, updated = now();
+  elsif k = 'vbg' and (v is null or v in ('circuit','tokyo','ring','desert','monaco')) then
+    insert into cosm(user_id, vbg) values (u, v) on conflict (user_id) do update set vbg = excluded.vbg, updated = now();
   else raise exception 'Réglage inconnu.'; end if;
   return jsonb_build_object('ok', true);
 end $$;
 
 create or replace function public.get_cosm(name text) returns jsonb language sql stable security definer set search_path = public as $$
-  select coalesce((select jsonb_build_object('f', c.frame, 'ps', c.plate_style, 'gf', c.g_floor, 'gl', c.g_light)
+  select coalesce((select jsonb_build_object('f', c.frame, 'ps', c.plate_style, 'gf', c.g_floor, 'gl', c.g_light, 'vb', c.vbg)
     from cosm c join profiles p on p.id = c.user_id where lower(p.username) = lower(name) limit 1), '{}'::jsonb);
 $$;
 
