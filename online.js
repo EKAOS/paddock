@@ -517,8 +517,9 @@
   window.OP = async n => {
     modal(`<div class="pp"><h2><span>Profil</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="spin"></div></div>`);
     try {
-      const [r, dep, st, cp] = await Promise.all([rpc("get_profile", { name: n }), rpc("get_plate_dep", { name: n }).catch(() => null), rpc("get_streak", { name: n }).catch(() => null), rpc("get_complete", { name: n }).catch(() => null)]);
+      const [r, dep, st, cp, cs] = await Promise.all([rpc("get_profile", { name: n }), rpc("get_plate_dep", { name: n }).catch(() => null), rpc("get_streak", { name: n }).catch(() => null), rpc("get_complete", { name: n }).catch(() => null), rpc("get_cosm", { name: n }).catch(() => null)]);
       if (r && cp) r.comp = cp;
+      if (r && cs) r.cosm = cs;
       if (r && dep) r.dep = dep;
       if (r && st) r.strk = st;
       const name = absorb(r.u) || n;
@@ -778,6 +779,10 @@
     open: act(async () => { if (window.askTilt) askTilt(); if (window.buzz) buzz(15); if (!(S.packs > 0)) return toast("Plus de paquet disponible pour l'instant."); await openKind("normal"); }),
     openpro: act(async () => { await openKind("pro"); }),
     openev: act(async () => { await openKind("event"); }),
+    cosm: act(async (el, d) => {
+      const map = { f: "frame", ps: "plate", gf: "floor", gl: "light" }; await rpc("set_cosm", { k: map[d.k], v: d.v || "" });
+      const c = S.cosm = S.cosm || {}; c[d.k] = d.v || null; const m = document.querySelector("#layer .tdym"); render(true); if (m) openTdy(m.dataset.k);
+    }),
     wishall: act(async (el) => {
       el.disabled = true; el.textContent = "Envoi…"; const sent = S.wishSent = S.wishSent || []; let n = 0;
       for (const f of (S.friends || [])) { if (sent.includes(f)) continue; try { await rpc("send_xmas_wish", { nm: f }); n++; sent.push(f); } catch (x) { if (/déjà/i.test(x.message || "")) sent.push(f); else if (/24/.test(x.message || "")) { toast(x.message); break; } } }
@@ -1034,7 +1039,7 @@
     S = null;
     if (sess) { try { await sync(); } catch (e) { if (!sess || !offlineBoot()) { if (!sess) S = null; } } }
     render(); if (S && S.user && !window.OFFLINE) freqLoad();
-    if (S && S.user && !window.OFFLINE) { const t = nyNow(); if (t >= NY_CD - 864e5 && t < NY_GIFT_B + 864e5 * 7) rpc("get_ny_state").then(r => { S.ny = r || {}; render(true); }).catch(() => {}); rpc("get_xmas_ed").then(r => { xmasSet(r); render(true); }).catch(() => {}); window.xpkFetch = () => rpc("get_xmas_pack").then(r => { S.xpk = !!(r && r.got); }).catch(() => { setTimeout(() => { xpkAsked = 0; }, 60000); }); window.xpkClaim = async () => { const r = await rpc("claim_xmas_pack"); S.xpk = true; try { xmasSet(await rpc("get_xmas_ed")); } catch (e) {} try { await after(); } catch (e) {} return r; }; if (t >= NY_AT) rpc("get_year_champs").then(r => { U.champs = r || []; render(true); }).catch(() => {}); }
+    if (S && S.user && !window.OFFLINE) { const t = nyNow(); if (t >= NY_CD - 864e5 && t < NY_GIFT_B + 864e5 * 7) rpc("get_ny_state").then(r => { S.ny = r || {}; render(true); }).catch(() => {}); rpc("get_xmas_ed").then(r => { xmasSet(r); render(true); }).catch(() => {}); rpc("get_cosm", { name: S.user.name }).then(r => { S.cosm = { f: r.f || null, ps: r.ps || null, gf: r.gf || null, gl: r.gl || null }; render(true); }).catch(() => {}); window.xpkFetch = () => rpc("get_xmas_pack").then(r => { S.xpk = !!(r && r.got); }).catch(() => { setTimeout(() => { xpkAsked = 0; }, 60000); }); window.xpkClaim = async () => { const r = await rpc("claim_xmas_pack"); S.xpk = true; try { xmasSet(await rpc("get_xmas_ed")); } catch (e) {} try { await after(); } catch (e) {} return r; }; if (t >= NY_AT) rpc("get_year_champs").then(r => { U.champs = r || []; render(true); }).catch(() => {}); }
     window.__booted = true; if (window.paddockReady) window.paddockReady();   // l'écran de chargement reste jusqu'ici : plus de page de connexion qui clignote
     if (S && S.user) namePending();
     const pm = location.hash.match(/^#profil-(.+)$/);
