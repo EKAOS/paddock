@@ -9,6 +9,7 @@ create table if not exists public.cosm (
 );
 alter table public.cosm enable row level security;
 alter table public.cosm add column if not exists vbg text;
+alter table public.cosm add column if not exists hb text;
 
 create or replace function public.set_cosm(k text, v text) returns jsonb language plpgsql security definer set search_path = public as $$
 declare u uuid := _uid();
@@ -25,6 +26,8 @@ begin
     insert into cosm(user_id, g_light) values (u, v) on conflict (user_id) do update set g_light = excluded.g_light, updated = now();
   elsif k = 'vbg' and (v is null or v in ('circuit','tokyo','ring','desert','monaco')) then
     insert into cosm(user_id, vbg) values (u, v) on conflict (user_id) do update set vbg = excluded.vbg, updated = now();
+  elsif k = 'hb' and (v is null or (length(v) <= 60 and v ~ '^[a-z,]*$')) then
+    insert into cosm(user_id, hb) values (u, v) on conflict (user_id) do update set hb = excluded.hb, updated = now();
   else raise exception 'Réglage inconnu.'; end if;
   return jsonb_build_object('ok', true);
 end $$;
@@ -38,7 +41,7 @@ revoke all on function public.mark_wrap() from public, anon;
 grant execute on function public.mark_wrap() to authenticated;
 
 create or replace function public.get_cosm(name text) returns jsonb language sql stable security definer set search_path = public as $$
-  select coalesce((select jsonb_build_object('f', c.frame, 'ps', c.plate_style, 'gf', c.g_floor, 'gl', c.g_light, 'vb', c.vbg,
+  select coalesce((select jsonb_build_object('f', c.frame, 'ps', c.plate_style, 'gf', c.g_floor, 'gl', c.g_light, 'vb', c.vbg, 'hb', c.hb,
       'w26', exists (select 1 from wrap_seen w where w.user_id = p.id))
     from profiles p left join cosm c on c.user_id = p.id where lower(p.username) = lower(name) limit 1), '{}'::jsonb);
 $$;
