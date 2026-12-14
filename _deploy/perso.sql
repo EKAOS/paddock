@@ -29,9 +29,18 @@ begin
   return jsonb_build_object('ok', true);
 end $$;
 
+create table if not exists public.wrap_seen (user_id uuid primary key references auth.users(id) on delete cascade, at timestamptz not null default now());
+alter table public.wrap_seen enable row level security;
+create or replace function public.mark_wrap() returns void language sql security definer set search_path = public as $$
+  insert into wrap_seen(user_id) select _uid() where _uid() is not null on conflict do nothing;
+$$;
+revoke all on function public.mark_wrap() from public, anon;
+grant execute on function public.mark_wrap() to authenticated;
+
 create or replace function public.get_cosm(name text) returns jsonb language sql stable security definer set search_path = public as $$
-  select coalesce((select jsonb_build_object('f', c.frame, 'ps', c.plate_style, 'gf', c.g_floor, 'gl', c.g_light, 'vb', c.vbg)
-    from cosm c join profiles p on p.id = c.user_id where lower(p.username) = lower(name) limit 1), '{}'::jsonb);
+  select coalesce((select jsonb_build_object('f', c.frame, 'ps', c.plate_style, 'gf', c.g_floor, 'gl', c.g_light, 'vb', c.vbg,
+      'w26', exists (select 1 from wrap_seen w where w.user_id = p.id))
+    from profiles p left join cosm c on c.user_id = p.id where lower(p.username) = lower(name) limit 1), '{}'::jsonb);
 $$;
 
 revoke all on function public.set_cosm(text, text) from public, anon;
