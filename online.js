@@ -333,7 +333,7 @@
   }
   async function openKind(kind) {
     const t = Date.now();
-    if (t - lastOpen < 120) return;                                      // glisser + toucher : un seul geste, une seule ouverture
+    if (t - lastOpen < 60) return;                                      // glisser + toucher : un seul geste, une seule ouverture
     if (burst && (kind !== "normal" || burst.kind !== "normal")) return; // seuls les paquets normaux s'enchaînent
     if (burst && (burst.n >= Math.min(S.packs, 10) || burst.closed)) return;
     lastOpen = t;
