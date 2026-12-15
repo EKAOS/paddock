@@ -333,14 +333,14 @@
   }
   async function openKind(kind) {
     const t = Date.now();
-    if (t - lastOpen < 70) return;                                      // glisser + toucher : un seul geste, une seule ouverture
+    if (t - lastOpen < 120) return;                                      // glisser + toucher : un seul geste, une seule ouverture
     if (burst && (kind !== "normal" || burst.kind !== "normal")) return; // seuls les paquets normaux s'enchaînent
     if (burst && (burst.n >= Math.min(S.packs, 10) || burst.closed)) return;
     lastOpen = t;
     const b = burst || (burst = { kind, n: 0, done: 0, cards: [], err: null, last: t });
     b.n++; b.last = t;
     const p = $("#packbtn"); if (p) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); p.classList.add("opening"); }
-    blip(kind === "pro" ? 500 : 380, .12);   // même son à chaque toucher, même quand on enchaîne
+    blip((kind === "pro" ? 500 : 380) + (b.n - 1) * 40, .15);
     try { const res = await rpc("open_pack", { kind }); b.cards.push(...res.filter(x => CARS[x.id]));
       for (const x of res) if (x.num) { S.numb = S.numb || {}; S.numb[x.id] = x.num; setTimeout(() => toast(`Carte numérotée N° ${x.num} / 100 : ${CARS[x.id].n} !`), 1500); }
       try { PROTOLOAD(); } catch (e) {} if (nyNow() < XM_END) { rpc("get_xmas_ed").then(r => { if (r) xmasSet(r, true).forEach(id => setTimeout(() => { toast(`Édition Noël N° ${S.xmas[id]} : ${CARS[id].n} !`); try { jingle(); } catch (e) {} }, 1700)); }).catch(() => {}); }
