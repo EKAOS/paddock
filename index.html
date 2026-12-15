@@ -6361,6 +6361,13 @@ body.wrapping .nav,body.wrapping #santa{display:none!important}body.wrapping #ap
 .hb-cert .pbdg[aria-label="Compte certifié"],.hb-pro .probadge,.hb-lvl .lvc,.hb-prst .prst,.hb-flame .flame,.hb-wrap .wbadge{display:none!important}
 .hbl{display:grid;gap:6px}.hbr{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
 .hbp{display:inline-flex;align-items:center;justify-content:center;min-width:64px;font-size:20px}.hbp .pbdg{width:22px;height:22px}.hbr:not(.on) .hbp{opacity:.35}.hbr .sw{pointer-events:none;transform:scale(.8)}
+/* Performance : les effets animés en continu ne tournent plus que sur la carte en grand, pas sur toutes les cartes des grilles */
+.card:not(.big).r-UR .c-img::after,.card:not(.big).r-L .c-img::after{animation:none!important;background-position:50% 0!important;opacity:.6}
+.card:not(.big).r-L::before{animation:none!important}
+.badge{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(10,10,11,.86)!important}
+body{background-attachment:scroll!important}
+.grid .card,.lgrid .lcard,.vit .card{content-visibility:auto;contain-intrinsic-size:auto 260px}
+@media (prefers-reduced-motion:reduce){#flakes,.dust,#santa,#santa2{display:none!important}*{animation-iteration-count:1!important}}
 </style>
 <script>
 (function(){
