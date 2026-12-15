@@ -339,11 +339,11 @@
     lastOpen = t;
     const b = burst || (burst = { kind, n: 0, done: 0, cards: [], err: null, last: t });
     b.n++; b.last = t;
-    const p = $("#packbtn"); if (p) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); }
+    const p = $("#packbtn"); if (p) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); p.classList.add("opening"); }
     blip((kind === "pro" ? 500 : 380) + (b.n - 1) * 40, .15);
     try { const res = await rpc("open_pack", { kind }); b.cards.push(...res.filter(x => CARS[x.id]));
       for (const x of res) if (x.num) { S.numb = S.numb || {}; S.numb[x.id] = x.num; setTimeout(() => toast(`Carte numérotée N° ${x.num} / 100 : ${CARS[x.id].n} !`), 1500); }
-      try { PROTOLOAD(); } catch (e) {} if (nyNow() < XM_END) { try { const r = await Promise.race([rpc("get_xmas_ed"), wait(1500)]); if (r) xmasSet(r, true).forEach(id => setTimeout(() => { toast(`Édition Noël N° ${S.xmas[id]} : ${CARS[id].n} !`); try { jingle(); } catch (e) {} }, 1700)); } catch (e) {} }
+      try { PROTOLOAD(); } catch (e) {} if (nyNow() < XM_END) { rpc("get_xmas_ed").then(r => { if (r) xmasSet(r, true).forEach(id => setTimeout(() => { toast(`Édition Noël N° ${S.xmas[id]} : ${CARS[id].n} !`); try { jingle(); } catch (e) {} }, 1700)); }).catch(() => {}); }
       if (kind === "normal" && typeof S.pity === "number") S.pity = res.some(x => CARS[x.id] && CARS[x.id].r === "L") ? 0 : S.pity + 1; }
     catch (x) { b.err = b.err || x; }
     b.done++;
@@ -353,9 +353,9 @@
     if (rv) await Promise.all([Promise.race([preload(rv.ids.slice(0, 10)), wait(700)]), wait(Math.max(0, 650 - (Date.now() - b.last)))]);
     if (b.done < b.n) return;                                            // un toucher de plus est arrivé entre-temps : il terminera
     const q = $("#packbtn");
-    if (rv && q) { q.classList.remove("shake"); q.classList.add("tear"); await wait(430); if (b.done < b.n) { q.classList.remove("tear"); return; } }
+    if (rv && q) { q.classList.remove("shake", "opening"); q.classList.add("tear"); await wait(430); if (b.done < b.n) { q.classList.remove("tear"); return; } }
     b.closed = true; burst = null;
-    if (q) q.classList.remove("shake");
+    if (q) q.classList.remove("shake", "opening");
     if (!rv) throw b.err || new Error("Ouverture impossible pour l'instant.");
     U.reveal = rv; U.reveal.packs = b.n;
     blip(700, .12); _go("reveal"); sync().then(() => {}).catch(() => {});
@@ -613,8 +613,9 @@
       if (r.card != null && CARS[r.card]) { U.reveal = packOrder([{ id: r.card, new: r.new, holo: false }]); _go("reveal"); sync().catch(() => {}); }
     }),
     openall: async () => { if (!(S.packs > 1)) return; if (S.coins < QUICK_COST) return toast(`Il faut ${QUICK_COST} pistons pour tout ouvrir d'un coup.`);
-      try { const c = await rpc("pay_quick", { k: "open" }); if (typeof c === "number") S.coins = c; } catch (e) { return toast(e.message); }
-      askTilt(); buzz([20, 40, 20]); const n = Math.min(S.packs, 10);
+      const pb = $("#packbtn"); if (pb) pb.classList.add("opening"); askTilt(); buzz([20, 40, 20]);
+      try { const c = await rpc("pay_quick", { k: "open" }); if (typeof c === "number") S.coins = c; } catch (e) { if (pb) pb.classList.remove("opening"); return toast(e.message); }
+      const n = Math.min(S.packs, 10);
       for (let i = 0; i < n; i++) { openKind("normal").catch(x => toast(x.message)); await wait(140); } },
     lchgift: async (el) => {
       if (el) { el.disabled = true; el.textContent = "Ouverture…"; }
