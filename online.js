@@ -358,7 +358,7 @@
     if (q) q.classList.remove("shake", "opening");
     if (!rv) throw b.err || new Error("Ouverture impossible pour l'instant.");
     U.reveal = rv; U.reveal.packs = b.n;
-    blip(700, .12); _go("reveal"); sync().then(() => {}).catch(() => {});
+    blip(700, .12); _go("reveal"); setTimeout(() => sync().catch(() => {}), 2500);   // le serveur se met à jour une fois la 1re carte affichée
   }
   async function portal() {
     const j = await http("POST", "/functions/v1/create-portal", { returnUrl: location.origin + location.pathname }, true);
@@ -1019,7 +1019,7 @@
     if (!S || !S.user) return;
     updateTimers();
     const t = Date.now(), typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
-    if (!typing && !syncing && t - lastSync > 30000) sync().then(() => render(true)).catch(() => {});
+    if (!typing && !syncing && !burst && t - lastSync > 30000) sync().then(() => { if (!burst && U.view !== "reveal") render(true); }).catch(() => {});   // jamais pendant une ouverture ni sur les cartes qui se dévoilent
     if (!typing && t - lastPoll > (U.view === "chat" ? 5000 : 12000) && ["chat", "market", "listing", "trades"].includes(U.view)) { lastPoll = t; loadFor(U.view === "listing" ? "market" : U.view); }
     if (U.view === "live" && U.lv) {
       const tm = document.getElementById("lvtimer"); if (tm) { const l = liveLeft(); tm.textContent = U.lv.st && U.lv.st.status === "play" ? l + "s" : fmtSec(l); }
