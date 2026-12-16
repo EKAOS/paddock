@@ -102,6 +102,7 @@
         rpc("get_secrets").catch(() => null), rpc("get_poll").catch(() => undefined), rpc("get_extras").catch(() => null), rpc("get_pity").catch(() => null), rpc("get_bonus").catch(() => null), rpc("get_numbered").catch(() => null), rpc("get_social").catch(() => null), rpc("get_ach2").catch(() => null), rpc("get_secrets2").catch(() => null), rpc("get_s2pass").catch(() => null)]);
       applyAll(res, true);
       if (vis) rpc("log_visit").catch(() => {});   // compteur de connexions (modération)
+      if (vis) rpc("get_my_warn").then(w => { if (w && w.txt) modal(`<h2><span>⚠️ Avertissement</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="warnbox">${esc(w.txt)}</div><div class="fine">Message de l'équipe de modération${w.n > 1 ? ` · ${w.n}e avertissement` : ""}. Les avertissements répétés peuvent mener à une suspension du compte.</div><button class="btn green block" data-act="close">J'ai compris</button></div>`, true); }).catch(() => {});
       if (S.buyOk !== true) rpc("buy_card_price").then(v => { S.buyOk = v === 2500; }).catch(() => {});   // achat de cartes (caché tant que le serveur ne répond pas)   // offre de fin de Série 01 (rien ne s'affiche tant que le serveur ne répond pas)
       try { localStorage.setItem(OKEY, JSON.stringify({ t: Date.now(), r: res.slice(0, 8) })); } catch (e) {}
       if (window.OFFLINE) { window.OFFLINE = false; setTimeout(() => toast("De retour en ligne."), 200); }
@@ -211,6 +212,8 @@
         const [ml, rp, ch] = await Promise.all([rpc("mod_list", { q: "" }), rpc("get_reports").catch(() => []), isAdminMe() ? rpc("cheat_list").catch(() => null) : null]);
         if (ch) U.cheats = ch;
         U.modTraffic = await rpc("mod_traffic").catch(() => null);
+        U.modNew = await rpc("mod_new_users").catch(() => null);
+        U.maint = await rpc("get_maint").catch(() => null);
         U.modNames = ml.map(absorb); U.reports = (rp || []).map(r => Object.assign({}, r, { t: T(r.t) }));
       } else if (v === "settings") {
         U.blocks = await rpc("get_blocks");
@@ -937,6 +940,35 @@
       const cur = flag === "pro" ? !!a.vip : flag === "mod" ? !!(a.mod || a.admin) : !!a[flag];
       await rpc("mod_set", { name: d.n, flag, val: !cur }); toast("Compte mis à jour."); await after("mod");
     }),
+    modgive: act(async (el, d) => {
+      modal(`<h2><span>Donner à ${esc(d.n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="row" style="gap:8px"><input class="input grow" id="mg_p" type="number" min="0" max="100" placeholder="Paquets"><input class="input grow" id="mg_c" type="number" min="0" max="100000" placeholder="Pistons"></div><div class="fine">Le joueur reçoit une notification « Cadeau de l'équipe Paddock ». Maximum 100 paquets et 100 000 pistons à la fois.</div><button class="btn green block" data-act="modgivego" data-n="${esc(d.n)}">Envoyer</button></div>`, true);
+    }),
+    modgivego: act(async (el, d) => {
+      const p = +($("#mg_p").value || 0), c = +($("#mg_c").value || 0);
+      await rpc("mod_give", { name: d.n, packs: p, coins: c }); closeModal();
+      toast(`Envoyé à ${d.n} : ${[p ? `${p} paquet${p > 1 ? "s" : ""}` : "", c ? `${fmt(c)} pistons` : ""].filter(Boolean).join(" + ")}.`);
+    }),
+    modwarn: act(async (el, d) => {
+      modal(`<h2><span>Avertir ${esc(d.n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><textarea class="input" id="mw_t" rows="3" maxlength="300" placeholder="Motif (ex. : propos insultants dans le chat)"></textarea><div class="fine">Le joueur verra ce message en grand à sa prochaine connexion.</div><button class="btn green block" data-act="modwarngo" data-n="${esc(d.n)}">Envoyer l'avertissement</button></div>`, true);
+    }),
+    modwarngo: act(async (el, d) => { await rpc("mod_warn", { name: d.n, txt: $("#mw_t").value }); closeModal(); toast(`Avertissement envoyé à ${d.n}.`); }),
+    modinv: act(async (el, d) => {
+      const r = await rpc("mod_inv", { name: d.n });
+      const inv = (r.inv || []).map(x => ({ id: x.card_id ?? x.car_id ?? x.card ?? x.id, n: x.n ?? x.qty ?? x.count ?? 1 })).filter(x => CARS[x.id]);
+      const rk = k => RAR.indexOf(k) < 0 ? 9 : RAR.indexOf(k);
+      inv.sort((a, b) => rk(CARS[a.id].r) - rk(CARS[b.id].r) || CARS[a.id].n.localeCompare(CARS[b.id].n));
+      const tot = inv.reduce((s, x) => s + x.n, 0);
+      const cnt = RAR.map(k => [k, inv.filter(x => CARS[x.id].r === k).length]).filter(x => x[1]);
+      modal(`<h2><span>Collection de ${esc(d.n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack">
+        <div class="rcount"><span>Modèles <b>${fmt(inv.length)}</b></span><span>Cartes <b>${fmt(tot)}</b></span><span>Pistons <b>${fmt(r.coins || 0)}</b></span><span>Paquets <b>${fmt(r.packs || 0)}</b></span>${r.warns ? `<span style="color:var(--red)">Avertissements <b>${r.warns}</b></span>` : ""}</div>
+        ${r.since ? `<div class="fine">Inscrit le ${new Date(r.since).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>` : ""}
+        <div class="rcount">${cnt.map(([k, c]) => `<span>${RNAME[k]} <b>${c}</b></span>`).join("")}</div>
+        <div class="mdinv">${inv.map(x => `<div class="mdi r-${CARS[x.id].r}"><span>${esc(CARS[x.id].n)}</span><em>${RNAME[CARS[x.id].r] || ""}${x.n > 1 ? ` · ×${x.n}` : ""}</em></div>`).join("") || '<div class="fine">Aucune carte.</div>'}</div></div>`);
+    }),
+    maintset: act(async (el, d) => {
+      const on = d.on === "1"; await rpc("set_maint", { on_: on, msg: ($("#mt_msg") || {}).value || "" });
+      toast(on ? "Maintenance activée : les joueurs voient l'écran de maintenance." : "Maintenance terminée : le jeu est de nouveau ouvert."); await after("mod");
+    }),
     evtoggle: act(async () => { await rpc("set_event", { days: evOn() ? 0 : 7 }); toast(evOn() ? "Événement arrêté." : "Événement lancé pour 7 jours."); await after("mod"); }),
     evextend: act(async () => { await rpc("set_event", { days: 7 }); toast("Événement prolongé de 7 jours."); await after("mod"); }),
     // profil et paramètres
@@ -1018,8 +1050,20 @@
     tuLast = t; tuN.push(t);
     sync().then(() => render(true)).catch(() => {});
   };
+  let lastMaint = 0;
+  function maintCheck() {
+    lastMaint = Date.now();
+    http("POST", "/rest/v1/rpc/get_maint", {}, false).then(m => {
+      const on = !!(m && m.on) && !!(S && S.user) && !A(S.user.name).admin;   // les admins (et l'écran de connexion) ne sont jamais bloqués
+      let el = document.getElementById("maint");
+      if (on && !el) { el = document.createElement("div"); el.id = "maint"; document.body.appendChild(el); }
+      if (el) { if (on) el.innerHTML = `<div class="mtbox"><div class="mtic">🔧</div><b>Maintenance en cours</b><p>${esc(m.msg || "Paddock revient dans quelques minutes.")}</p><span>La page se recharge toute seule dès que c'est fini.</span></div>`; else { const was = el.dataset.on === "1"; el.remove(); if (was) location.reload(); } }
+      if (el && on) el.dataset.on = "1";
+    }).catch(() => {});
+  }
   window.onlineTick = function () {
     if (!S || !S.user) return;
+    if (Date.now() - lastMaint > 60000) maintCheck();
     updateTimers();
     const t = Date.now(), typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
     if (!typing && !syncing && !burst && t - lastSync > 30000) sync().then(() => { if (!burst && U.view !== "reveal") render(true); }).catch(() => {});
