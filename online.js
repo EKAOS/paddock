@@ -101,6 +101,7 @@
         rpc("get_community").catch(() => null), rpc("get_wish").catch(() => null), rpc("get_level").catch(() => null),
         rpc("get_secrets").catch(() => null), rpc("get_poll").catch(() => undefined), rpc("get_extras").catch(() => null), rpc("get_pity").catch(() => null), rpc("get_bonus").catch(() => null), rpc("get_numbered").catch(() => null), rpc("get_social").catch(() => null), rpc("get_ach2").catch(() => null), rpc("get_secrets2").catch(() => null), rpc("get_s2pass").catch(() => null)]);
       applyAll(res, true);
+      if (vis) rpc("log_visit").catch(() => {});   // compteur de connexions (modération)
       if (S.buyOk !== true) rpc("buy_card_price").then(v => { S.buyOk = v === 2500; }).catch(() => {});   // achat de cartes (caché tant que le serveur ne répond pas)   // offre de fin de Série 01 (rien ne s'affiche tant que le serveur ne répond pas)
       try { localStorage.setItem(OKEY, JSON.stringify({ t: Date.now(), r: res.slice(0, 8) })); } catch (e) {}
       if (window.OFFLINE) { window.OFFLINE = false; setTimeout(() => toast("De retour en ligne."), 200); }
@@ -209,6 +210,7 @@
       } else if (v === "mod") {
         const [ml, rp, ch] = await Promise.all([rpc("mod_list", { q: "" }), rpc("get_reports").catch(() => []), isAdminMe() ? rpc("cheat_list").catch(() => null) : null]);
         if (ch) U.cheats = ch;
+        U.modTraffic = await rpc("mod_traffic").catch(() => null);
         U.modNames = ml.map(absorb); U.reports = (rp || []).map(r => Object.assign({}, r, { t: T(r.t) }));
       } else if (v === "settings") {
         U.blocks = await rpc("get_blocks");
