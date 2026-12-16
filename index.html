@@ -5470,6 +5470,9 @@ function statsHTML(){const s=U.modStats;if(!s)return`<div class="panel" style="m
  <div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Pistons en circulation</b></div><div class="trg"><div class="trb"><span>Total</span><b>${fmt(s.coins)}</b></div><div class="trb"><span>Moyenne par joueur</span><b>${fmt(s.coins_avg)}</b></div></div>
  ${(s.coins_top||[]).length?`<div class="label">Les plus riches</div><div class="stack" style="gap:4px">${s.coins_top.map((x,i)=>`<div class="mdrow"><span>${i+1}. ${esc(x.u)}</span><b>${fmt(x.c)} pistons</b></div>`).join("")}</div>`:""}</div>
  <div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Paddock Pro</b><span class="pill">${fmt(s.pro)} abonné${s.pro>1?"s":""}</span></div>${ph.length>1?mdBars(ph.map(x=>x.n),ph.map(x=>new Date(x.d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}))):""}<div class="fine">${ph.length>1?"Évolution jour par jour.":"L'évolution s'affichera à partir de demain (un relevé par jour)."}</div></div>`}
+function refsHTML(){const L=U.modRefs;if(!L)return"";const tot=L.reduce((s,x)=>s+x.n,0),noel=L.reduce((s,x)=>s+(x.noel||0),0);
+ return`<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Parrainages</b><span class="pill">${tot} invité${tot>1?"s":""}</span></div><div class="fine">${L.length} parrain${L.length>1?"s":""} · ${noel} inscription${noel>1?"s":""} avec l'offre de Noël.</div>
+ ${L.map(x=>`<details class="mdnum"><summary><span><button class="linkbtn" data-act="modinv" data-n="${esc(x.u)}">${esc(x.u)}</button></span><em>${x.n} invité${x.n>1?"s":""}${x.noel?` · ${x.noel} Noël`:""}${x.lv5?` · ${x.lv5} niv. 5`:""}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${(x.kids||[]).map(k=>`<div class="mdrow"><span><button class="linkbtn" data-act="modinv" data-n="${esc(k.u||"")}">${esc(k.u||"?")}</button>${k.ban?' <em style="color:var(--red)">suspendu</em>':""}</span><em>Niv. ${k.lv} · ${new Date(k.at).toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}</em></div>`).join("")}</div></details>`).join("")||'<div class="fine">Personne n\'a encore invité d\'ami.</div>'}</div>`}
 function watchHTML(){const w=U.modWatch;if(!w)return`<div class="panel" style="margin-top:12px"><div class="fine">Chargement…</div></div>`;
  const num={};(w.numbered||[]).forEach(x=>{(num[x.c]=num[x.c]||[]).push(x)});
  return`<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Multi-comptes</b><span class="pill">${(w.multi||[]).length}</span></div><div class="fine">Comptes créés ou utilisés sur le même appareil.</div>
@@ -5499,11 +5502,27 @@ function teamHTML(admin){const t=U.modTeam;if(!t)return`<div class="panel" style
  ${t.map(x=>`<div class="mdrow wrap"><span><b>${esc(x.u)}</b><em class="mdsub">${L[x.lvl]||x.lvl} · ${x.acts} action${x.acts>1?"s":""} en 30 jours</em></span>${admin&&x.lvl!=="admin"?`<span class="modbtns"><button class="tg ${x.lvl==="full"?"on mod":""}" data-act="setlvl" data-n="${esc(x.u)}" data-l="full">Complet</button><button class="tg ${x.lvl==="chat"?"on mod":""}" data-act="setlvl" data-n="${esc(x.u)}" data-l="chat">Chat seulement</button></span>`:""}</div>`).join("")}
  <div class="fine">Modérateur du chat : peut avertir, supprimer des messages, fermer le chat et gérer les mots interdits. Modérateur complet : tout sauf les outils réservés aux administrateurs (dons, annonces, boost, maintenance). Pour ajouter un modérateur, utilisez le bouton « Modérateur » dans l'onglet Comptes.</div></div>`}
 /* ---------- chat en jeu ---------- */
-function gcMsgHTML(m){const mod=isMod(S.user.name);const t=new Date(m.at);return`<div class="gcm${m.u===S.user.name?" me":""}" data-id="${m.id}"><div class="av" style="background:${avColor(m.u)}">${avInner(m.u)}</div><div class="gcb"><div class="gch"><b class="gcn">${esc(m.u)}</b>${m.adm?'<span class="gcfond">FONDATEUR</span>':m.mod?'<span class="gcmod">MODO</span>':""}${m.pro?'<span class="gcpro">PRO</span>':""}<em>${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</em>${mod?`<button class="gcx" data-act="gcdel" data-id="${m.id}" aria-label="Supprimer">×</button>`:""}</div><div class="gct">${esc(m.t)}</div></div></div>`}
-V.gchat=()=>{const g=U.gc||{msgs:[]};return`<div class="pagehead"><h1>Chat ${NB()}</h1><p>Le salon de tous les joueurs de Paddock. Restez respectueux.</p></div>
+const GC_EMO=["👍","❤️","😂","🔥","😮","😢","🏎️","👑"];
+function gcRxHTML(id){const r=((U.gc||{}).rx||{})[id]||{};const k=GC_EMO.filter(e=>r[e]&&r[e].n);return k.map(e=>`<button class="gcrx${r[e].me?" me":""}" data-act="gcreact" data-id="${id}" data-e="${e}">${e}<b>${r[e].n}</b></button>`).join("")}
+function gcMsgHTML(m){const t=new Date(m.at);return`<div class="gcm${m.u===S.user.name?" me":""}" data-id="${m.id}"><div class="av" style="background:${avColor(m.u)}">${avInner(m.u)}</div><div class="gcw"><div class="gcb"><div class="gch"><b class="gcn">${esc(m.u)}</b>${m.adm?'<span class="gcfond">FONDATEUR</span>':m.mod?'<span class="gcmod">MODO</span>':""}${m.pro?'<span class="gcpro">PRO</span>':""}<em>${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</em></div><div class="gct">${esc(m.t)}</div></div><div class="gcr">${gcRxHTML(m.id)}</div></div></div>`}
+function gcMenu(id){const m=((U.gc||{}).msgs||[]).find(x=>x.id===+id);if(!m)return;const mod=isMod(S.user.name),other=m.u!==S.user.name,r=((U.gc||{}).rx||{})[id]||{};
+ modal(`<div class="gcmenu"><div class="gcmq"><b>${esc(m.u)}</b><span>${esc(m.t.length>90?m.t.slice(0,90)+"…":m.t)}</span></div>
+ <div class="gcemo">${GC_EMO.map(e=>`<button class="${r[e]&&r[e].me?"on":""}" data-act="gcreact" data-id="${m.id}" data-e="${e}" data-close="1">${e}</button>`).join("")}</div>
+ ${mod?`<div class="gcmods">${other&&!m.mod?`<div class="label">Rendre ${esc(m.u)} muet</div><div class="modbtns"><button class="tg" data-act="gcmute" data-n="${esc(m.u)}" data-h="1">1 heure</button><button class="tg" data-act="gcmute" data-n="${esc(m.u)}" data-h="24">24 heures</button><button class="tg" data-act="gcmute" data-n="${esc(m.u)}" data-h="168">7 jours</button><button class="tg" data-act="gcmute" data-n="${esc(m.u)}" data-h="0">Plus muet</button></div>`:""}
+ <button class="btn ghost block gcdelb" data-act="gcdel" data-id="${m.id}">🗑 Supprimer le message</button></div>`:""}
+ <button class="btn ghost block" data-act="close" style="margin-top:8px">Annuler</button></div>`,true)}
+/* appui long (ou clic droit) sur un message du chat */
+(function(){let tm=0,sx=0,sy=0;const stop=()=>{clearTimeout(tm);tm=0};
+ document.addEventListener("pointerdown",e=>{const b=e.target.closest(".gcm .gcb");if(!b||e.button>0)return;sx=e.clientX;sy=e.clientY;stop();const id=b.closest(".gcm").dataset.id;tm=setTimeout(()=>{tm=0;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}gcMenu(id)},450)},{passive:true});
+ document.addEventListener("pointermove",e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))stop()},{passive:true});
+ ["pointerup","pointercancel","scroll"].forEach(ev=>document.addEventListener(ev,stop,{passive:true,capture:true}));
+ document.addEventListener("contextmenu",e=>{const b=e.target.closest(".gcm .gcb");if(!b)return;e.preventDefault();stop();gcMenu(b.closest(".gcm").dataset.id)});
+})();
+function gcOffHTML(g){return g.muted?`<div class="gcoff">🔇 Vous êtes muet dans le chat jusqu'au ${new Date(g.muted).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}.</div>`:g.closed?'<div class="gcoff">🔒 Le chat est fermé par la modération pour le moment.</div>':""}
+V.gchat=()=>{const g=U.gc||{msgs:[]};return`<div class="pagehead"><h1>Chat ${NB()}</h1><p>Le salon de tous les joueurs de Paddock. Appui long sur un message pour réagir.</p></div>
  <div id="gcpin">${g.pin?`<div class="gcpin">📌 ${esc(g.pin)}</div>`:""}</div>
  <div class="gcl" id="gcl">${g.msgs.map(gcMsgHTML).join("")||'<div class="fine" style="text-align:center;padding:30px 0">Aucun message pour l\'instant. Lancez la conversation !</div>'}</div>
- <div id="gcclosed">${g.closed?'<div class="gcoff">🔒 Le chat est fermé par la modération pour le moment.</div>':""}</div>
+ <div id="gcclosed">${gcOffHTML(g)}</div>
  <form class="chatbar gcbar" id="gchatf"><input class="input grow" id="gcin" maxlength="300" placeholder="Votre message…" autocomplete="off"><button class="btn green" type="submit">Envoyer</button></form>`};
 /* ---------- offre de parrainage de Noël (jusqu'au 31 décembre) ---------- */
 const REFOFF_END=Date.UTC(2026,11,31,23,0);
@@ -5531,7 +5550,7 @@ V.mod=()=>{if(!isMod(S.user.name))return`<div class="panel empty"><b>Accès rés
  const head=`<div class="pagehead"><h1 style="display:flex;gap:10px;align-items:center"><span style="color:var(--green);width:30px;display:inline-flex">${I.shield}</span>Modération</h1><p>${lvl==="chat"?"Modérateur du chat":"Gérez les comptes, les modérateurs, les certifications et Paddock Pro"}</p></div>
  ${TABS.length>1?`<div class="mdtabs">${TABS.map(([k,l])=>`<button class="${tab===k?"on":""}" data-act="modtab" data-k="${k}">${l}</button>`).join("")}</div>`:""}`;
  if(tab==="stats")return head+trafficHTML()+statsHTML();
- if(tab==="surv")return head+watchHTML();
+ if(tab==="surv")return head+refsHTML()+watchHTML();
  if(tab==="annonces")return head+annoncesHTML()+maintHTML();
  if(tab==="chat")return head+chatModHTML();
  if(tab==="equipe")return head+teamHTML(admin);
@@ -6087,7 +6106,7 @@ if(S&&S.loggedOut){showSignup()}else{if(S)ensureMarket();render()}
 setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 }
 </script>
-<script src="online.js?v=67"></script>
+<script src="online.js?v=68"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>
 .s2i{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1a1611 0%,#0a0a0b 60%);color:var(--text,#f2efe8);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:var(--f-body,"Manrope",system-ui,sans-serif);opacity:0;animation:s2in .45s ease forwards;touch-action:pan-y}
@@ -6475,6 +6494,11 @@ body.hasann #app{padding-bottom:calc(var(--annh,64px) + 90px)}body.ingchat #annb
 .gcfond{font-size:9px;font-weight:800;letter-spacing:.06em;border-radius:4px;padding:1px 5px;background:linear-gradient(90deg,#e8c26b,#f6e2a6);color:#0a0a0b}
 .tbchat{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0!important;margin:0 3px;color:#0a0a0b!important;background:linear-gradient(135deg,#f3d98f,#d9aa48);border-radius:50%;animation:tbchat 2.4s ease-out 3}.tbchat svg{width:19px;height:19px}@keyframes tbchat{0%{box-shadow:0 0 0 0 rgba(232,194,107,.55)}80%,100%{box-shadow:0 0 0 10px rgba(232,194,107,0)}}
 .tbchat{position:relative}.tbn{position:absolute;top:-4px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--red,#e5484d);color:#fff;font:800 10px/17px var(--f-body,inherit);text-align:center;box-shadow:0 0 0 2px var(--bg,#0a0a0b)}
+.gcw{min-width:0;flex:1}.gcb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:transform .15s}.gcb:active{transform:scale(.98)}
+.gcr{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.gcr:empty{display:none}.gcrx{display:inline-flex;align-items:center;gap:3px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);border-radius:999px;padding:2px 7px;font-size:13px;color:inherit}.gcrx b{font-size:11px;color:var(--muted)}.gcrx.me{border-color:rgba(232,194,107,.6);background:rgba(232,194,107,.14)}
+.gcmenu{display:flex;flex-direction:column;gap:12px}.gcmq{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px;font-size:14px}.gcmq b{display:block;font-size:13px;margin-bottom:2px}.gcmq span{color:var(--muted)}
+.gcemo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.gcemo button{font-size:26px;padding:10px 0;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04)}.gcemo button.on{border-color:rgba(232,194,107,.7);background:rgba(232,194,107,.15)}
+.gcmods{display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}.gcdelb{color:var(--red,#e5484d)!important}
 </style>
 <script>
 (function(){

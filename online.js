@@ -217,6 +217,7 @@
         const ok = p => p.catch(() => null);
         [U.modLvl, U.modTraffic, U.modNew, U.maint, U.modStats, U.modWatch, U.modTeam, U.chatCfg] = await Promise.all([ok(rpc("my_mod_level")), ok(rpc("mod_traffic")), ok(rpc("mod_new_users")), ok(rpc("get_maint")),
           ok(rpc("mod_stats")), ok(rpc("mod_watch")), ok(rpc("mod_team")), ok(rpc("get_chat_cfg"))]);
+        U.modRefs = await rpc("mod_referrals").catch(() => null);
         maintCheck();
         U.modNames = ml.map(absorb); U.reports = (rp || []).map(r => Object.assign({}, r, { t: T(r.t) }));
       } else if (v === "gchat") {
@@ -1002,7 +1003,9 @@
       const l = await rpc("mod_code_users", { k: d.c });
       modal(`<h2><span>Code ${esc(d.c)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack" style="gap:4px;max-height:60vh;overflow:auto">${l.map(x => `<div class="mdrow"><button class="linkbtn" data-act="modinv" data-n="${esc(x.u)}">${esc(x.u)}</button><em>${new Date(x.at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</em></div>`).join("") || '<div class="fine">Personne pour l\'instant.</div>'}</div>`);
     }),
-    gcdel: act(async (el, d) => { await rpc("gchat_del", { id_: +d.id }); const x = document.querySelector(`.gcm[data-id="${d.id}"]`); if (x) x.remove(); if (U.gc) U.gc.msgs = U.gc.msgs.filter(m => m.id !== +d.id); }),
+    gcreact: act(async (el, d) => { if (d.close) closeModal(); await rpc("gchat_react", { id_: +d.id, emoji: d.e }); await gchatPoll(false); }),
+    gcmute: act(async (el, d) => { await rpc("gchat_mute", { name: d.n, hours: +d.h }); closeModal(); toast(+d.h ? `${d.n} est muet pendant ${+d.h >= 24 ? (+d.h / 24) + " jour" + (+d.h >= 48 ? "s" : "") : d.h + " h"}.` : `${d.n} peut de nouveau écrire.`); }),
+    gcdel: act(async (el, d) => { closeModal(); await rpc("gchat_del", { id_: +d.id }); const x = document.querySelector(`.gcm[data-id="${d.id}"]`); if (x) x.remove(); if (U.gc) U.gc.msgs = U.gc.msgs.filter(m => m.id !== +d.id); }),
     refoff: act(async () => refOffModal()),
     annx: act(async (el, d) => { try { localStorage.setItem("paddock-ann", d.id); } catch (e) {} annBar(U.flags); }),
     maintset: act(async (el, d) => {
@@ -1130,7 +1133,7 @@
       if (full) g.msgs = [];
       const fresh = (r.msgs || []).filter(m => !g.msgs.some(x => x.id === m.id));
       g.msgs = g.msgs.concat(fresh).filter(m => !(r.del || []).includes(m.id)).slice(-120);
-      g.pin = r.pin; g.closed = r.closed;
+      g.pin = r.pin; g.closed = r.closed; g.muted = r.muted; g.rx = r.rx || {};
       if (g.msgs.length) gcLast = g.msgs[g.msgs.length - 1].id;
       if (U.view === "gchat") { gcSeenSet(gcLast); if (U.gcUnread) { U.gcUnread = 0; gcBadge(); } }
       const box = $("#gcl");
@@ -1140,7 +1143,8 @@
       (r.del || []).forEach(id => { const x = box.querySelector(`[data-id="${id}"]`); if (x) x.remove(); });
       if (fresh.length) { const e = box.querySelector(".fine"); if (e) e.remove(); box.insertAdjacentHTML("beforeend", fresh.map(gcMsgHTML).join("")); if (near || fresh.some(m => m.u === S.user.name)) box.scrollTop = box.scrollHeight; }
       const pe = $("#gcpin"); if (pe) pe.innerHTML = g.pin ? `<div class="gcpin">📌 ${esc(g.pin)}</div>` : "";
-      const ce = $("#gcclosed"); if (ce) ce.innerHTML = g.closed ? '<div class="gcoff">🔒 Le chat est fermé par la modération pour le moment.</div>' : "";
+      const ce = $("#gcclosed"); if (ce) ce.innerHTML = gcOffHTML(g);
+      box.querySelectorAll(".gcm").forEach(el => { const c = el.querySelector(".gcr"), h = gcRxHTML(el.dataset.id); if (c && c.innerHTML !== h) c.innerHTML = h; });
     } catch (e) {} finally { gcBusy = false; }
   }
   let gcPollT = 0;
