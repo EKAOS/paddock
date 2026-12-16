@@ -101,7 +101,8 @@
         rpc("get_community").catch(() => null), rpc("get_wish").catch(() => null), rpc("get_level").catch(() => null),
         rpc("get_secrets").catch(() => null), rpc("get_poll").catch(() => undefined), rpc("get_extras").catch(() => null), rpc("get_pity").catch(() => null), rpc("get_bonus").catch(() => null), rpc("get_numbered").catch(() => null), rpc("get_social").catch(() => null), rpc("get_ach2").catch(() => null), rpc("get_secrets2").catch(() => null), rpc("get_s2pass").catch(() => null)]);
       applyAll(res, true);
-      if (vis) rpc("log_visit").catch(() => {});   // compteur de connexions (modération)
+      if (vis) rpc("log_visit", { dev: deviceId() }).catch(() => {});   // compteur de connexions (modération)
+      rpc("get_my_ban").then(b => banScreen(b)).catch(() => {});
       if (vis) rpc("get_my_warn").then(w => { if (w && w.txt) modal(`<h2><span>⚠️ Avertissement</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="warnbox">${esc(w.txt)}</div><div class="fine">Message de l'équipe de modération${w.n > 1 ? ` · ${w.n}e avertissement` : ""}. Les avertissements répétés peuvent mener à une suspension du compte.</div><button class="btn green block" data-act="close">J'ai compris</button></div>`, true); }).catch(() => {});
       if (S.buyOk !== true) rpc("buy_card_price").then(v => { S.buyOk = v === 2500; }).catch(() => {});   // achat de cartes (caché tant que le serveur ne répond pas)   // offre de fin de Série 01 (rien ne s'affiche tant que le serveur ne répond pas)
       try { localStorage.setItem(OKEY, JSON.stringify({ t: Date.now(), r: res.slice(0, 8) })); } catch (e) {}
@@ -211,10 +212,13 @@
       } else if (v === "mod") {
         const [ml, rp, ch] = await Promise.all([rpc("mod_list", { q: "" }), rpc("get_reports").catch(() => []), isAdminMe() ? rpc("cheat_list").catch(() => null) : null]);
         if (ch) U.cheats = ch;
-        U.modTraffic = await rpc("mod_traffic").catch(() => null);
-        U.modNew = await rpc("mod_new_users").catch(() => null);
-        U.maint = await rpc("get_maint").catch(() => null);
+        const ok = p => p.catch(() => null);
+        [U.modLvl, U.modTraffic, U.modNew, U.maint, U.modStats, U.modWatch, U.modTeam, U.chatCfg] = await Promise.all([ok(rpc("my_mod_level")), ok(rpc("mod_traffic")), ok(rpc("mod_new_users")), ok(rpc("get_maint")),
+          ok(rpc("mod_stats")), ok(rpc("mod_watch")), ok(rpc("mod_team")), ok(rpc("get_chat_cfg"))]);
+        maintCheck();
         U.modNames = ml.map(absorb); U.reports = (rp || []).map(r => Object.assign({}, r, { t: T(r.t) }));
+      } else if (v === "gchat") {
+        gcLast = 0; await gchatPoll(true); return;
       } else if (v === "settings") {
         U.blocks = await rpc("get_blocks");
       } else if (v === "wrapped") {
@@ -236,7 +240,7 @@
   window.compCheck = function () { _compCheck(); try { const c = myComp(); ["s1", "s2"].forEach(k => { if (c[k] && !pthSent[k]) { pthSent[k] = 1; rpc("claim_complete").then(p => { U.pantheon = p; }).catch(() => {}); } }); } catch (e) {} };
   window.freqLoad = () => rpc("get_friend_reqs").then(r => { U.freq = r; render(true); }).catch(() => {});
   const _go = window.go;
-  window.go = function (v) { _go(v); if (S && S.user) loadFor(v); };
+  window.go = function (v) { _go(v); document.body.classList.toggle("ingchat", v === "gchat"); if (S && S.user) loadFor(v); };
 
   // avatars des autres joueurs (carte légendaire choisie)
   const _avInner = window.avInner;
@@ -300,6 +304,11 @@
     chatf: async () => {
       const i = $("#chatin"); const v = i.value.trim(); if (!v) return; i.value = "";
       try { await rpc("send_message", { name: U.chat, body: v }); await loadFor("chat"); setTimeout(() => $("#chatin") && $("#chatin").focus(), 0); } catch (x) { toast(x.message); }
+    },
+    gchatf: async () => {
+      const i = $("#gcin"); const v = i.value.trim(); if (!v) return; i.value = "";
+      try { await rpc("gchat_send", { txt: v }); await gchatPoll(false); } catch (x) { toast(x.message); i.value = v; }
+      setTimeout(() => $("#gcin") && $("#gcin").focus(), 0);
     },
     modadd: () => {}
   };
@@ -953,18 +962,46 @@
     }),
     modwarngo: act(async (el, d) => { await rpc("mod_warn", { name: d.n, txt: $("#mw_t").value }); closeModal(); toast(`Avertissement envoyé à ${d.n}.`); }),
     modinv: act(async (el, d) => {
-      const r = await rpc("mod_inv", { name: d.n });
-      const inv = (r.inv || []).map(x => ({ id: x.card_id ?? x.car_id ?? x.card ?? x.id, n: x.n ?? x.qty ?? x.count ?? 1 })).filter(x => CARS[x.id]);
-      const rk = k => RAR.indexOf(k) < 0 ? 9 : RAR.indexOf(k);
-      inv.sort((a, b) => rk(CARS[a.id].r) - rk(CARS[b.id].r) || CARS[a.id].n.localeCompare(CARS[b.id].n));
-      const tot = inv.reduce((s, x) => s + x.n, 0);
-      const cnt = RAR.map(k => [k, inv.filter(x => CARS[x.id].r === k).length]).filter(x => x[1]);
-      modal(`<h2><span>Collection de ${esc(d.n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack">
-        <div class="rcount"><span>Modèles <b>${fmt(inv.length)}</b></span><span>Cartes <b>${fmt(tot)}</b></span><span>Pistons <b>${fmt(r.coins || 0)}</b></span><span>Paquets <b>${fmt(r.packs || 0)}</b></span>${r.warns ? `<span style="color:var(--red)">Avertissements <b>${r.warns}</b></span>` : ""}</div>
-        ${r.since ? `<div class="fine">Inscrit le ${new Date(r.since).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>` : ""}
-        <div class="rcount">${cnt.map(([k, c]) => `<span>${RNAME[k]} <b>${c}</b></span>`).join("")}</div>
-        <div class="mdinv">${inv.map(x => `<div class="mdi r-${CARS[x.id].r}"><span>${esc(CARS[x.id].n)}</span><em>${RNAME[CARS[x.id].r] || ""}${x.n > 1 ? ` · ×${x.n}` : ""}</em></div>`).join("") || '<div class="fine">Aucune carte.</div>'}</div></div>`);
+      const r = await rpc("mod_inv", { name: d.n }); U.fiche = { n: d.n, r }; ficheModal();
     }),
+    modtab: act(async (el, d) => { U.modtab = d.k; render(true); window.scrollTo(0, 0); }),
+    modban: act(async (el, d) => {
+      const a = A(d.n);
+      if (a.ban) { await rpc("mod_set", { name: d.n, flag: "ban", val: false }); await rpc("mod_ban_reason", { name: d.n, txt: "" }).catch(() => {}); toast(`${d.n} n'est plus suspendu.`); return after("mod"); }
+      askModal(`Suspendre ${d.n}`, "Motif (le joueur le verra)", "Ex. : triche, insultes répétées…", "Suspendre le compte", async v => {
+        if (v.trim().length < 3) throw new Error("Écrivez le motif de la suspension.");
+        await rpc("mod_set", { name: d.n, flag: "ban", val: true }); await rpc("mod_ban_reason", { name: d.n, txt: v });
+        toast(`${d.n} est suspendu.`); await after("mod");
+      });
+    }),
+    modnote: act(async (el, d) => askModal(`Note sur ${d.n}`, "Visible seulement par les modérateurs", "Ex. : déjà averti en privé sur Discord", "Ajouter la note", async v => { await rpc("mod_note", { name: d.n, txt: v }); toast("Note ajoutée."); await reFiche(d.n); }, true)),
+    modnotedel: act(async (el, d) => { await rpc("mod_note_del", { id_: +d.id }); await reFiche(d.n); }),
+    modunwarn: act(async (el, d) => { await rpc("mod_unwarn", { id_: +d.id }); toast("Avertissement levé."); await reFiche(d.n); }),
+    modtake: act(async (el, d) => {
+      modal(`<h2><span>Retirer à ${esc(d.n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="row" style="gap:8px"><input class="input grow" id="mt_p" type="number" min="0" placeholder="Paquets"><input class="input grow" id="mt_c" type="number" min="0" placeholder="Pistons"></div><input class="input" id="mt_t" maxlength="120" placeholder="Raison (ex. : bug exploité)"><button class="btn green block" data-act="modtakego" data-n="${esc(d.n)}">Retirer</button></div>`, true);
+    }),
+    modtakego: act(async (el, d) => { await rpc("mod_take", { name: d.n, packs: +($("#mt_p").value || 0), coins: +($("#mt_c").value || 0), txt: $("#mt_t").value }); toast(`Retiré à ${d.n}.`); await reFiche(d.n); }),
+    modren: act(async (el, d) => askModal(`Changer le pseudo de ${d.n}`, "Nouveau pseudo", "3 à 20 caractères", "Changer le pseudo", async v => { await rpc("mod_rename", { name: d.n, newname: v.trim() }); toast(`Pseudo changé : ${v.trim()}.`); closeModal(); await after("mod"); })),
+    modimg: act(async (el, d) => { await rpc("mod_clear_img", { name: d.n, what: d.w }); toast(d.w === "banner" ? "Bannière supprimée." : "Photo de profil supprimée."); await reFiche(d.n); }),
+    modnotif: act(async (el, d) => askModal(`Notification à ${d.n}`, "Message", "Ex. : merci pour ton signalement !", "Envoyer", async v => { await rpc("mod_notify", { name: d.n, txt: v }); toast("Notification envoyée."); closeModal(); }, true)),
+    annall: act(async () => { const v = $("#an_txt").value; const n = await rpc("mod_notify_all", { txt: v }); $("#an_txt").value = ""; toast(`Notification envoyée à ${fmt(n)} joueurs.`); }),
+    bannerset: act(async (el, d) => { await rpc("set_banner", { txt: d.off ? "" : $("#bn_txt").value, hours: d.off ? 0 : +$("#bn_h").value }); toast(d.off ? "Bandeau retiré." : "Bandeau affiché pour tous les joueurs."); try { localStorage.removeItem("paddock-ann"); } catch (e) {} maintCheck(); setTimeout(() => render(true), 700); }),
+    giftall: act(async () => {
+      const p = +($("#ga_p").value || 0), c = +($("#ga_c").value || 0);
+      if (!p && !c) return toast("Indiquez des paquets ou des pistons.");
+      if (el_confirm_gift !== `${p}/${c}`) { el_confirm_gift = `${p}/${c}`; return toast(`Appuyez encore une fois pour confirmer : ${[p ? p + " paquets" : "", c ? fmt(c) + " pistons" : ""].filter(Boolean).join(" + ")} pour TOUS les joueurs.`); }
+      el_confirm_gift = ""; const n = await rpc("mod_gift_all", { packs: p, coins: c, txt: $("#ga_t").value }); toast(`Cadeau envoyé à ${fmt(n)} joueurs !`); await after("mod");
+    }),
+    boostset: act(async (el, d) => { await rpc("set_boost", { kind: d.off ? "coins" : $("#bo_k").value, hours: d.off ? 0 : +$("#bo_h").value, amt: d.off ? 0 : +($("#bo_a").value || 0) }); toast(d.off ? "Boost arrêté." : "Boost lancé !"); maintCheck(); setTimeout(() => render(true), 700); }),
+    chatcfg: act(async (el, d) => { const pin = $("#ch_pin") ? $("#ch_pin").value : ((U.chatCfg || {}).chat || {}).pin || ""; await rpc("set_chat", { closed: d.closed === "1", pin }); toast(d.pin ? "Message épinglé enregistré." : d.closed === "1" ? "Chat fermé." : "Chat rouvert."); U.chatCfg = await rpc("get_chat_cfg").catch(() => U.chatCfg); render(true); }),
+    badwords: act(async () => { await rpc("set_badwords", { words: $("#ch_bw").value }); toast("Mots interdits enregistrés."); U.chatCfg = await rpc("get_chat_cfg").catch(() => U.chatCfg); render(true); }),
+    setlvl: act(async (el, d) => { await rpc("mod_set_level", { name: d.n, lvl: d.l }); toast("Niveau mis à jour."); U.modTeam = await rpc("mod_team").catch(() => U.modTeam); render(true); }),
+    codeusers: act(async (el, d) => {
+      const l = await rpc("mod_code_users", { k: d.c });
+      modal(`<h2><span>Code ${esc(d.c)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack" style="gap:4px;max-height:60vh;overflow:auto">${l.map(x => `<div class="mdrow"><button class="linkbtn" data-act="modinv" data-n="${esc(x.u)}">${esc(x.u)}</button><em>${new Date(x.at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</em></div>`).join("") || '<div class="fine">Personne pour l\'instant.</div>'}</div>`);
+    }),
+    gcdel: act(async (el, d) => { await rpc("gchat_del", { id_: +d.id }); const x = document.querySelector(`.gcm[data-id="${d.id}"]`); if (x) x.remove(); if (U.gc) U.gc.msgs = U.gc.msgs.filter(m => m.id !== +d.id); }),
+    annx: act(async (el, d) => { try { localStorage.setItem("paddock-ann", d.id); } catch (e) {} annBar(U.flags); }),
     maintset: act(async (el, d) => {
       const on = d.on === "1"; await rpc("set_maint", { on_: on, msg: ($("#mt_msg") || {}).value || "" });
       toast(on ? "Maintenance activée : les joueurs voient l'écran de maintenance." : "Maintenance terminée : le jeu est de nouveau ouvert."); await after("mod");
@@ -1051,19 +1088,88 @@
     sync().then(() => render(true)).catch(() => {});
   };
   let lastMaint = 0;
+  function banScreen(b) {
+    let el = document.getElementById("banscr");
+    if (!b) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "banscr"; document.body.appendChild(el); }
+    el.innerHTML = `<div class="mtbox"><div class="mtic">⛔</div><b>Compte suspendu</b><p>${b.reason ? "Motif : " + esc(b.reason) : "Votre compte a été suspendu par la modération."}</p><span>Si vous pensez que c'est une erreur, contactez l'équipe sur Discord.</span><button class="btn ghost" data-act="logout" style="margin-top:8px">Se déconnecter</button></div>`;
+  }
+  function annBar(fl) {
+    const b = fl && fl.banner, bo = fl && fl.boost; let seen = ""; try { seen = localStorage.getItem("paddock-ann") || ""; } catch (e) {}
+    const parts = [];
+    if (bo) parts.push(`<span class="abboost">⚡ ${bo.kind === "leg" ? `Boost Légendaire : +${bo.amt} % de chances par paquet` : `Boost : +${bo.amt} pistons par paquet`} · jusqu'à ${new Date(bo.until).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</span>`);
+    if (b && String(b.id) !== seen) parts.push(`<span>📣 ${esc(b.txt)}</span><button class="abx" data-act="annx" data-id="${b.id}" aria-label="Fermer">×</button>`);
+    let el = document.getElementById("annbar");
+    if (!parts.length) { if (el) el.remove(); document.body.classList.remove("hasann"); return; }
+    if (!el) { el = document.createElement("div"); el.id = "annbar"; document.body.appendChild(el); }
+    el.innerHTML = parts.join(""); document.body.classList.add("hasann"); document.body.style.setProperty("--annh", el.offsetHeight + "px");
+  }
   function maintCheck() {
     lastMaint = Date.now();
-    http("POST", "/rest/v1/rpc/get_maint", {}, false).then(m => {
-      const on = !!(m && m.on) && !!(S && S.user) && !A(S.user.name).admin;   // les admins (et l'écran de connexion) ne sont jamais bloqués
+    http("POST", "/rest/v1/rpc/get_flags", {}, false).then(fl => {
+      U.flags = fl || {}; const m = (fl && fl.maint) || {};
+      const on = !!m.on && !!(S && S.user) && !A(S.user.name).admin;   // les admins (et l'écran de connexion) ne sont jamais bloqués
       let el = document.getElementById("maint");
       if (on && !el) { el = document.createElement("div"); el.id = "maint"; document.body.appendChild(el); }
       if (el) { if (on) el.innerHTML = `<div class="mtbox"><div class="mtic">🔧</div><b>Maintenance en cours</b><p>${esc(m.msg || "Paddock revient dans quelques minutes.")}</p><span>La page se recharge toute seule dès que c'est fini.</span></div>`; else { const was = el.dataset.on === "1"; el.remove(); if (was) location.reload(); } }
       if (el && on) el.dataset.on = "1";
+      annBar(fl);
     }).catch(() => {});
+  }
+  window.maintCheck = maintCheck;
+  // ---------- chat en jeu ----------
+  let gcLast = 0, gcBusy = false;
+  async function gchatPoll(full) {
+    if (gcBusy) return; gcBusy = true;
+    try {
+      const r = await rpc("gchat_get", { after: full ? 0 : gcLast });
+      const g = U.gc || (U.gc = { msgs: [] });
+      if (full) g.msgs = [];
+      const fresh = (r.msgs || []).filter(m => !g.msgs.some(x => x.id === m.id));
+      g.msgs = g.msgs.concat(fresh).filter(m => !(r.del || []).includes(m.id)).slice(-120);
+      g.pin = r.pin; g.closed = r.closed;
+      if (g.msgs.length) gcLast = g.msgs[g.msgs.length - 1].id;
+      const box = $("#gcl");
+      if (U.view !== "gchat" || !box) return;
+      if (full) { render(true); const b2 = $("#gcl"); if (b2) b2.scrollTop = b2.scrollHeight; return; }
+      const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      (r.del || []).forEach(id => { const x = box.querySelector(`[data-id="${id}"]`); if (x) x.remove(); });
+      if (fresh.length) { const e = box.querySelector(".fine"); if (e) e.remove(); box.insertAdjacentHTML("beforeend", fresh.map(gcMsgHTML).join("")); if (near || fresh.some(m => m.u === S.user.name)) box.scrollTop = box.scrollHeight; }
+      const pe = $("#gcpin"); if (pe) pe.innerHTML = g.pin ? `<div class="gcpin">📌 ${esc(g.pin)}</div>` : "";
+      const ce = $("#gcclosed"); if (ce) ce.innerHTML = g.closed ? '<div class="gcoff">🔒 Le chat est fermé par la modération pour le moment.</div>' : "";
+    } catch (e) {} finally { gcBusy = false; }
+  }
+  let gcPollT = 0;
+  let el_confirm_gift = "";
+  function askModal(title, label, ph, btn, fn, long) {
+    modal(`<h2><span>${esc(title)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="fine">${esc(label)}</div>${long ? `<textarea class="input" id="ask_v" rows="3" maxlength="300" placeholder="${esc(ph)}"></textarea>` : `<input class="input" id="ask_v" maxlength="160" placeholder="${esc(ph)}">`}<button class="btn green block" id="ask_ok">${esc(btn)}</button></div>`, true);
+    const b = $("#ask_ok"); b.onclick = async () => { b.disabled = true; try { await fn($("#ask_v").value || ""); } catch (x) { toast(x.message); } finally { b.disabled = false; } };
+    setTimeout(() => $("#ask_v") && $("#ask_v").focus(), 50);
+  }
+  async function reFiche(n) { const r = await rpc("mod_inv", { name: n }); U.fiche = { n, r }; ficheModal(); }
+  function ficheModal() {
+    const { n, r } = U.fiche; const admin = isAdminMe(), full = (U.modLvl || "full") !== "chat";
+    const inv = (r.inv || []).map(x => ({ id: x.card_id ?? x.car_id ?? x.card ?? x.id, n: x.n ?? x.qty ?? x.count ?? 1 })).filter(x => CARS[x.id]);
+    const rk = k => RAR.indexOf(k) < 0 ? 9 : RAR.indexOf(k);
+    inv.sort((a, b) => rk(CARS[a.id].r) - rk(CARS[b.id].r) || CARS[a.id].n.localeCompare(CARS[b.id].n));
+    const tot = inv.reduce((s, x) => s + x.n, 0), cnt = RAR.map(k => [k, inv.filter(x => CARS[x.id].r === k).length]).filter(x => x[1]);
+    const dt = x => new Date(x).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const KL = { warn: "Avertissement", unwarn: "Avertissement levé", ban: "Suspension", unban: "Fin de suspension", give: "Don", take: "Retrait", rename: "Pseudo changé", img: "Image retirée", notif: "Notification", chat_del: "Message supprimé", level: "Niveau de modo" };
+    modal(`<h2><span>${esc(n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack fiche">
+      <div class="rcount"><span>Pistons <b>${fmt(r.coins || 0)}</b></span><span>Paquets <b>${fmt(r.packs || 0)}</b></span><span>Cartes <b>${fmt(tot)}</b></span>${r.warns ? `<span style="color:var(--red)">Avertissements <b>${r.warns}</b></span>` : ""}${r.banned ? '<span style="color:var(--red)"><b>Suspendu</b></span>' : ""}</div>
+      ${r.since ? `<div class="fine">Inscrit le ${new Date(r.since).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>` : ""}
+      ${(r.alts || []).length ? `<div class="mdalert">⚠️ Même appareil que : ${r.alts.map(a => `<button class="linkbtn" data-act="modinv" data-n="${esc(a)}">${esc(a)}</button>`).join(", ")}</div>` : ""}
+      <div class="modbtns">${n !== S.user.name ? `<button class="tg" data-act="modwarn" data-n="${esc(n)}">Avertir</button>` : ""}${full ? `<button class="tg" data-act="modnotif" data-n="${esc(n)}">Notifier</button><button class="tg" data-act="modren" data-n="${esc(n)}">Changer le pseudo</button>${r.hasimg ? `<button class="tg" data-act="modimg" data-w="avatar" data-n="${esc(n)}">Retirer la photo</button>` : ""}${r.hasban ? `<button class="tg" data-act="modimg" data-w="banner" data-n="${esc(n)}">Retirer la bannière</button>` : ""}<button class="tg" data-act="modnote" data-n="${esc(n)}">+ Note</button>` : ""}${admin ? `<button class="tg" data-act="modgive" data-n="${esc(n)}">Donner</button><button class="tg" data-act="modtake" data-n="${esc(n)}">Retirer</button>` : ""}</div>
+      ${(r.notes || []).length ? `<div class="label">Notes internes</div>${r.notes.map(x => `<div class="mdnote"><div>${esc(x.t)}</div><em>${esc(x.by || "")} · ${dt(x.at)}</em><button class="gcx" data-act="modnotedel" data-id="${x.id}" data-n="${esc(n)}" aria-label="Supprimer">×</button></div>`).join("")}` : ""}
+      ${(r.wl || []).length ? `<div class="label">Avertissements</div>${r.wl.map(x => `<div class="mdnote warn"><div>${esc(x.t)}</div><em>${esc(x.by || "")} · ${dt(x.at)}</em>${full ? `<button class="tg" data-act="modunwarn" data-id="${x.id}" data-n="${esc(n)}">Lever</button>` : ""}</div>`).join("")}` : ""}
+      ${(r.hist || []).length ? `<details class="mdnum"><summary><span>Historique des sanctions et actions</span><em>${r.hist.length}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${r.hist.map(x => `<div class="mdrow wrap"><span><b>${KL[x.k] || x.k}</b>${x.t ? " · " + esc(x.t) : ""}</span><em>${esc(x.by || "")} · ${dt(x.at)}</em></div>`).join("")}</div></details>` : ""}
+      ${full ? `<details class="mdnum"><summary><span>Collection</span><em>${inv.length} modèle${inv.length > 1 ? "s" : ""}</em></summary><div class="rcount" style="margin-top:6px">${cnt.map(([k, c]) => `<span>${RNAME[k]} <b>${c}</b></span>`).join("")}</div><div class="mdinv">${inv.map(x => `<div class="mdi r-${CARS[x.id].r}"><span>${esc(CARS[x.id].n)}</span><em>${RNAME[CARS[x.id].r] || ""}${x.n > 1 ? ` · ×${x.n}` : ""}</em></div>`).join("") || '<div class="fine">Aucune carte.</div>'}</div></details>` : ""}
+    </div>`);
   }
   window.onlineTick = function () {
     if (!S || !S.user) return;
     if (Date.now() - lastMaint > 60000) maintCheck();
+    if (U.view === "gchat" && Date.now() - gcPollT > 3000) { gcPollT = Date.now(); gchatPoll(false); }
     updateTimers();
     const t = Date.now(), typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
     if (!typing && !syncing && !burst && t - lastSync > 30000) sync().then(() => { if (!burst && U.view !== "reveal") render(true); }).catch(() => {});
