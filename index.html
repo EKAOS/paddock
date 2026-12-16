@@ -5504,7 +5504,7 @@ function teamHTML(admin){const t=U.modTeam;if(!t)return`<div class="panel" style
 /* ---------- chat en jeu ---------- */
 const GC_EMO=["👍","❤️","😂","🔥","😮","😢","🏎️","👑"];
 function gcRxHTML(id){const r=((U.gc||{}).rx||{})[id]||{};const k=GC_EMO.filter(e=>r[e]&&r[e].n);return k.map(e=>`<button class="gcrx${r[e].me?" me":""}" data-act="gcreact" data-id="${id}" data-e="${e}">${e}<b>${r[e].n}</b></button>`).join("")}
-function gcMsgHTML(m){const t=new Date(m.at);return`<div class="gcm${m.u===S.user.name?" me":""}" data-id="${m.id}"><div class="av" style="background:${avColor(m.u)}">${avInner(m.u)}</div><div class="gcw"><div class="gcb"><div class="gch"><b class="gcn">${esc(m.u)}</b>${m.adm?'<span class="gcfond">FONDATEUR</span>':m.mod?'<span class="gcmod">MODO</span>':""}${m.pro?'<span class="gcpro">PRO</span>':""}<em>${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</em></div><div class="gct">${esc(m.t)}</div></div><div class="gcr">${gcRxHTML(m.id)}</div></div></div>`}
+function gcMsgHTML(m){const t=new Date(m.at);return`<div class="gcm${m.u===S.user.name?" me":""}" data-id="${m.id}"><button class="av gcav" data-act="who" data-n="${esc(m.u)}" aria-label="Profil de ${esc(m.u)}" style="background:${avColor(m.u)}">${avInner(m.u)}</button><div class="gcw"><div class="gcb"><div class="gch"><button class="gcn" data-act="who" data-n="${esc(m.u)}">${esc(m.u)}</button>${m.adm?'<span class="gcfond">FONDATEUR</span>':m.mod?'<span class="gcmod">MODO</span>':""}${m.pro?'<span class="gcpro">PRO</span>':""}<em>${t.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})}</em></div><div class="gct">${esc(m.t)}</div></div><div class="gcr">${gcRxHTML(m.id)}</div></div></div>`}
 function gcMenu(id){const m=((U.gc||{}).msgs||[]).find(x=>x.id===+id);if(!m)return;const mod=isMod(S.user.name),other=m.u!==S.user.name,r=((U.gc||{}).rx||{})[id]||{};
  modal(`<div class="gcmenu"><div class="gcmq"><b>${esc(m.u)}</b><span>${esc(m.t.length>90?m.t.slice(0,90)+"…":m.t)}</span></div>
  <div class="gcemo">${GC_EMO.map(e=>`<button class="${r[e]&&r[e].me?"on":""}" data-act="gcreact" data-id="${m.id}" data-e="${e}" data-close="1">${e}</button>`).join("")}</div>
@@ -6499,6 +6499,7 @@ body.hasann #app{padding-bottom:calc(var(--annh,64px) + 90px)}body.ingchat #annb
 .gcmenu{display:flex;flex-direction:column;gap:12px}.gcmq{background:rgba(255,255,255,.04);border-radius:12px;padding:10px 12px;font-size:14px}.gcmq b{display:block;font-size:13px;margin-bottom:2px}.gcmq span{color:var(--muted)}
 .gcemo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.gcemo button{font-size:26px;padding:10px 0;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04)}.gcemo button.on{border-color:rgba(232,194,107,.7);background:rgba(232,194,107,.15)}
 .gcmods{display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px}.gcdelb{color:var(--red,#e5484d)!important}
+.gcav{border:0;padding:0;cursor:pointer}.gch .gcn{background:none;border:0;padding:0;color:inherit;font:700 13px var(--f-body,inherit);cursor:pointer}.gch .gcn:active{opacity:.6}
 </style>
 <script>
 (function(){
