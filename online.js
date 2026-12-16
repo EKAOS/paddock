@@ -103,6 +103,7 @@
       applyAll(res, true);
       if (vis) rpc("log_visit", { dev: deviceId() }).catch(() => {});   // compteur de connexions (modération)
       rpc("get_my_ban").then(b => banScreen(b)).catch(() => {});
+      if (refOffOn()) rpc("get_ref_offer").then(r => { U.refOff = r; refOffPop(); }).catch(() => refOffPop());
       if (vis) rpc("get_my_warn").then(w => { if (w && w.txt) modal(`<h2><span>⚠️ Avertissement</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="warnbox">${esc(w.txt)}</div><div class="fine">Message de l'équipe de modération${w.n > 1 ? ` · ${w.n}e avertissement` : ""}. Les avertissements répétés peuvent mener à une suspension du compte.</div><button class="btn green block" data-act="close">J'ai compris</button></div>`, true); }).catch(() => {});
       if (S.buyOk !== true) rpc("buy_card_price").then(v => { S.buyOk = v === 2500; }).catch(() => {});   // achat de cartes (caché tant que le serveur ne répond pas)   // offre de fin de Série 01 (rien ne s'affiche tant que le serveur ne répond pas)
       try { localStorage.setItem(OKEY, JSON.stringify({ t: Date.now(), r: res.slice(0, 8) })); } catch (e) {}
@@ -1001,6 +1002,7 @@
       modal(`<h2><span>Code ${esc(d.c)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack" style="gap:4px;max-height:60vh;overflow:auto">${l.map(x => `<div class="mdrow"><button class="linkbtn" data-act="modinv" data-n="${esc(x.u)}">${esc(x.u)}</button><em>${new Date(x.at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</em></div>`).join("") || '<div class="fine">Personne pour l\'instant.</div>'}</div>`);
     }),
     gcdel: act(async (el, d) => { await rpc("gchat_del", { id_: +d.id }); const x = document.querySelector(`.gcm[data-id="${d.id}"]`); if (x) x.remove(); if (U.gc) U.gc.msgs = U.gc.msgs.filter(m => m.id !== +d.id); }),
+    refoff: act(async () => refOffModal()),
     annx: act(async (el, d) => { try { localStorage.setItem("paddock-ann", d.id); } catch (e) {} annBar(U.flags); }),
     maintset: act(async (el, d) => {
       const on = d.on === "1"; await rpc("set_maint", { on_: on, msg: ($("#mt_msg") || {}).value || "" });
@@ -1141,6 +1143,13 @@
   }
   let gcPollT = 0;
   let el_confirm_gift = "";
+  let refPopDone = false;
+  function refOffPop() {   // popup de l'offre : une fois par jour, à l'ouverture du jeu
+    if (refPopDone || !refOffOn() || document.querySelector("#layer .overlay") || U.view !== "packs") return;
+    refPopDone = true; const k = new Date().toDateString(); let seen = ""; try { seen = localStorage.getItem("paddock-refoff") || ""; } catch (e) {}
+    if (seen === k) return; try { localStorage.setItem("paddock-refoff", k); } catch (e) {}
+    setTimeout(() => { if (!document.querySelector("#layer .overlay")) refOffModal(); }, 1200);
+  }
   function askModal(title, label, ph, btn, fn, long) {
     modal(`<h2><span>${esc(title)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="fine">${esc(label)}</div>${long ? `<textarea class="input" id="ask_v" rows="3" maxlength="300" placeholder="${esc(ph)}"></textarea>` : `<input class="input" id="ask_v" maxlength="160" placeholder="${esc(ph)}">`}<button class="btn green block" id="ask_ok">${esc(btn)}</button></div>`, true);
     const b = $("#ask_ok"); b.onclick = async () => { b.disabled = true; try { await fn($("#ask_v").value || ""); } catch (x) { toast(x.message); } finally { b.disabled = false; } };
@@ -1169,6 +1178,7 @@
   window.onlineTick = function () {
     if (!S || !S.user) return;
     if (Date.now() - lastMaint > 60000) maintCheck();
+    if (!refPopDone && U.refOff) refOffPop();
     if (U.view === "gchat" && Date.now() - gcPollT > 3000) { gcPollT = Date.now(); gchatPoll(false); }
     updateTimers();
     const t = Date.now(), typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
