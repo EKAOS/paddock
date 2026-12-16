@@ -103,6 +103,7 @@
       applyAll(res, true);
       if (vis) rpc("log_visit", { dev: deviceId() }).catch(() => {});   // compteur de connexions (modération)
       rpc("get_my_ban").then(b => banScreen(b)).catch(() => {});
+      if (vis) setTimeout(() => { if (document.querySelector("#layer .overlay")) return; rpc("get_my_msg").then(m => { if (m && m.txt) modal(`<div class="mmsg"><div class="mmic">📩</div><h3>Message de l'équipe Paddock</h3><div class="mmbox">${esc(m.txt)}</div><button class="btn green block" data-act="close">OK</button></div>`, true); }).catch(() => {}); }, 1500);
       if (U.view !== "gchat") gcUnreadCheck();
       if (refOffOn()) rpc("get_ref_offer").then(r => { U.refOff = r; refOffPop(); }).catch(() => refOffPop());
       if (vis) rpc("get_my_warn").then(w => { if (w && w.txt) modal(`<h2><span>⚠️ Avertissement</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="warnbox">${esc(w.txt)}</div><div class="fine">Message de l'équipe de modération${w.n > 1 ? ` · ${w.n}e avertissement` : ""}. Les avertissements répétés peuvent mener à une suspension du compte.</div><button class="btn green block" data-act="close">J'ai compris</button></div>`, true); }).catch(() => {});

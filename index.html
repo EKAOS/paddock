@@ -6155,7 +6155,7 @@ if(S&&S.loggedOut){showSignup()}else{if(S)ensureMarket();render()}
 setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 }
 </script>
-<script src="online.js?v=70"></script>
+<script src="online.js?v=71"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>
 .s2i{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1a1611 0%,#0a0a0b 60%);color:var(--text,#f2efe8);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:var(--f-body,"Manrope",system-ui,sans-serif);opacity:0;animation:s2in .45s ease forwards;touch-action:pan-y}
@@ -6554,6 +6554,7 @@ body.hasann #app{padding-bottom:calc(var(--annh,64px) + 90px)}body.ingchat #annb
 .topbar .tbchat{width:32px;height:32px;margin:0 3px}.topbar .tbchat svg{width:18px;height:18px}
 @media (max-width:420px){.topbar::before{letter-spacing:.2em!important;font-size:14px}.topbar{gap:6px}}
 @media (max-width:360px){.topbar::before{letter-spacing:.12em!important;font-size:13px}}
+.mmsg{text-align:center;display:flex;flex-direction:column;gap:12px}.mmic{font-size:52px;line-height:1}.mmsg h3{margin:0;font-size:21px}.mmbox{background:rgba(232,194,107,.08);border:1px solid rgba(232,194,107,.3);border-radius:14px;padding:14px;font-size:15px;line-height:1.5;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 <script>
 (function(){
