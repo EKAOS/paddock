@@ -350,10 +350,10 @@
     if (b.done < b.n) return;                                            // d'autres paquets sont encore en route
     const rv = b.cards.length ? packOrder(b.cards) : null;
     // les photos se chargent pendant que le paquet s'ouvre : plus de carte vide au moment de la découvrir
-    if (rv) await Promise.all([Promise.race([preload(rv.ids.slice(0, 10)), wait(700)]), wait(Math.max(0, 650 - (Date.now() - b.last)))]);
+    if (rv) await Promise.all([Promise.race([preload(rv.ids.slice(0, 10)), wait(350)]), wait(Math.max(0, 300 - (Date.now() - b.last)))]);
     if (b.done < b.n) return;                                            // un toucher de plus est arrivé entre-temps : il terminera
     const q = $("#packbtn");
-    if (rv && q) { q.classList.remove("shake"); q.classList.add("tear"); await wait(430); if (b.done < b.n) { q.classList.remove("tear"); return; } }
+    if (rv && q) { q.classList.remove("shake"); q.classList.add("tear"); await wait(300); if (b.done < b.n) { q.classList.remove("tear"); return; } }
     b.closed = true; burst = null;
     if (q) q.classList.remove("shake");
     if (!rv) throw b.err || new Error("Ouverture impossible pour l'instant.");
