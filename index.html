@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Paddock</title>
 <meta name="theme-color" content="#0a0a0b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Paddock">
+<meta property="og:title" content="Rejoins-moi sur Paddock !">
+<meta property="og:description" content="Le jeu de cartes de voitures : ouvre des paquets gratuits, collectionne des milliers de voitures et défie tes amis.">
+<meta property="og:image" content="https://paddock.click/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://paddock.click/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://paddock.click/og.jpg">
 <meta name="description" content="Paddock, le jeu de cartes à collectionner des voitures : ouvrez des paquets, complétez votre garage, échangez et défiez vos amis.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/favicon.png">
@@ -5528,9 +5538,48 @@ V.gchat=()=>{const g=U.gc||{msgs:[]};return`<div class="pagehead"><h1>Chat ${NB(
 const REFOFF_END=Date.UTC(2026,11,31,23,0);
 const refOffOn=()=>!!window.ONLINE&&now()<REFOFF_END;
 function refOffBanner(){if(!refOffOn())return"";const r=U.refOff;return`<div class="rofb"><div class="rofi">🎁</div><div class="rofx"><div class="roft">20 paquets par ami invité</div><div class="rofs">${r&&r.n?`Déjà ${r.n} ami${r.n>1?"s":""} invité${r.n>1?"s":""} · +${r.packs} paquets`:"Offre de Noël · jusqu'au 31 décembre"}</div></div><button class="rofbtn" data-act="refoff">Inviter</button></div>`}
+/* image de parrainage à partager (format story 1080×1920) */
+async function inviteCanvas(){try{await document.fonts.ready}catch(e){}
+ const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+ const HF='"Archivo","Arial Black",sans-serif',BF='"Manrope","Helvetica Neue",Arial,sans-serif';
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
+ let bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#1a1030");bg.addColorStop(.55,"#0b0b0d");bg.addColorStop(1,"#0f2a1f");g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const glow=g.createRadialGradient(W/2,820,40,W/2,820,620);glow.addColorStop(0,"rgba(232,194,107,.35)");glow.addColorStop(1,"rgba(232,194,107,0)");g.fillStyle=glow;g.fillRect(0,0,W,H);
+ g.fillStyle="rgba(255,255,255,.7)";for(let i=0;i<70;i++){const x=(i*397)%W,y=(i*911)%H,r=1.5+(i%4);g.globalAlpha=.15+(i%5)*.08;g.beginPath();g.arc(x,y,r,0,7);g.fill()}g.globalAlpha=1;
+ g.textAlign="center";g.fillStyle="#f4f2ee";g.font=`800 64px ${HF}`;g.letterSpacing="18px";g.fillText("PADDOCK",W/2+9,170);g.letterSpacing="0px";
+ g.fillStyle="#e8c26b";g.font=`700 34px ${BF}`;g.fillText("Le jeu de cartes de voitures",W/2,230);
+ // paquet
+ g.save();g.translate(W/2,820);g.rotate(-.06);const pw=440,ph=620;
+ g.shadowColor="rgba(0,0,0,.6)";g.shadowBlur=60;g.shadowOffsetY=30;rr(-pw/2,-ph/2,pw,ph,34);const pg=g.createLinearGradient(0,-ph/2,0,ph/2);pg.addColorStop(0,"#7a1424");pg.addColorStop(1,"#3a0710");g.fillStyle=pg;g.fill();g.shadowColor="transparent";
+ rr(-pw/2+26,-ph/2+26,pw-52,ph-52,22);g.lineWidth=4;g.strokeStyle="#d9b25c";g.stroke();
+ g.fillStyle="#d9b25c";g.font=`800 30px ${HF}`;g.letterSpacing="10px";g.fillText("SÉRIE 02",5,-ph/2+100);
+ const gg=g.createLinearGradient(0,-120,0,120);gg.addColorStop(0,"#f6e2a6");gg.addColorStop(1,"#c9973f");g.fillStyle=gg;g.letterSpacing="0px";g.font=`800 250px ${HF}`;g.fillText("02",0,80);
+ g.fillStyle="#f4f2ee";g.font=`800 44px ${HF}`;g.letterSpacing="14px";g.fillText("PADDOCK",7,200);g.letterSpacing="0px";g.restore();
+ g.font="140px serif";g.fillText("🎁",W/2+250,560);
+ g.fillStyle="#f4f2ee";g.font=`800 92px ${HF}`;g.fillText("Rejoins-moi",W/2,1290);g.fillText("sur Paddock !",W/2,1395);
+ g.fillStyle="rgba(244,242,238,.8)";g.font=`600 40px ${BF}`;g.fillText("Ouvre des paquets, collectionne",W/2,1490);g.fillText(`plus de ${fmt(Math.floor(CARS.filter(Boolean).length/100)*100)} voitures et défie tes amis`,W/2,1545);
+ const code=myInvite();rr(120,1625,W-240,150,75);g.fillStyle="#e8c26b";g.fill();
+ g.fillStyle="#0a0a0b";g.font=`700 32px ${BF}`;g.fillText("Inscris-toi avec mon lien",W/2,1683);g.font=`800 48px ${HF}`;g.fillText(siteBase()?"paddock.click  ·  "+code:code,W/2,1745);
+ g.fillStyle="rgba(244,242,238,.5)";g.font=`600 28px ${BF}`;g.fillText("paquets gratuits à l'inscription",W/2,1840);
+ return cv}
+async function refShare(){toast("Préparation de l'image…");const link=inviteLink(myInvite());const text=`Rejoins-moi sur Paddock, le jeu de cartes de voitures 🏁 Des paquets gratuits t'attendent à l'inscription : ${link}`;
+ try{await navigator.clipboard.writeText(link)}catch(e){}
+ let cv;try{cv=await inviteCanvas()}catch(e){return toast("Impossible de créer l'image.")}
+ const blob=await new Promise(ok=>cv.toBlob(ok,"image/png"));if(!blob)return toast("Impossible de créer l'image.");
+ const file=new File([blob],"paddock-invitation.png",{type:"image/png"});
+ try{window.adsEvent&&adsEvent("share",{method:"invite",content_type:"invite"})}catch(e){}
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{toast("Lien copié : ajoute-le en sticker « Lien » sur ta story !");await navigator.share({files:[file],title:"Paddock",text});return}catch(e){if(e&&e.name==="AbortError")return}}
+ if(U.shareUrl)URL.revokeObjectURL(U.shareUrl);U.shareUrl=URL.createObjectURL(blob);U.shareName="paddock-invitation.png";U.shareText=text;
+ modal(`<h2><span>Partager mon invitation</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2>
+ <img src="${U.shareUrl}" alt="Invitation Paddock" style="width:62%;margin:0 auto 14px;border-radius:14px;display:block">
+ <div class="stack"><button class="btn green" data-act="sharedl">Enregistrer l'image</button><button class="btn outline-green" data-act="sharecopy">${I.link} Copier le texte et le lien</button>
+ <div style="color:var(--muted);font-size:13px;text-align:center">Publie l'image en story sur Insta ou Snap et ajoute le lien avec le sticker « Lien » : il sera cliquable.</div></div>`)}
+async function refShareLink(){const link=inviteLink(myInvite());const text=`Rejoins-moi sur Paddock, le jeu de cartes de voitures 🏁 Des paquets gratuits t'attendent à l'inscription !`;
+ try{if(navigator.share){await navigator.share({title:"Paddock",text,url:link});return}}catch(e){if(e&&e.name==="AbortError")return}
+ try{await navigator.clipboard.writeText(text+" "+link);toast("Texte et lien copiés !")}catch(e){toast("Copiez le lien affiché.")}}
 function refOffModal(){const code=inviteLink(myInvite());modal(`<h2><span></span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="rofp"><div class="rofbig">🎁</div><h3>20 paquets offerts par ami invité !</h3><p>Pour chaque ami qui s'inscrit avec ton lien, tu reçois <b>15 paquets</b> tout de suite, puis <b>5 paquets</b> quand il atteint le niveau 5. Offre valable jusqu'au 31 décembre.</p>
  <div class="rofsteps"><div><b>1</b>Copie ton lien</div><div><b>2</b>Envoie-le à tes amis</div><div><b>3</b>Reçois 20 paquets</div></div>
- <div class="row" style="gap:8px"><input class="input grow" id="icode" readonly value="${esc(code)}"></div><div class="stack" style="margin-top:10px"><button class="btn green block" data-act="copy">Copier mon lien d'invitation</button><button class="btn ghost block" data-act="close">Plus tard</button></div>
+ <div class="row" style="gap:8px"><input class="input grow" id="icode" readonly value="${esc(code)}"></div><div class="stack" style="margin-top:10px"><button class="btn green block" data-act="refshare">📸 Partager sur Insta, Snap…</button><button class="btn outline-green block" data-act="refsharelink">${I.link} Envoyer mon lien (WhatsApp, SMS…)</button><button class="btn ghost block" data-act="copy">Copier le lien</button></div>
  <div class="fine" style="margin-top:8px">Les comptes créés sur le même téléphone que le tien ne comptent pas.</div></div>`,true)}
 {const _vp=V.packs;V.packs=()=>refOffBanner()+_vp()}
 function maintHTML(){if(!window.ONLINE)return"";const m=U.maint||{};return`<div class="panel stack mtpan" style="margin-top:12px"><div class="headrow"><b>Mode maintenance ${NB()}</b>${m.on?'<span class="pill" style="background:var(--red);color:#fff">ACTIVÉ</span>':""}</div>
@@ -6106,7 +6155,7 @@ if(S&&S.loggedOut){showSignup()}else{if(S)ensureMarket();render()}
 setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 }
 </script>
-<script src="online.js?v=68"></script>
+<script src="online.js?v=69"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>
 .s2i{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1a1611 0%,#0a0a0b 60%);color:var(--text,#f2efe8);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:var(--f-body,"Manrope",system-ui,sans-serif);opacity:0;animation:s2in .45s ease forwards;touch-action:pan-y}

@@ -1007,6 +1007,8 @@
     gcmute: act(async (el, d) => { await rpc("gchat_mute", { name: d.n, hours: +d.h }); closeModal(); toast(+d.h ? `${d.n} est muet pendant ${+d.h >= 24 ? (+d.h / 24) + " jour" + (+d.h >= 48 ? "s" : "") : d.h + " h"}.` : `${d.n} peut de nouveau écrire.`); }),
     gcdel: act(async (el, d) => { closeModal(); await rpc("gchat_del", { id_: +d.id }); const x = document.querySelector(`.gcm[data-id="${d.id}"]`); if (x) x.remove(); if (U.gc) U.gc.msgs = U.gc.msgs.filter(m => m.id !== +d.id); }),
     refoff: act(async () => refOffModal()),
+    refshare: act(async () => { closeModal(); await refShare(); }),
+    refsharelink: act(async () => refShareLink()),
     annx: act(async (el, d) => { try { localStorage.setItem("paddock-ann", d.id); } catch (e) {} annBar(U.flags); }),
     maintset: act(async (el, d) => {
       const on = d.on === "1"; await rpc("set_maint", { on_: on, msg: ($("#mt_msg") || {}).value || "" });
