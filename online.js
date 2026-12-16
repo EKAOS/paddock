@@ -103,6 +103,7 @@
       applyAll(res, true);
       if (vis) rpc("log_visit", { dev: deviceId() }).catch(() => {});   // compteur de connexions (modération)
       rpc("get_my_ban").then(b => banScreen(b)).catch(() => {});
+      if (U.view !== "gchat") gcUnreadCheck();
       if (refOffOn()) rpc("get_ref_offer").then(r => { U.refOff = r; refOffPop(); }).catch(() => refOffPop());
       if (vis) rpc("get_my_warn").then(w => { if (w && w.txt) modal(`<h2><span>⚠️ Avertissement</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="warnbox">${esc(w.txt)}</div><div class="fine">Message de l'équipe de modération${w.n > 1 ? ` · ${w.n}e avertissement` : ""}. Les avertissements répétés peuvent mener à une suspension du compte.</div><button class="btn green block" data-act="close">J'ai compris</button></div>`, true); }).catch(() => {});
       if (S.buyOk !== true) rpc("buy_card_price").then(v => { S.buyOk = v === 2500; }).catch(() => {});   // achat de cartes (caché tant que le serveur ne répond pas)   // offre de fin de Série 01 (rien ne s'affiche tant que le serveur ne répond pas)
@@ -1131,6 +1132,7 @@
       g.msgs = g.msgs.concat(fresh).filter(m => !(r.del || []).includes(m.id)).slice(-120);
       g.pin = r.pin; g.closed = r.closed;
       if (g.msgs.length) gcLast = g.msgs[g.msgs.length - 1].id;
+      if (U.view === "gchat") { gcSeenSet(gcLast); if (U.gcUnread) { U.gcUnread = 0; gcBadge(); } }
       const box = $("#gcl");
       if (U.view !== "gchat" || !box) return;
       if (full) { render(true); const b2 = $("#gcl"); if (b2) b2.scrollTop = b2.scrollHeight; return; }
@@ -1142,6 +1144,14 @@
     } catch (e) {} finally { gcBusy = false; }
   }
   let gcPollT = 0;
+  const gcSeenGet = () => { try { return +(localStorage.getItem("paddock-gc-seen") || 0); } catch (e) { return 0; } };
+  const gcSeenSet = id => { try { if (id > gcSeenGet()) localStorage.setItem("paddock-gc-seen", String(id)); } catch (e) {} };
+  function gcBadge() { const b = document.querySelector(".tbchat"); if (!b) return; let t = b.querySelector(".tbn"); const n = U.gcUnread || 0;
+    if (!n) { if (t) t.remove(); return; } if (!t) { t = document.createElement("span"); t.className = "tbn"; b.appendChild(t); } t.textContent = n > 9 ? "9+" : n; }
+  function gcUnreadCheck() {   // pastille rouge sur le bouton du chat
+    const seen = gcSeenGet();
+    rpc("gchat_unread", { after: seen }).then(r => { if (!r) return; if (!seen) { gcSeenSet(r.last); U.gcUnread = 0; } else U.gcUnread = r.n; gcBadge(); }).catch(() => {});
+  }
   let el_confirm_gift = "";
   let refPopDone = false;
   function refOffPop() {   // popup de l'offre : une fois par jour, à l'ouverture du jeu
