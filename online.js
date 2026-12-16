@@ -339,7 +339,8 @@
     lastOpen = t;
     const b = burst || (burst = { kind, n: 0, done: 0, cards: [], err: null, last: t });
     b.n++; b.last = t;
-    const left = Math.max(0, S.packs - b.n); document.querySelectorAll(".openbtn em").forEach(e => e.textContent = `× ${left}`);   // le compteur descend à chaque toucher
+    const left = Math.max(0, S.packs - b.n); document.querySelectorAll(".openbtn em").forEach(e => e.textContent = `× ${left}`);
+    const hb = document.querySelector(".hdash .hd b"); if (hb) { hb.textContent = left; const sp = hb.nextElementSibling; if (sp) sp.textContent = left > 1 ? "paquets" : "paquet"; }   // le compteur descend à chaque toucher
     const p = $("#packbtn"); if (p) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); p.classList.add("opening"); }
     blip((kind === "pro" ? 500 : 380) + (b.n - 1) * 40, .15);
     try { const res = await rpc("open_pack", { kind }); b.cards.push(...res.filter(x => CARS[x.id]));
