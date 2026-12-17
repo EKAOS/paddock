@@ -5557,6 +5557,11 @@ function gcMenu(id){const m=((U.gc||{}).msgs||[]).find(x=>x.id===+id);if(!m)retu
  document.addEventListener("contextmenu",e=>{const b=e.target.closest(".gcm .gcb,.gcann");if(!b)return;e.preventDefault();stop();gcMenu(b.closest("[data-id]").dataset.id)});
 })();
 function gcOffHTML(g){return g.muted?`<div class="gcoff">🔇 Vous êtes muet dans le chat jusqu'au ${new Date(g.muted).toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}.</div>`:g.closed?'<div class="gcoff">🔒 Le chat est fermé par la modération pour le moment.</div>':""}
+/* chat : la liste prend exactement la place entre l'en-tête et la barre d'envoi, pour que le dernier message soit toujours visible */
+function gcFit(toBottom){const box=document.getElementById("gcl");if(!box||U.view!=="gchat")return;const nav=document.querySelector(".nav");const navTop=nav&&getComputedStyle(nav).display!=="none"?nav.getBoundingClientRect().top:innerHeight;
+ const form=document.getElementById("gchatf"),rw=document.getElementById("gcrw"),off=document.getElementById("gcclosed");const below=(form?form.offsetHeight+16:0)+(rw?rw.offsetHeight:0)+(off?off.offsetHeight:0)+(document.querySelector(".gcoff:not(#gcclosed .gcoff)")?60:0);
+ const top=box.getBoundingClientRect().top+scrollY;const h=Math.max(200,Math.floor(navTop+scrollY-top-below-12));const near=box.scrollHeight-box.scrollTop-box.clientHeight<80;box.style.height=h+"px";if(toBottom||near)box.scrollTop=box.scrollHeight}
+addEventListener("resize",()=>gcFit());if(window.visualViewport)visualViewport.addEventListener("resize",()=>gcFit());
 function gcReplyHTML(){const r=U.gcReply;return r?`<div class="gcrb"><span>↩️ Réponse à <b>${esc(r.u)}</b> : ${esc(r.t.length>60?r.t.slice(0,60)+"…":r.t)}</span><button type="button" data-act="gcreplyx" aria-label="Annuler la réponse">×</button></div>`:""}
 V.gchat=()=>{const g=U.gc||{msgs:[]};const low=g.lvl!=null&&g.lvl<3&&!isMod(S.user.name);return`<div class="pagehead"><h1>Chat ${NB()}</h1><p>Le salon de tous les joueurs. Appui long sur un message pour réagir, répondre ou signaler.</p></div>
  <div id="gcpin">${g.pin?`<div class="gcpin">📌 ${esc(g.pin)}</div>`:""}</div>
@@ -6184,7 +6189,7 @@ if(S&&S.loggedOut){showSignup()}else{if(S)ensureMarket();render()}
 setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 }
 </script>
-<script src="online.js?v=72"></script>
+<script src="online.js?v=73"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>
 .s2i{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1a1611 0%,#0a0a0b 60%);color:var(--text,#f2efe8);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:var(--f-body,"Manrope",system-ui,sans-serif);opacity:0;animation:s2in .45s ease forwards;touch-action:pan-y}
@@ -6594,6 +6599,7 @@ body.hasann #app{padding-bottom:calc(var(--annh,64px) + 90px)}body.ingchat #annb
 .mdorig{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;font-size:13px}.mdorig div{height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.mdorig i{display:block;height:100%;border-radius:4px}.mdorig b{font-size:12px;color:var(--muted);font-weight:600}
 .trb em{font-style:normal;font-size:11px;color:var(--muted)}
 .gcbar{z-index:10}.gcannh .gcn{background:none;border:0;padding:0;font:800 12px var(--f-body,inherit)}#gcrw{position:sticky;bottom:150px;z-index:10}
+.chatbar.gcbar{position:relative;bottom:auto}#gcrw{position:relative;bottom:auto}
 </style>
 <script>
 (function(){

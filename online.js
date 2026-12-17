@@ -997,7 +997,7 @@
     }),
     moddevban: act(async (el, d) => { const on = d.on === "1"; if (on && needConfirm("dev" + d.n, `Appuie encore une fois : tous les comptes utilisés sur le téléphone de ${d.n} seront suspendus à leur prochaine connexion.`)) return; const n = await rpc("mod_ban_device", { name: d.n, on_: on }); toast(on ? `${n} appareil(s) banni(s).` : "Appareil débanni."); await reFiche(d.n); }),
     badnames: act(async () => { await rpc("set_badnames", { words: $("#bn_words").value }); toast("Pseudos interdits enregistrés."); U.modWatch2 = await rpc("mod_watch2").catch(() => U.modWatch2); render(true); }),
-    gcreply: act(async (el, d) => { const m = ((U.gc || {}).msgs || []).find(x => x.id === +d.id); closeModal(); if (!m) return; U.gcReply = { id: m.id, u: m.u, t: m.t }; const rw = $("#gcrw"); if (rw) rw.innerHTML = gcReplyHTML(); setTimeout(() => $("#gcin") && $("#gcin").focus(), 50); }),
+    gcreply: act(async (el, d) => { const m = ((U.gc || {}).msgs || []).find(x => x.id === +d.id); closeModal(); if (!m) return; U.gcReply = { id: m.id, u: m.u, t: m.t }; const rw = $("#gcrw"); if (rw) rw.innerHTML = gcReplyHTML(); gcFit(true); setTimeout(() => $("#gcin") && $("#gcin").focus(), 50); }),
     gcreplyx: act(async () => { U.gcReply = null; const rw = $("#gcrw"); if (rw) rw.innerHTML = ""; }),
     gcrep: act(async (el, d) => askModal("Signaler ce message", "Pourquoi ? (facultatif)", "Ex. : insultes, spam, arnaque…", "Signaler", async v => { await rpc("gchat_report", { id_: +d.id, reason: v }); closeModal(); toast("Merci, la modération va regarder 👍"); })),
     gcvote: act(async (el, d) => { await rpc("gchat_vote", { id_: +d.id, opt: +d.o }); await gchatPoll(false); }),
@@ -1157,10 +1157,11 @@
       if (U.view === "gchat") { gcSeenSet(gcLast); if (U.gcUnread) { U.gcUnread = 0; gcBadge(); } }
       const box = $("#gcl");
       if (U.view !== "gchat" || !box) return;
-      if (full) { render(true); const b2 = $("#gcl"); if (b2) b2.scrollTop = b2.scrollHeight; return; }
+      if (full) { render(true); window.scrollTo(0, 0); gcFit(true); setTimeout(() => gcFit(true), 300); setTimeout(() => gcFit(true), 1200); return; }
       const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
       (r.del || []).forEach(id => { const x = box.querySelector(`[data-id="${id}"]`); if (x) x.remove(); });
       if (fresh.length) { const e = box.querySelector(".fine"); if (e) e.remove(); box.insertAdjacentHTML("beforeend", fresh.map(gcMsgHTML).join("")); if (near || fresh.some(m => m.u === S.user.name)) box.scrollTop = box.scrollHeight; }
+      gcFit(false);
       const pe = $("#gcpin"); if (pe) pe.innerHTML = g.pin ? `<div class="gcpin">📌 ${esc(g.pin)}</div>` : "";
       const ce = $("#gcclosed"); if (ce) ce.innerHTML = gcOffHTML(g);
       box.querySelectorAll(".gcm").forEach(el => { const c = el.querySelector(".gcr"), h = gcRxHTML(el.dataset.id); if (c && c.innerHTML !== h) c.innerHTML = h; });
