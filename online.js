@@ -101,7 +101,8 @@
         rpc("get_community").catch(() => null), rpc("get_wish").catch(() => null), rpc("get_level").catch(() => null),
         rpc("get_secrets").catch(() => null), rpc("get_poll").catch(() => undefined), rpc("get_extras").catch(() => null), rpc("get_pity").catch(() => null), rpc("get_bonus").catch(() => null), rpc("get_numbered").catch(() => null), rpc("get_social").catch(() => null), rpc("get_ach2").catch(() => null), rpc("get_secrets2").catch(() => null), rpc("get_s2pass").catch(() => null)]);
       applyAll(res, true);
-      if (vis) rpc("log_visit", { dev: deviceId() }).catch(() => {});   // compteur de connexions (modération)
+      if (vis) rpc("log_visit", { dev: deviceId() }).catch(() => {});
+      if (Object.keys(PV).length) { const p = Object.assign({}, PV); Object.keys(PV).forEach(k => delete PV[k]); rpc("log_pages", { p }).catch(() => {}); }   // compteur de connexions (modération)
       rpc("get_my_ban").then(b => banScreen(b)).catch(() => {});
       if (vis) setTimeout(() => { if (document.querySelector("#layer .overlay")) return; rpc("get_my_msg").then(m => { if (m && m.txt) modal(`<div class="mmsg"><div class="mmic">📩</div><h3>Message de l'équipe Paddock</h3><div class="mmbox">${esc(m.txt)}</div><button class="btn green block" data-act="close">OK</button></div>`, true); }).catch(() => {}); }, 1500);
       if (U.view !== "gchat") gcUnreadCheck();
@@ -220,6 +221,7 @@
           ok(rpc("mod_stats")), ok(rpc("mod_watch")), ok(rpc("mod_team")), ok(rpc("get_chat_cfg"))]);
         U.modRefs = await rpc("mod_referrals").catch(() => null);
         [U.modWatch2, U.modStats2, U.chatReports] = await Promise.all([rpc("mod_watch2").catch(() => null), rpc("mod_stats2").catch(() => null), rpc("mod_chat_reports").catch(() => null)]);
+        [U.modAppeals, U.dmReports, U.chatDeleted, U.modStats3, U.commGoal] = await Promise.all(["mod_appeals", "mod_dm_reports", "mod_chat_deleted", "mod_stats3", "mod_comm_get"].map(f => rpc(f).catch(() => null)));
         maintCheck();
         U.modNames = ml.map(absorb); U.reports = (rp || []).map(r => Object.assign({}, r, { t: T(r.t) }));
       } else if (v === "gchat") {
@@ -245,7 +247,8 @@
   window.compCheck = function () { _compCheck(); try { const c = myComp(); ["s1", "s2"].forEach(k => { if (c[k] && !pthSent[k]) { pthSent[k] = 1; rpc("claim_complete").then(p => { U.pantheon = p; }).catch(() => {}); } }); } catch (e) {} };
   window.freqLoad = () => rpc("get_friend_reqs").then(r => { U.freq = r; render(true); }).catch(() => {});
   const _go = window.go;
-  window.go = function (v) { _go(v); document.body.classList.toggle("ingchat", v === "gchat"); if (S && S.user) loadFor(v); };
+  const PV = {};
+  window.go = function (v) { _go(v); document.body.classList.toggle("ingchat", v === "gchat"); if (S && S.user) loadFor(v); if (typeof v === "string") PV[v] = (PV[v] || 0) + 1; };
 
   // avatars des autres joueurs (carte légendaire choisie)
   const _avInner = window.avInner;
@@ -1004,6 +1007,32 @@
     annchat: act(async () => { const v = $("#ac_txt").value; await rpc("gchat_announce", { txt: v }); $("#ac_txt").value = ""; toast("Annonce publiée dans le chat 📣"); }),
     pollchat: act(async () => { const q = $("#pc_q").value, o = [1, 2, 3, 4].map(i => ($("#pc_o" + i) || {}).value || "").filter(x => x.trim()).join("|"); await rpc("gchat_poll", { question: q, opts: o }); ["#pc_q", "#pc_o1", "#pc_o2", "#pc_o3", "#pc_o4"].forEach(k => { const e = $(k); if (e) e.value = ""; }); toast("Sondage publié dans le chat 📊"); }),
     repdone: act(async (el, d) => { if (d.del) await rpc("gchat_del", { id_: +d.id }); await rpc("mod_chat_report_done", { id_: +d.id }); toast(d.del ? "Message supprimé." : "Signalement ignoré."); U.chatReports = await rpc("mod_chat_reports").catch(() => U.chatReports); render(true); }),
+    gcpin: act(async (el, d) => { const m = ((U.gc || {}).msgs || []).find(x => x.id === +d.id); closeModal(); if (!m) return; await rpc("set_chat", { closed: !!(U.gc && U.gc.closed), pin: `${m.u} : ${m.t}`.slice(0, 200) }); toast("Message épinglé 📌"); await gchatPoll(false); }),
+    gchere: act(async () => { const h = (U.gc || {}).here || []; modal(`<h2><span>👥 Dans le chat</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack" style="gap:4px">${h.map(u => `<div class="mdrow"><button class="linkbtn" data-act="who" data-n="${esc(u)}">${esc(u)}</button></div>`).join("")}</div><div class="fine" style="margin-top:8px">Joueurs qui ont le chat ouvert en ce moment.</div>`); }),
+    gcappeal: act(async () => askModal("M'excuser", "Explique en quelques mots à la modération :", "Ex. : désolé, je me suis emporté…", "Envoyer", async v => { await rpc("gchat_appeal", { txt: v }); closeModal(); toast("Demande envoyée aux modérateurs 🙏"); await gchatPoll(false); const ce = $("#gcclosed"); if (ce) ce.innerHTML = gcOffHTML(U.gc); }, true)),
+    dmrep: act(async (el, d) => askModal(`Signaler ${d.f}`, "Les derniers messages de la conversation seront envoyés aux modérateurs. Motif :", "Ex. : insultes, arnaque, harcèlement…", "Signaler", async v => { const c = (S.chats[d.f] || { msgs: [] }).msgs.slice(-30).map(m => ({ me: !!m.me, txt: m.txt })); await rpc("dm_report", { name: d.f, reason: v, snap: c }); closeModal(); toast("Merci, la modération va regarder 👍"); }, true)),
+    modselmode: act(async () => { U.modSel = U.modSel ? null : {}; render(true); }),
+    modsel: act(async (el, d) => { U.modSel = U.modSel || {}; U.modSel[d.n] = !U.modSel[d.n]; const v = U.modSel[d.n]; setTimeout(() => { el.checked = v; }, 0); const b = $("#mdbulk"); if (b) b.outerHTML = modBulkHTML(isAdminMe()); }),
+    modselclear: act(async () => { U.modSel = {}; render(true); }),
+    modbulk: act(async (el, d) => {
+      const L = Object.keys(U.modSel || {}).filter(k => U.modSel[k]); if (!L.length) return toast("Coche d'abord des comptes.");
+      const go = async txt => { const n = await rpc("mod_bulk", { names: L, action: d.a, hours: +(d.h || 24), txt }); closeModal(); toast(`Fait pour ${n} compte${n > 1 ? "s" : ""}.`); U.modSel = {}; await after("mod"); };
+      if (d.a === "warn" || d.a === "ban") return askModal(d.a === "warn" ? `Avertir ${L.length} compte${L.length > 1 ? "s" : ""}` : `Suspendre ${L.length} compte${L.length > 1 ? "s" : ""}`, "Motif (les joueurs le verront) :", "Ex. : multi-comptes", d.a === "warn" ? "Avertir" : "Suspendre", go, true);
+      if (needConfirm("bulk" + d.a + L.join(","), `Appuie encore une fois pour confirmer (${L.length} compte${L.length > 1 ? "s" : ""}).`)) return; await go("");
+    }),
+    moddelacc: act(async (el, d) => askModal(`Supprimer le compte de ${d.n}`, `⚠️ Définitif : sa collection, ses pistons, ses paquets et ses messages sont effacés, son pseudo est libéré et le compte est bloqué. Recopie « ${d.n} » pour confirmer :`, d.n, "Supprimer définitivement", async v => { await rpc("mod_delete_account", { name: d.n, confirm: v }); closeModal(); toast(`Compte de ${d.n} supprimé.`); await after("mod"); })),
+    appealok: act(async (el, d) => { await rpc("mod_appeal_ok", { id_: +d.id, accept: d.ok === "1" }); toast(d.ok === "1" ? "Joueur démuté 👍" : "Demande refusée."); U.modAppeals = await rpc("mod_appeals").catch(() => U.modAppeals); render(true); }),
+    dmrepdone: act(async (el, d) => { await rpc("mod_dm_report_done", { id_: +d.id }); U.dmReports = await rpc("mod_dm_reports").catch(() => U.dmReports); render(true); }),
+    ephem: act(async () => { await rpc("gchat_ephemeral", { txt: $("#ep_txt").value, minutes: +$("#ep_m").value }); $("#ep_txt").value = ""; toast("Message éphémère publié ⏳"); }),
+    chatpro: act(async (el, d) => { await rpc("set_chat_pro", { on_: d.on === "1" }); toast(d.on === "1" ? "Chat réservé aux membres Pro 👑" : "Chat rouvert à tout le monde."); U.chatCfg = await rpc("get_chat_cfg").catch(() => U.chatCfg); render(true); }),
+    tgsend: act(async () => {
+      const k = $("#tg_k").value, txt = $("#tg_txt").value, p = +($("#tg_p").value || 0), c = +($("#tg_c").value || 0);
+      if (needConfirm("tg" + k + p + c, "Appuie encore une fois pour envoyer au groupe choisi.")) return;
+      const n = p || c ? await rpc("mod_gift_target", { kind: k, packs: p, coins: c, txt }) : await rpc("mod_notify_target", { kind: k, txt });
+      toast(`Envoyé à ${fmt(n)} joueur${n > 1 ? "s" : ""} !`); ["#tg_txt", "#tg_p", "#tg_c"].forEach(s => { const e = $(s); if (e) e.value = ""; });
+    }),
+    commset: act(async () => { await rpc("mod_comm_set", { target: +($("#cg_t").value || 0) }); toast("Objectif commun mis à jour 🤝"); U.commGoal = await rpc("mod_comm_get").catch(() => U.commGoal); render(true); }),
+    setperm: act(async (el, d) => { await rpc("mod_set_perm", { name: d.n, k: d.k, on_: d.on === "1" }); U.modTeam = await rpc("mod_team").catch(() => U.modTeam); render(true); }),
     annall: act(async () => { const v = $("#an_txt").value; const n = await rpc("mod_notify_all", { txt: v }); $("#an_txt").value = ""; toast(`Notification envoyée à ${fmt(n)} joueurs.`); }),
     bannerset: act(async (el, d) => { await rpc("set_banner", { txt: d.off ? "" : $("#bn_txt").value, hours: d.off ? 0 : +$("#bn_h").value }); toast(d.off ? "Bandeau retiré." : "Bandeau affiché pour tous les joueurs."); try { localStorage.removeItem("paddock-ann"); } catch (e) {} maintCheck(); setTimeout(() => render(true), 700); }),
     giftall: act(async () => {
@@ -1152,7 +1181,7 @@
       if (full) g.msgs = [];
       const fresh = (r.msgs || []).filter(m => !g.msgs.some(x => x.id === m.id));
       g.msgs = g.msgs.concat(fresh).filter(m => !(r.del || []).includes(m.id)).slice(-120);
-      g.pin = r.pin; g.closed = r.closed; g.muted = r.muted; g.rx = r.rx || {}; g.votes = r.votes || {}; if (r.lvl != null) g.lvl = r.lvl;
+      g.pin = r.pin; g.closed = r.closed; g.muted = r.muted; g.rx = r.rx || {}; g.votes = r.votes || {}; if (r.lvl != null) g.lvl = r.lvl; g.here = r.here || []; g.pro_only = r.pro_only; g.appealed = r.appealed;
       if (g.msgs.length) gcLast = g.msgs[g.msgs.length - 1].id;
       if (U.view === "gchat") { gcSeenSet(gcLast); if (U.gcUnread) { U.gcUnread = 0; gcBadge(); } }
       const box = $("#gcl");
@@ -1163,6 +1192,7 @@
       if (fresh.length) { const e = box.querySelector(".fine"); if (e) e.remove(); box.insertAdjacentHTML("beforeend", fresh.map(gcMsgHTML).join("")); if (near || fresh.some(m => m.u === S.user.name)) box.scrollTop = box.scrollHeight; }
       gcFit(false);
       const pe = $("#gcpin"); if (pe) pe.innerHTML = g.pin ? `<div class="gcpin">📌 ${esc(g.pin)}</div>` : "";
+      const he = $("#gchw"); if (he) he.innerHTML = gcHereHTML(g);
       const ce = $("#gcclosed"); if (ce) ce.innerHTML = gcOffHTML(g);
       box.querySelectorAll(".gcm").forEach(el => { const c = el.querySelector(".gcr"), h = gcRxHTML(el.dataset.id); if (c && c.innerHTML !== h) c.innerHTML = h; });
       box.querySelectorAll("[data-poll]").forEach(el => { const m = g.msgs.find(x => x.id === +el.dataset.poll); if (m) { const h = gcPollHTML(m); if (el.outerHTML !== h) el.outerHTML = h; } });
@@ -1190,7 +1220,19 @@
     const b = $("#ask_ok"); b.onclick = async () => { b.disabled = true; try { await fn($("#ask_v").value || ""); } catch (x) { toast(x.message); } finally { b.disabled = false; } };
     setTimeout(() => $("#ask_v") && $("#ask_v").focus(), 50);
   }
-  async function reFiche(n) { const [r, r2] = await Promise.all([rpc("mod_inv", { name: n }), rpc("mod_inv2", { name: n }).catch(() => null)]); U.fiche = { n, r: Object.assign(r || {}, { x: r2 }) }; ficheModal(); }
+  async function reFiche(n) { const [r, r2, r3] = await Promise.all([rpc("mod_inv", { name: n }), rpc("mod_inv2", { name: n }).catch(() => null), rpc("mod_inv3", { name: n }).catch(() => null)]); U.fiche = { n, r: Object.assign(r || {}, { x: r2, y: r3 }) }; ficheModal(); }
+  window.tgCount = async k => { U.tgCount = await rpc("mod_target_count", { kind: k }).catch(() => null); const e = $("#tg_n"); if (e) e.textContent = U.tgCount != null ? `${fmt(U.tgCount)} joueur${U.tgCount > 1 ? "s" : ""} concerné${U.tgCount > 1 ? "s" : ""}` : ""; };
+  function ficheExtra2(n, y, admin) {
+    if (!y) return "";
+    const d = v => new Date(v).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }), cn = c => CARS[c] ? esc(CARS[c].n) : "Carte " + c;
+    const ST = { open: "en cours", active: "en cours", sold: "vendue", done: "terminée", cancelled: "annulée", expired: "expirée" };
+    return `<div class="rcount">${y.lvl != null ? `<span>Niveau <b>${y.lvl}</b></span>` : ""}<span>XP <b>${fmt(y.xp || 0)}</b></span><span>Succès <b>${y.ach || 0}/${y.ach_tot || 0}</b></span>${y.prestige ? `<span>Prestige <b>${y.prestige}</b></span>` : ""}${y.title ? `<span>Titre <b>${esc(y.title)}</b></span>` : ""}</div>
+      ${y.parrain || (y.kids || []).length ? `<details class="mdnum"><summary><span>Parrainage</span><em>${(y.kids || []).length} filleul${(y.kids || []).length > 1 ? "s" : ""}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${y.parrain ? `<div class="mdrow"><span>Parrain</span><button class="linkbtn" data-act="modinv" data-n="${esc(y.parrain)}">${esc(y.parrain)}</button></div>` : ""}${(y.kids || []).map(k => `<div class="mdrow"><button class="linkbtn" data-act="modinv" data-n="${esc(k.u || "")}">${esc(k.u || "?")}</button><em>inscrit le ${d(k.at)}</em></div>`).join("")}</div></details>` : ""}
+      ${(y.codes || []).length ? `<details class="mdnum"><summary><span>Codes cadeaux utilisés</span><em>${y.codes.length}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${y.codes.map(c => `<div class="mdrow"><span>${esc(c.k)}</span><em>${d(c.at)}</em></div>`).join("")}</div></details>` : ""}
+      ${(y.sales || []).length ? `<details class="mdnum"><summary><span>Ventes au marché</span><em>${y.sales.length}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${y.sales.map(x => `<div class="mdrow wrap"><span>${cn(x.c)}</span><em>${x.top ? fmt(x.top) + " pistons" + (x.buyer ? " → " + esc(x.buyer) : "") : "mise à prix " + fmt(x.p)} · ${ST[x.st] || esc(x.st || "")} · ${d(x.end)}</em></div>`).join("")}</div></details>` : ""}
+      ${(y.buys || []).length ? `<details class="mdnum"><summary><span>Achats au marché</span><em>${y.buys.length}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${y.buys.map(x => `<div class="mdrow wrap"><span>${cn(x.c)}</span><em>${fmt(x.p)} pistons · vendu par ${esc(x.seller || "?")} · ${d(x.end)}</em></div>`).join("")}</div></details>` : ""}
+      ${admin && n !== S.user.name ? `<button class="btn ghost block mddanger" data-act="moddelacc" data-n="${esc(n)}">Supprimer ce compte (à sa demande)</button>` : ""}`;
+  }
   let confirmKey = "", confirmT = 0;
   const needConfirm = (k, msg) => { if (confirmKey === k && Date.now() - confirmT < 5000) { confirmKey = ""; return false; } confirmKey = k; confirmT = Date.now(); toast(msg || "Appuie encore une fois pour confirmer."); return true; };
   function ficheExtra(n, x, full, admin) {
@@ -1221,6 +1263,7 @@
       ${(r.alts || []).length ? `<div class="mdalert">⚠️ Même appareil que : ${r.alts.map(a => `<button class="linkbtn" data-act="modinv" data-n="${esc(a)}">${esc(a)}</button>`).join(", ")}</div>` : ""}
       <div class="modbtns">${n !== S.user.name ? `<button class="tg" data-act="modwarn" data-n="${esc(n)}">Avertir</button>` : ""}${full ? `<button class="tg" data-act="modnotif" data-n="${esc(n)}">Notifier</button><button class="tg" data-act="modren" data-n="${esc(n)}">Changer le pseudo</button>${r.hasimg ? `<button class="tg" data-act="modimg" data-w="avatar" data-n="${esc(n)}">Retirer la photo</button>` : ""}${r.hasban ? `<button class="tg" data-act="modimg" data-w="banner" data-n="${esc(n)}">Retirer la bannière</button>` : ""}<button class="tg" data-act="modnote" data-n="${esc(n)}">+ Note</button>` : ""}${admin ? `<button class="tg" data-act="modgive" data-n="${esc(n)}">Donner</button><button class="tg" data-act="modtake" data-n="${esc(n)}">Retirer</button>` : ""}</div>
       ${ficheExtra(n, r.x, full, admin)}
+      ${ficheExtra2(n, r.y, admin)}
       ${(r.notes || []).length ? `<div class="label">Notes internes</div>${r.notes.map(x => `<div class="mdnote"><div>${esc(x.t)}</div><em>${esc(x.by || "")} · ${dt(x.at)}</em><button class="gcx" data-act="modnotedel" data-id="${x.id}" data-n="${esc(n)}" aria-label="Supprimer">×</button></div>`).join("")}` : ""}
       ${(r.wl || []).length ? `<div class="label">Avertissements</div>${r.wl.map(x => `<div class="mdnote warn"><div>${esc(x.t)}</div><em>${esc(x.by || "")} · ${dt(x.at)}</em>${full ? `<button class="tg" data-act="modunwarn" data-id="${x.id}" data-n="${esc(n)}">Lever</button>` : ""}</div>`).join("")}` : ""}
       ${(r.hist || []).length ? `<details class="mdnum"><summary><span>Historique des sanctions et actions</span><em>${r.hist.length}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${r.hist.map(x => `<div class="mdrow wrap"><span><b>${KL[x.k] || x.k}</b>${x.t ? " · " + esc(x.t) : ""}</span><em>${esc(x.by || "")} · ${dt(x.at)}</em></div>`).join("")}</div></details>` : ""}
