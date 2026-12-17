@@ -219,6 +219,7 @@
         [U.modLvl, U.modTraffic, U.modNew, U.maint, U.modStats, U.modWatch, U.modTeam, U.chatCfg] = await Promise.all([ok(rpc("my_mod_level")), ok(rpc("mod_traffic")), ok(rpc("mod_new_users")), ok(rpc("get_maint")),
           ok(rpc("mod_stats")), ok(rpc("mod_watch")), ok(rpc("mod_team")), ok(rpc("get_chat_cfg"))]);
         U.modRefs = await rpc("mod_referrals").catch(() => null);
+        [U.modWatch2, U.modStats2, U.chatReports] = await Promise.all([rpc("mod_watch2").catch(() => null), rpc("mod_stats2").catch(() => null), rpc("mod_chat_reports").catch(() => null)]);
         maintCheck();
         U.modNames = ml.map(absorb); U.reports = (rp || []).map(r => Object.assign({}, r, { t: T(r.t) }));
       } else if (v === "gchat") {
@@ -311,7 +312,7 @@
     },
     gchatf: async () => {
       const i = $("#gcin"); const v = i.value.trim(); if (!v) return; i.value = "";
-      try { await rpc("gchat_send", { txt: v }); await gchatPoll(false); } catch (x) { toast(x.message); i.value = v; }
+      try { await rpc("gchat_send", { txt: v, reply: U.gcReply ? U.gcReply.id : null }); U.gcReply = null; const rw = $("#gcrw"); if (rw) rw.innerHTML = ""; await gchatPoll(false); } catch (x) { toast(x.message); i.value = v; }
       setTimeout(() => $("#gcin") && $("#gcin").focus(), 0);
     },
     modadd: () => {}
@@ -966,7 +967,7 @@
     }),
     modwarngo: act(async (el, d) => { await rpc("mod_warn", { name: d.n, txt: $("#mw_t").value }); closeModal(); toast(`Avertissement envoyé à ${d.n}.`); }),
     modinv: act(async (el, d) => {
-      const r = await rpc("mod_inv", { name: d.n }); U.fiche = { n: d.n, r }; ficheModal();
+      await reFiche(d.n);
     }),
     modtab: act(async (el, d) => { U.modtab = d.k; render(true); window.scrollTo(0, 0); }),
     modban: act(async (el, d) => {
@@ -986,8 +987,23 @@
     }),
     modtakego: act(async (el, d) => { await rpc("mod_take", { name: d.n, packs: +($("#mt_p").value || 0), coins: +($("#mt_c").value || 0), txt: $("#mt_t").value }); toast(`Retiré à ${d.n}.`); await reFiche(d.n); }),
     modren: act(async (el, d) => askModal(`Changer le pseudo de ${d.n}`, "Nouveau pseudo", "3 à 20 caractères", "Changer le pseudo", async v => { await rpc("mod_rename", { name: d.n, newname: v.trim() }); toast(`Pseudo changé : ${v.trim()}.`); closeModal(); await after("mod"); })),
-    modimg: act(async (el, d) => { await rpc("mod_clear_img", { name: d.n, what: d.w }); toast(d.w === "banner" ? "Bannière supprimée." : "Photo de profil supprimée."); await reFiche(d.n); }),
+    modimg: act(async (el, d) => { if (needConfirm("img" + d.n + d.w, `Appuie encore une fois pour retirer ${d.w === "banner" ? "la bannière" : "la photo"} de ${d.n}.`)) return; await rpc("mod_clear_img", { name: d.n, what: d.w }); toast(d.w === "banner" ? "Bannière supprimée." : "Photo de profil supprimée."); await reFiche(d.n); }),
     modnotif: act(async (el, d) => askModal(`Notification à ${d.n}`, "Message", "Ex. : merci pour ton signalement !", "Envoyer", async v => { await rpc("mod_notify", { name: d.n, txt: v }); toast("Notification envoyée."); closeModal(); }, true)),
+    modrestore: act(async (el, d) => { await rpc("mod_restore_img", { name: d.n, what: d.w }); toast(d.w === "banner" ? "Bannière restaurée !" : "Photo restaurée !"); await reFiche(d.n); }),
+    modreset: act(async (el, d) => { if (needConfirm("rs" + d.n + d.w)) return; await rpc("mod_reset", { name: d.n, what: d.w }); toast(d.w === "plate" ? "Plaque réinitialisée." : "Code d'invitation réinitialisé."); await reFiche(d.n); }),
+    modwatch: act(async (el, d) => {
+      if (d.on === "0") { await rpc("mod_watch_set", { name: d.n, on_: false, note: "" }); toast(`${d.n} n'est plus surveillé.`); return reFiche(d.n); }
+      askModal(`Surveiller ${d.n}`, "Tu recevras une notification à chacune de ses connexions. Note (facultatif) :", "Ex. : soupçon de multi-compte", "Surveiller", async v => { await rpc("mod_watch_set", { name: d.n, on_: true, note: v }); toast(`${d.n} est surveillé 👁`); await reFiche(d.n); });
+    }),
+    moddevban: act(async (el, d) => { const on = d.on === "1"; if (on && needConfirm("dev" + d.n, `Appuie encore une fois : tous les comptes utilisés sur le téléphone de ${d.n} seront suspendus à leur prochaine connexion.`)) return; const n = await rpc("mod_ban_device", { name: d.n, on_: on }); toast(on ? `${n} appareil(s) banni(s).` : "Appareil débanni."); await reFiche(d.n); }),
+    badnames: act(async () => { await rpc("set_badnames", { words: $("#bn_words").value }); toast("Pseudos interdits enregistrés."); U.modWatch2 = await rpc("mod_watch2").catch(() => U.modWatch2); render(true); }),
+    gcreply: act(async (el, d) => { const m = ((U.gc || {}).msgs || []).find(x => x.id === +d.id); closeModal(); if (!m) return; U.gcReply = { id: m.id, u: m.u, t: m.t }; const rw = $("#gcrw"); if (rw) rw.innerHTML = gcReplyHTML(); setTimeout(() => $("#gcin") && $("#gcin").focus(), 50); }),
+    gcreplyx: act(async () => { U.gcReply = null; const rw = $("#gcrw"); if (rw) rw.innerHTML = ""; }),
+    gcrep: act(async (el, d) => askModal("Signaler ce message", "Pourquoi ? (facultatif)", "Ex. : insultes, spam, arnaque…", "Signaler", async v => { await rpc("gchat_report", { id_: +d.id, reason: v }); closeModal(); toast("Merci, la modération va regarder 👍"); })),
+    gcvote: act(async (el, d) => { await rpc("gchat_vote", { id_: +d.id, opt: +d.o }); await gchatPoll(false); }),
+    annchat: act(async () => { const v = $("#ac_txt").value; await rpc("gchat_announce", { txt: v }); $("#ac_txt").value = ""; toast("Annonce publiée dans le chat 📣"); }),
+    pollchat: act(async () => { const q = $("#pc_q").value, o = [1, 2, 3, 4].map(i => ($("#pc_o" + i) || {}).value || "").filter(x => x.trim()).join("|"); await rpc("gchat_poll", { question: q, opts: o }); ["#pc_q", "#pc_o1", "#pc_o2", "#pc_o3", "#pc_o4"].forEach(k => { const e = $(k); if (e) e.value = ""; }); toast("Sondage publié dans le chat 📊"); }),
+    repdone: act(async (el, d) => { if (d.del) await rpc("gchat_del", { id_: +d.id }); await rpc("mod_chat_report_done", { id_: +d.id }); toast(d.del ? "Message supprimé." : "Signalement ignoré."); U.chatReports = await rpc("mod_chat_reports").catch(() => U.chatReports); render(true); }),
     annall: act(async () => { const v = $("#an_txt").value; const n = await rpc("mod_notify_all", { txt: v }); $("#an_txt").value = ""; toast(`Notification envoyée à ${fmt(n)} joueurs.`); }),
     bannerset: act(async (el, d) => { await rpc("set_banner", { txt: d.off ? "" : $("#bn_txt").value, hours: d.off ? 0 : +$("#bn_h").value }); toast(d.off ? "Bandeau retiré." : "Bandeau affiché pour tous les joueurs."); try { localStorage.removeItem("paddock-ann"); } catch (e) {} maintCheck(); setTimeout(() => render(true), 700); }),
     giftall: act(async () => {
@@ -1136,7 +1152,7 @@
       if (full) g.msgs = [];
       const fresh = (r.msgs || []).filter(m => !g.msgs.some(x => x.id === m.id));
       g.msgs = g.msgs.concat(fresh).filter(m => !(r.del || []).includes(m.id)).slice(-120);
-      g.pin = r.pin; g.closed = r.closed; g.muted = r.muted; g.rx = r.rx || {};
+      g.pin = r.pin; g.closed = r.closed; g.muted = r.muted; g.rx = r.rx || {}; g.votes = r.votes || {}; if (r.lvl != null) g.lvl = r.lvl;
       if (g.msgs.length) gcLast = g.msgs[g.msgs.length - 1].id;
       if (U.view === "gchat") { gcSeenSet(gcLast); if (U.gcUnread) { U.gcUnread = 0; gcBadge(); } }
       const box = $("#gcl");
@@ -1148,6 +1164,7 @@
       const pe = $("#gcpin"); if (pe) pe.innerHTML = g.pin ? `<div class="gcpin">📌 ${esc(g.pin)}</div>` : "";
       const ce = $("#gcclosed"); if (ce) ce.innerHTML = gcOffHTML(g);
       box.querySelectorAll(".gcm").forEach(el => { const c = el.querySelector(".gcr"), h = gcRxHTML(el.dataset.id); if (c && c.innerHTML !== h) c.innerHTML = h; });
+      box.querySelectorAll("[data-poll]").forEach(el => { const m = g.msgs.find(x => x.id === +el.dataset.poll); if (m) { const h = gcPollHTML(m); if (el.outerHTML !== h) el.outerHTML = h; } });
     } catch (e) {} finally { gcBusy = false; }
   }
   let gcPollT = 0;
@@ -1172,7 +1189,23 @@
     const b = $("#ask_ok"); b.onclick = async () => { b.disabled = true; try { await fn($("#ask_v").value || ""); } catch (x) { toast(x.message); } finally { b.disabled = false; } };
     setTimeout(() => $("#ask_v") && $("#ask_v").focus(), 50);
   }
-  async function reFiche(n) { const r = await rpc("mod_inv", { name: n }); U.fiche = { n, r }; ficheModal(); }
+  async function reFiche(n) { const [r, r2] = await Promise.all([rpc("mod_inv", { name: n }), rpc("mod_inv2", { name: n }).catch(() => null)]); U.fiche = { n, r: Object.assign(r || {}, { x: r2 }) }; ficheModal(); }
+  let confirmKey = "", confirmT = 0;
+  const needConfirm = (k, msg) => { if (confirmKey === k && Date.now() - confirmT < 5000) { confirmKey = ""; return false; } confirmKey = k; confirmT = Date.now(); toast(msg || "Appuie encore une fois pour confirmer."); return true; };
+  function ficheExtra(n, x, full, admin) {
+    if (!x) return "";
+    const dt = v => new Date(v).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const dur = s => s >= 3600 ? Math.floor(s / 3600) + " h " + String(Math.round(s % 3600 / 60)).padStart(2, "0") : Math.max(1, Math.round(s / 60)) + " min";
+    const rk = x.risk || { s: 0, why: [] }, col = rk.s >= 60 ? "var(--red,#e5484d)" : rk.s >= 30 ? "#f0a23a" : "var(--green)";
+    const b = x.bak || {};
+    return `<div class="mdrisk" style="--rc:${col}"><b>${rk.s}</b><span>Score de risque${rk.why.length ? " · " + rk.why.map(esc).join(" · ") : " · rien de suspect"}</span></div>
+      ${x.watch ? `<div class="mdalert">👁 Surveillé par ${esc(x.watch.by || "")}${x.watch.note ? " : " + esc(x.watch.note) : ""}</div>` : ""}
+      ${x.devban ? '<div class="mdalert" style="border-color:var(--red);background:rgba(229,72,77,.1)">⛔ Appareil banni</div>' : ""}
+      ${x.muted ? `<div class="fine">🔇 Muet dans le chat jusqu'au ${dt(x.muted)}</div>` : ""}
+      <div class="modbtns">${full ? `${b.avatar ? `<button class="tg on mod" data-act="modrestore" data-w="avatar" data-n="${esc(n)}">↩️ Restaurer la photo</button>` : ""}${b.banner ? `<button class="tg on mod" data-act="modrestore" data-w="banner" data-n="${esc(n)}">↩️ Restaurer la bannière</button>` : ""}${x.plate ? `<button class="tg" data-act="modreset" data-w="plate" data-n="${esc(n)}">Réinitialiser la plaque (${esc(x.plate)})</button>` : ""}<button class="tg" data-act="modreset" data-w="invite" data-n="${esc(n)}">Réinitialiser le code d'invitation</button><button class="tg ${x.watch ? "on mod" : ""}" data-act="modwatch" data-on="${x.watch ? 0 : 1}" data-n="${esc(n)}">${x.watch ? "👁 Ne plus surveiller" : "👁 Surveiller"}</button>` : ""}${admin && n !== S.user.name ? `<button class="tg ban ${x.devban ? "on" : ""}" data-act="moddevban" data-on="${x.devban ? 0 : 1}" data-n="${esc(n)}">${x.devban ? "Débannir l'appareil" : "Bannir l'appareil"}</button>` : ""}</div>
+      ${(x.visits || []).length ? `<details class="mdnum"><summary><span>Connexions (14 derniers jours)</span><em>${x.visits.length} jour${x.visits.length > 1 ? "s" : ""}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${x.visits.map(v => `<div class="mdrow"><span>${new Date(v.d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })}</span><em>${v.n} connexion${v.n > 1 ? "s" : ""}${v.secs ? " · " + dur(v.secs) : ""} · dernière à ${new Date(v.last).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}</em></div>`).join("")}</div></details>` : ""}
+      ${(x.chat || []).length ? `<details class="mdnum"><summary><span>Derniers messages du chat</span><em>${x.chat.length}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${x.chat.map(m => `<div class="mdrow wrap"><span${m.del ? ' style="text-decoration:line-through;opacity:.6"' : ""}>${esc(m.t)}</span><em>${dt(m.at)}${m.del ? " · supprimé" : ""}</em></div>`).join("")}</div></details>` : ""}`;
+  }
   function ficheModal() {
     const { n, r } = U.fiche; const admin = isAdminMe(), full = (U.modLvl || "full") !== "chat";
     const inv = (r.inv || []).map(x => ({ id: x.card_id ?? x.car_id ?? x.card ?? x.id, n: x.n ?? x.qty ?? x.count ?? 1 })).filter(x => CARS[x.id]);
@@ -1180,12 +1213,13 @@
     inv.sort((a, b) => rk(CARS[a.id].r) - rk(CARS[b.id].r) || CARS[a.id].n.localeCompare(CARS[b.id].n));
     const tot = inv.reduce((s, x) => s + x.n, 0), cnt = RAR.map(k => [k, inv.filter(x => CARS[x.id].r === k).length]).filter(x => x[1]);
     const dt = x => new Date(x).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const KL = { warn: "Avertissement", unwarn: "Avertissement levé", ban: "Suspension", unban: "Fin de suspension", give: "Don", take: "Retrait", rename: "Pseudo changé", img: "Image retirée", notif: "Notification", chat_del: "Message supprimé", level: "Niveau de modo" };
+    const KL = { reset: "Réinitialisation", watch: "Mis sous surveillance", unwatch: "Fin de surveillance", devban: "Appareil banni", devunban: "Appareil débanni", mute: "Muet dans le chat", unmute: "Plus muet", warn: "Avertissement", unwarn: "Avertissement levé", ban: "Suspension", unban: "Fin de suspension", give: "Don", take: "Retrait", rename: "Pseudo changé", img: "Image retirée", notif: "Notification", chat_del: "Message supprimé", level: "Niveau de modo" };
     modal(`<h2><span>${esc(n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack fiche">
       <div class="rcount"><span>Pistons <b>${fmt(r.coins || 0)}</b></span><span>Paquets <b>${fmt(r.packs || 0)}</b></span><span>Cartes <b>${fmt(tot)}</b></span>${r.warns ? `<span style="color:var(--red)">Avertissements <b>${r.warns}</b></span>` : ""}${r.banned ? '<span style="color:var(--red)"><b>Suspendu</b></span>' : ""}</div>
       ${r.since ? `<div class="fine">Inscrit le ${new Date(r.since).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>` : ""}
       ${(r.alts || []).length ? `<div class="mdalert">⚠️ Même appareil que : ${r.alts.map(a => `<button class="linkbtn" data-act="modinv" data-n="${esc(a)}">${esc(a)}</button>`).join(", ")}</div>` : ""}
       <div class="modbtns">${n !== S.user.name ? `<button class="tg" data-act="modwarn" data-n="${esc(n)}">Avertir</button>` : ""}${full ? `<button class="tg" data-act="modnotif" data-n="${esc(n)}">Notifier</button><button class="tg" data-act="modren" data-n="${esc(n)}">Changer le pseudo</button>${r.hasimg ? `<button class="tg" data-act="modimg" data-w="avatar" data-n="${esc(n)}">Retirer la photo</button>` : ""}${r.hasban ? `<button class="tg" data-act="modimg" data-w="banner" data-n="${esc(n)}">Retirer la bannière</button>` : ""}<button class="tg" data-act="modnote" data-n="${esc(n)}">+ Note</button>` : ""}${admin ? `<button class="tg" data-act="modgive" data-n="${esc(n)}">Donner</button><button class="tg" data-act="modtake" data-n="${esc(n)}">Retirer</button>` : ""}</div>
+      ${ficheExtra(n, r.x, full, admin)}
       ${(r.notes || []).length ? `<div class="label">Notes internes</div>${r.notes.map(x => `<div class="mdnote"><div>${esc(x.t)}</div><em>${esc(x.by || "")} · ${dt(x.at)}</em><button class="gcx" data-act="modnotedel" data-id="${x.id}" data-n="${esc(n)}" aria-label="Supprimer">×</button></div>`).join("")}` : ""}
       ${(r.wl || []).length ? `<div class="label">Avertissements</div>${r.wl.map(x => `<div class="mdnote warn"><div>${esc(x.t)}</div><em>${esc(x.by || "")} · ${dt(x.at)}</em>${full ? `<button class="tg" data-act="modunwarn" data-id="${x.id}" data-n="${esc(n)}">Lever</button>` : ""}</div>`).join("")}` : ""}
       ${(r.hist || []).length ? `<details class="mdnum"><summary><span>Historique des sanctions et actions</span><em>${r.hist.length}</em></summary><div class="stack" style="gap:3px;margin-top:6px">${r.hist.map(x => `<div class="mdrow wrap"><span><b>${KL[x.k] || x.k}</b>${x.t ? " · " + esc(x.t) : ""}</span><em>${esc(x.by || "")} · ${dt(x.at)}</em></div>`).join("")}</div></details>` : ""}
