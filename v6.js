@@ -46,7 +46,6 @@
     og(v);
     if (!S || !S.user) return;
     if (v === "reveal" || v === "packs") setTimeout(() => v6load(), v === "reveal" ? 400 : 0);
-    if (v === "countries" || v === "ccsee") { setTimeout(() => go("collection"), 0); return; }
     if (v === "rarest") loadRarest();
     if (v === "groups") loadGroups();
     if (v === "group") groupPoll(true);
@@ -133,7 +132,8 @@
   // ---------- collection par pays ----------
   async function loadCountries() { if (!ON()) { U.ccp = offCC(); render(true); return; } try { U.ccp = await R("cc_progress"); if (U.view === "countries") render(true); } catch (e) { toast(e.message); } }
   function offCC() { const r = {}; CARS.forEach(c => { const k = BRAND_CC[c.b]; if (!k) return; r[k] = r[k] || [0, 0]; r[k][1]++; if (S.col[c.id]) r[k][0]++; }); return r; }
-  V.countries = () => {
+  V.countries = () => ph("Pays", "Collectionnez les voitures de chaque pays") + `<div class="panel" style="text-align:center;padding:28px 16px"><div style="font-size:44px">🔧</div><b style="font-family:var(--f-head);font-size:19px;display:block;margin:8px 0 4px">En maintenance</b><div class="fine">La collection par pays revient bientôt, avec de nouvelles récompenses.</div><button class="btn ghost block" style="margin-top:14px" data-act="go" data-v="collection">Voir ma collection</button></div>`;
+  V.countriesOld = () => {
     const p = U.ccp; if (!p) return ph("Pays", "Collectionnez les voitures de chaque pays") + spin;
     const cl = (U.v6 && U.v6.cc) || [], TH = [25, 50, 75, 100], RW = [1, 2, 3, 10];
     const L = Object.entries(p).filter(([k]) => CC_INFO[k]).sort((a, b) => b[1][1] - a[1][1]);
