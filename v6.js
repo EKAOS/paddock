@@ -46,7 +46,7 @@
     og(v);
     if (!S || !S.user) return;
     if (v === "reveal" || v === "packs") setTimeout(() => v6load(), v === "reveal" ? 400 : 0);
-    if (v === "countries") loadCountries();
+    if (v === "countries" || v === "ccsee") { setTimeout(() => go("collection"), 0); return; }
     if (v === "rarest") loadRarest();
     if (v === "groups") loadGroups();
     if (v === "group") groupPoll(true);
@@ -61,8 +61,8 @@
   };
 
   // ---------- accueil : bandeau pitié + zéro doublon + raccourcis ----------
-  const SC_ALL = [["market", "Marché", "🛒"], ["trades", "Échanges", "🔁"], ["collection", "Collection", "🗂"], ["gchat", "Chat", "💬"], ["friends", "Amis", "👥"], ["groups", "Groupes", "👪"], ["battle", "Bataille", "⚔️"], ["blurdle", "Autodle flou", "🔍"], ["countries", "Pays", "🌍"], ["rarest", "Raretés", "💎"], ["shop", "Boutique", "🪙"], ["ranking", "Classement", "🏅"], ["guild", "Écurie", "🏁"], ["badges", "Badges", "⭐"]];
-  const scGet = () => { try { return JSON.parse(localStorage.getItem("paddock-sc") || "null") || ["market", "gchat", "countries", "blurdle"]; } catch (e) { return ["market", "gchat", "countries", "blurdle"]; } };
+  const SC_ALL = [["market", "Marché", "🛒"], ["trades", "Échanges", "🔁"], ["collection", "Collection", "🗂"], ["gchat", "Chat", "💬"], ["friends", "Amis", "👥"], ["groups", "Groupes", "👪"], ["battle", "Bataille", "⚔️"], ["blurdle", "Autodle flou", "🔍"], ["rarest", "Raretés", "💎"], ["shop", "Boutique", "🪙"], ["ranking", "Classement", "🏅"], ["guild", "Écurie", "🏁"], ["badges", "Badges", "⭐"]];
+  const scGet = () => { let r; try { r = JSON.parse(localStorage.getItem("paddock-sc") || "null"); } catch (e) {} r = (r || ["market", "gchat", "collection", "blurdle"]).filter(k => SC_ALL.some(x => x[0] === k)); return r; };
   function v6strip() {
     const v = U.v6; let chips = "";
     if (v) {
@@ -396,7 +396,7 @@
     { s: "#packbtn", t: "Ouvrez un paquet", p: "Touchez le paquet pour l'ouvrir : 5 vraies voitures à chaque fois. Un nouveau paquet arrive toutes les 10 minutes." },
     { s: ".hdash", t: "Votre tableau de bord", p: "Vos paquets en réserve, votre niveau et votre série de connexion. Revenez chaque jour pour la faire grandir 🔥" },
     { s: ".v6strip", t: "Bonus de la Saison 2.1", p: "Une légendaire garantie après 400 cartes sans, et un paquet zéro doublon chaque jour." },
-    { s: '#navin [data-v="collection"]', t: "Votre collection", p: "Toutes vos voitures, rangées par rareté, série et pays. Plus une voiture est célèbre, plus elle est rare." },
+    { s: '#navin [data-v="collection"]', t: "Votre collection", p: "Toutes vos voitures, rangées par rareté et par série. Plus une voiture est célèbre, plus elle est rare." },
     { s: '#navin [data-v="market"]', t: "Le marché", p: "Vendez vos doublons aux enchères et achetez les voitures qui vous manquent." },
     { s: ".tbchat", t: "Le chat", p: "Discutez avec tous les joueurs, montrez vos plus belles cartes et faites des sondages (dès le niveau 3)." },
     { s: '#navin [data-act="more"],#navin [data-v="more"]', t: "Et tout le reste", p: "Profil, amis, groupes, écuries, Autodle, badges… tout est dans « Plus »." },
