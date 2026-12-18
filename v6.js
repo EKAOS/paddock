@@ -12,9 +12,11 @@
   U.v6 = U.v6 || null; U.nst = U.nst || {};
 
   // ---------- état serveur ----------
-  let v6busy = false, v6first = true;
+  let v6busy = false, v6first = true, v6last = 0, v6tm = 0;
   async function v6load(quiet) {
-    if (!ON() || v6busy) return; v6busy = true;
+    if (!ON()) return;
+    const wait = 2500 - (now() - v6last); if (v6busy || wait > 0) { clearTimeout(v6tm); v6tm = setTimeout(() => v6load(quiet), Math.max(400, wait)); return; }
+    v6busy = true; v6last = now();
     try {
       const r = await R("get_v6");
       const old = S.var || {};
