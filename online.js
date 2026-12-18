@@ -1189,7 +1189,7 @@
       if (full) { render(true); window.scrollTo(0, 0); gcFit(true); setTimeout(() => gcFit(true), 300); setTimeout(() => gcFit(true), 1200); return; }
       const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
       (r.del || []).forEach(id => { const x = box.querySelector(`[data-id="${id}"]`); if (x) x.remove(); });
-      if (fresh.length) { const e = box.querySelector(".fine"); if (e) e.remove(); box.insertAdjacentHTML("beforeend", fresh.map(gcMsgHTML).join("")); if (near || fresh.some(m => m.u === S.user.name)) box.scrollTop = box.scrollHeight; }
+      if (fresh.length) { const e = box.querySelector(".fine"); if (e) e.remove(); box.insertAdjacentHTML("beforeend", fresh.map(gcMsgHTML).join("")); if (fresh.some(m => /\bvroum+\b/i.test(m.t || ""))) vroum(); if (near || fresh.some(m => m.u === S.user.name)) box.scrollTop = box.scrollHeight; }
       gcFit(false);
       const pe = $("#gcpin"); if (pe) pe.innerHTML = g.pin ? `<div class="gcpin">📌 ${esc(g.pin)}</div>` : "";
       const he = $("#gchw"); if (he) he.innerHTML = gcHereHTML(g);
