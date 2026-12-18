@@ -374,6 +374,51 @@
     gift(-4.3, -2.4, 0xdc2626); gift(-4.6, -1.8, 0x2563eb); gift(4.4, -2.3, 0x16a34a); gift(4.7, -1.8, 0xdc2626);
   };
 
+
+  // ---------- annuler une mise en vente ou une fusion pendant 5 secondes ----------
+  function undoBar(msg, run) {
+    document.querySelectorAll(".v6undo").forEach(x => x.remove());
+    const b = document.createElement("div"); b.className = "v6undo"; let n = 5, done = false;
+    b.innerHTML = `<span>${msg} <b>5</b></span><button>Annuler</button><i></i>`; document.body.appendChild(b);
+    const t = setInterval(() => { n--; const e = b.querySelector("b"); if (e) e.textContent = n; if (n <= 0) fin(true); }, 1000);
+    function fin(go) { if (done) return; done = true; clearInterval(t); b.classList.add("out"); setTimeout(() => b.remove(), 300); if (go) run(); else toast("Annulé."); }
+    b.querySelector("button").onclick = () => fin(false);
+  }
+  if (OA.sellgo) { const o = OA.sellgo; OA.sellgo = (el, d, e) => { const p = $("#sprice"), du = $("#sdur"); if (!p || !du) return o(el, d, e); const pv = p.value, dv = du.value, c = CARS[+d.id];
+    closeModal(); undoBar(`Mise en vente de ${esc(c ? c.n : "la carte")} dans`, () => { const box = document.createElement("div"); box.style.display = "none"; box.innerHTML = `<input id="sprice" value="${esc(pv)}"><select id="sdur"><option value="${esc(dv)}" selected></option></select>`; document.body.appendChild(box); Promise.resolve(o(el, d, e)).finally(() => box.remove()); }); }; }
+  if (OA.fuseall) { const o = OA.fuseall; OA.fuseall = (el, d, e) => { if (typeof fuseAllN === "function" && !fuseAllN()) return o(el, d, e); closeModal(); undoBar("Fusion de tous les doublons dans", () => { const fake = document.createElement("button"); o(fake, d, e); }); }; }
+
+  // ---------- tutoriel interactif : on montre les vrais boutons ----------
+  const TOUR = [
+    { s: "#packbtn", t: "Ouvrez un paquet", p: "Touchez le paquet pour l'ouvrir : 5 vraies voitures à chaque fois. Un nouveau paquet arrive toutes les 10 minutes." },
+    { s: ".hdash", t: "Votre tableau de bord", p: "Vos paquets en réserve, votre niveau et votre série de connexion. Revenez chaque jour pour la faire grandir 🔥" },
+    { s: ".v6strip", t: "Bonus de la Saison 2.1", p: "Une légendaire garantie après 400 cartes sans, et un paquet zéro doublon chaque jour." },
+    { s: '#navin [data-v="collection"]', t: "Votre collection", p: "Toutes vos voitures, rangées par rareté, série et pays. Plus une voiture est célèbre, plus elle est rare." },
+    { s: '#navin [data-v="market"]', t: "Le marché", p: "Vendez vos doublons aux enchères et achetez les voitures qui vous manquent." },
+    { s: ".tbchat", t: "Le chat", p: "Discutez avec tous les joueurs, montrez vos plus belles cartes et faites des sondages (dès le niveau 3)." },
+    { s: '#navin [data-act="more"],#navin [data-v="more"]', t: "Et tout le reste", p: "Profil, amis, groupes, écuries, Autodle, badges… tout est dans « Plus »." },
+  ];
+  let tourI = 0, tourEl = null;
+  function tourEnd() { try { localStorage.setItem("paddock-tuto", "1"); } catch (e) {} if (tourEl) { tourEl.remove(); tourEl = null; } window.removeEventListener("resize", tourPlace); }
+  function tourPlace() {
+    if (!tourEl) return; const st = TOUR[tourI]; let tg = null; for (const q of st.s.split(",")) { tg = document.querySelector(q); if (tg && tg.offsetParent !== null) break; tg = null; }
+    if (!tg) { if (tourI < TOUR.length - 1) { tourI++; return tourPlace(); } return tourEnd(); }
+    tg.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
+    const r = tg.getBoundingClientRect(), pad = 8, hole = tourEl.querySelector(".v6hole"), bub = tourEl.querySelector(".v6bub");
+    Object.assign(hole.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    bub.innerHTML = `<div class="v6tdots">${TOUR.map((_, k) => `<i class="${k === tourI ? "on" : ""}"></i>`).join("")}</div><b>${st.t}</b><p>${st.p}</p><div class="row" style="gap:8px"><button class="btn ghost grow" data-tour="skip">Passer</button><button class="btn green grow" data-tour="next">${tourI === TOUR.length - 1 ? "C'est parti !" : "Suivant"}</button></div>`;
+    const below = r.bottom + 14 + 190 < innerHeight; bub.style.top = below ? r.bottom + pad + 12 + "px" : ""; bub.style.bottom = below ? "" : innerHeight - r.top + pad + 12 + "px";
+  }
+  window.showTuto = function () {
+    if (tourEl) return; if (U.view !== "packs") { try { go("packs"); } catch (e) {} }
+    tourI = 0; tourEl = document.createElement("div"); tourEl.className = "v6tour"; tourEl.innerHTML = '<div class="v6hole"></div><div class="v6bub"></div>'; document.body.appendChild(tourEl);
+    tourEl.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("[data-tour]"); if (!b) return; if (b.dataset.tour === "skip" || tourI >= TOUR.length - 1) return tourEnd(); tourI++; tourPlace(); }, true);
+    window.addEventListener("resize", tourPlace); setTimeout(tourPlace, 350);
+  };
+  const oSet = V.settings;
+  V.settings = () => oSet().replace('<div class="mgt">Préférences</div>', '<div class="mgt">Préférences</div><button class="btn ghost block" style="margin-bottom:10px" data-act="v6tour">🎓 Revoir le tutoriel</button>');
+  OA.v6tour = () => { go("packs"); setTimeout(() => window.showTuto(), 400); };
+
   // ---------- démarrage ----------
   function boot() {
     thApply(); evTheme(); myNst();
