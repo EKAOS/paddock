@@ -1335,6 +1335,7 @@
     else if (location.hash === "#paiement-annule") { history.replaceState(null, "", location.pathname); setTimeout(() => toast("Paiement annulé. Aucun montant n'a été débité."), 300); }
     setInterval(() => { if (S && S.user) tick(); }, 1000);
   }
+  window.V6API = { rpc, sync, after, packOrder, go: _go, absorb, act };
   boot().then(() => playInit());
   if ("serviceWorker" in navigator && /^https:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
