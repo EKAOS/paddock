@@ -5139,7 +5139,7 @@ function supportModal(){try{localStorage.setItem("paddock-support",SUPPORT_V)}ca
  <p class="supt">Merci à toute la communauté ❤️</p>`}
  <div class="stack" style="margin-top:6px">${pro?`<button class="btn green block" data-act="close">Avec plaisir</button>`:canBuy?`<button class="cta whgo" data-act="supshop" data-s="PADDOCK PRO">Découvrir Paddock Pro</button><button class="btn outline-green block" data-act="supshop" data-s="PISTONS">Acheter des pistons</button><button class="btn ghost block" data-act="close">Plus tard</button>`:`<button class="cta whgo" data-act="invite">Inviter des amis</button><button class="btn ghost block" data-act="close">Plus tard</button>`}</div></div>`)}
 setInterval(()=>{try{if(!S||!S.user||S.loggedOut||supportSeen()||!patchPopSeen()||!tutoDone()||document.querySelector(".overlay,#layer .modal,.g3d")||(window.ONLINE&&!S.user.since))return;if(document.querySelector("#layer")&&document.querySelector("#layer").children.length)return;supportModal()}catch(e){}},2500);
-setInterval(()=>{try{if(!S||!S.user||patchPopSeen()||!tutoDone()||(window.introS02Seen&&!window.introS02Seen())||document.querySelector(".overlay,.g3d")||(document.querySelector("#layer")&&document.querySelector("#layer").children.length))return;patchPop()}catch(e){}},2000);
+setInterval(()=>{try{if(!S||!S.user||patchPopSeen()||!tutoDone()||(window.introS02Seen&&!window.introS02Seen())||(window.introS21Seen&&!window.introS21Seen())||document.querySelector(".overlay,.g3d")||(document.querySelector("#layer")&&document.querySelector("#layer").children.length))return;patchPop()}catch(e){}},2000);
 const PITY_N=50;
 function pityHTML(){if(typeof S.pity!=="number")return"";const n=Math.min(PITY_N-1,Math.max(0,S.pity)),left=PITY_N-n,pct=n/PITY_N*100;
  return`<div class="pity ${left<=5?"hot":""}"><span class="pi">${I.star}</span><div class="grow"><div class="pt"><b>Légendaire garantie${NB()}</b><em>${left===1?"au prochain paquet !":`dans ${left} paquets max.`}</em></div><div class="pb"><i style="width:${pct.toFixed(1)}%"></i></div></div></div>`}
@@ -6863,6 +6863,122 @@ body.hasann #app{padding-bottom:calc(var(--annh,64px) + 90px)}body.ingchat #annb
 })();
 </script>
 <!-- ===== fin de l'intro Série 02 ===== -->
+<!-- ===== intro Saison 2.1 ===== -->
+<style>
+.s21v .s21t{position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:800;letter-spacing:.06em;border-radius:99px;padding:3px 7px;white-space:nowrap;z-index:2}
+.s21v .q{font-size:34px}.s21sk .ph{background:repeating-linear-gradient(-35deg,#e7e0cf 0 2px,#f4efe2 2px 7px)!important}.s21go{box-shadow:0 0 22px rgba(245,215,122,.6)}.s21go .ph{background:linear-gradient(135deg,#8a6416,#f5d77a)!important}.s21ni .ph{background:radial-gradient(circle at 30% 60%,rgba(255,240,190,.5),transparent 25%),#0b1736!important}
+.s21fl{display:grid;gap:10px;width:min(300px,80vw);margin:0 auto}.s21fl>div{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto 8px;column-gap:10px;align-items:center;opacity:0;animation:s21in .5s ease-out forwards}.s2s:not(.on) .s21fl>div{animation:none}
+.s21fl span{grid-row:1/3;font-size:30px}.s21fl b{color:#f2efe8;font-size:15px;text-align:left}.s21fl i{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.s21fl em{display:block;height:100%;background:linear-gradient(90deg,#cfb27a,#f5d77a);border-radius:99px}
+.s21big{text-align:center;color:#f2efe8}.s21big .n{font-family:Archivo,Arial,sans-serif;font-weight:900;font-size:96px;line-height:1;background:linear-gradient(180deg,#f5d77a,#a88a52);-webkit-background-clip:text;background-clip:text;color:transparent}.s21big .l{font-size:15px;color:#c9c3b6;margin-top:4px}.s21big .z{display:inline-block;margin-top:16px;border:1px solid rgba(214,180,106,.5);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px}
+.s21ch{display:grid;gap:8px;width:min(300px,82vw);margin:0 auto}.s21ch .m{max-width:80%;border-radius:14px;padding:8px 11px;font-size:14px;color:#f2efe8;background:#1d1d21;text-align:left;opacity:0;animation:s21in .45s ease-out forwards}.s21ch .m:nth-child(2){animation-delay:.35s}.s21ch .m:nth-child(3){animation-delay:.7s}.s2s:not(.on) .s21ch .m{animation:none}
+.s21ch .m b{display:block;font-size:11px;color:#cfb27a}.s21ch .me{justify-self:end;background:#3a2f17}.s21ch .cd{display:block;margin-top:6px;background:#121214;border:1px solid #4a3d22;border-radius:10px;padding:6px 8px;font-weight:700;font-size:13px}.s21ch .cd em{font-style:normal;font-size:9px;color:#d6b46a;margin-left:4px}
+.s21ch .st{font-size:12px;color:#9b978e;display:flex;gap:6px;align-items:center;justify-content:center;margin-top:4px}.s21ch .st i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+.s21tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:min(330px,88vw);margin:0 auto}.s21tags span{background:#1a1a1d;border:1px solid #3a3426;color:#f2efe8;border-radius:99px;padding:8px 12px;font-weight:700;font-size:13.5px;opacity:0;animation:s21in .4s ease-out forwards}.s2s:not(.on) .s21tags span{animation:none}
+@keyframes s21in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+<script>
+(function(){
+ const KEY="paddock-intro-s21";
+ // Mettre à true le jour de la sortie de la Série 02 (l'intro s'affiche alors une fois par appareil).
+ const LIVE=true;
+ const force=/[?&#]intro-?s21/.test(location.search+location.hash);
+ window.introS21Seen=()=>{if(force)return !!window.__s21shown;if(!LIVE)return true;try{return localStorage.getItem(KEY)==="1"}catch(e){return true}};
+ const PACK=(id)=>`<svg viewBox="0 0 200 300" aria-hidden="true"><defs>
+<linearGradient id="${id}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b1119"/><stop offset=".5" stop-color="#2a070b"/><stop offset="1" stop-color="#140305"/></linearGradient>
+<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1dcaa"/><stop offset=".5" stop-color="#a88a52"/><stop offset="1" stop-color="#e3c88f"/></linearGradient></defs>
+<path d="M12 12 H188 V288 H12 Z" fill="url(#${id}b)"/>
+<path d="M78 12 H92 V288 H78Z M108 12 H122 V288 H108Z" fill="#000" opacity=".22"/>
+<path d="M12 12 L15 16 L21 12 L27 16 L33 12 L39 16 L45 12 L51 16 L57 12 L63 16 L69 12 L75 16 L81 12 L87 16 L93 12 L99 16 L105 12 L111 16 L117 12 L123 16 L129 12 L135 16 L141 12 L147 16 L153 12 L159 16 L165 12 L171 16 L177 12 L183 16 L188 12 L188 20 L12 20Z" fill="#3a0a10"/>
+<path d="M12 288 L15 284 L21 288 L27 284 L33 288 L39 284 L45 288 L51 284 L57 288 L63 284 L69 288 L75 284 L81 288 L87 284 L93 288 L99 284 L105 288 L111 284 L117 288 L123 284 L129 288 L135 284 L141 288 L147 284 L153 288 L159 284 L165 288 L171 284 L177 288 L183 284 L188 288 L188 280 L12 280Z" fill="#3a0a10"/>
+<rect x="22" y="30" width="156" height="240" rx="4" fill="none" stroke="url(#${id}g)" stroke-width="1.4"/>
+<text x="100" y="62" text-anchor="middle" fill="#e9cf96" font-family="Archivo,Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="4">SÉRIE 02</text>
+<text x="100" y="178" text-anchor="middle" fill="url(#${id}g)" font-family="Archivo,Arial,sans-serif" font-size="78" font-weight="800" font-stretch="125%" letter-spacing="-2">2.1</text>
+<text x="100" y="222" text-anchor="middle" fill="#f2efe8" font-family="Archivo,Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="6">PADDOCK</text>
+<path d="M70 234 H130" stroke="url(#${id}g)" stroke-width="1"/>
+<text x="100" y="250" text-anchor="middle" fill="#c9a8a0" font-family="Manrope,Arial,sans-serif" font-size="8" font-weight="600" letter-spacing="2.5">5 VOITURES</text></svg><i class="sh"></i>`;
+ const PACK01=`<svg viewBox="0 0 200 300" aria-hidden="true"><defs><linearGradient id="s1b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26262b"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient></defs><path d="M12 12 H188 V288 H12 Z" fill="url(#s1b)"/><rect x="22" y="30" width="156" height="240" rx="4" fill="none" stroke="#a88a52" stroke-width="1.2"/><text x="100" y="62" text-anchor="middle" fill="#cfb27a" font-family="Archivo,Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="4">SÉRIE 01</text><g transform="translate(100 146)" stroke="#c9a865" fill="none"><circle r="34" stroke-width="1.5"/><circle r="22" stroke-width="4"/></g><text x="100" y="222" text-anchor="middle" fill="#f2efe8" font-family="Archivo,Arial,sans-serif" font-size="17" font-weight="800" letter-spacing="6">PADDOCK</text></svg>`;
+ const CAR=`<svg viewBox="0 0 120 44" aria-hidden="true"><path d="M6 32c0-6 4-9 12-10l14-8c6-3 14-4 26-4 12 0 20 3 28 10l14 3c8 2 12 5 12 9v4H6z" fill="#cfc4ad"/><path d="M38 15c6-3 12-3 20-3l-2 9H30zM62 12c8 0 14 2 20 8H60z" fill="#2c2a26"/><circle cx="30" cy="36" r="7" fill="#151412" stroke="#8d8776" stroke-width="2"/><circle cx="92" cy="36" r="7" fill="#151412" stroke="#8d8776" stroke-width="2"/></svg>`;
+ const dust=Array.from({length:10},(_,i)=>`<i style="left:${8+((i*37)%84)}%;top:${30+((i*23)%55)}%;animation-delay:-${(i*.37).toFixed(2)}s"></i>`).join("");
+ const SL=[
+  {v:`<div class="s2beam"></div><div class="s2floor"></div><div class="s2dust">${dust}</div><div class="s2pk rise">${PACK("s21a")}</div>`,
+   h:`<h2 class="big txt">Saison 2.1</h2>`,p:`Paddock passe à la vitesse supérieure. <b>Voici tout ce qui change.</b>`},
+  {v:`<div class="s2fan"><div class="s2c s21v s21sk" style="--b:#e8e2d2"><span class="s21t" style="background:#f4efe2;color:#2b2620">✏️ ESQUISSE</span><div class="ph"><span class="q">✏️</span></div><b>Voiture rare</b><small>Saison 2.1</small></div><div class="s2c s21v s21go" style="--b:#f5d77a"><span class="s21t" style="background:linear-gradient(90deg,#f5d77a,#d6a53a);color:#1b1204">🏆 OR MASSIF</span><div class="ph"><span class="q">🏆</span></div><b>Voiture rare</b><small>Saison 2.1</small></div><div class="s2c s21v s21ni" style="--b:#6b7fd1"><span class="s21t" style="background:#0b1736;color:#c7d6ff">🌙 NUIT</span><div class="ph"><span class="q">🌙</span></div><b>Voiture rare</b><small>Saison 2.1</small></div></div>`,
+   h:`<h2 class="txt">Trois cartes inédites</h2>`,p:`Les cartes <b>Esquisse</b> et <b>Nuit</b> sortent au hasard, et chaque 1 000e carte que vous tirez devient une carte en <b>or massif</b>.`},
+  {v:`<div class="s21fl">${[["🇫🇷","France",54],["🇮🇹","Italie",31],["🇯🇵","Japon",72],["🇩🇪","Allemagne",18],["🇺🇸","États-Unis",40]].map((x,n)=>`<div style="animation-delay:${(.15+n*.12).toFixed(2)}s"><span>${x[0]}</span><b>${x[1]}</b><i><em style="width:${x[2]}%"></em></i></div>`).join("")}</div>`,
+   h:`<h2 class="txt">Collectionnez par pays</h2>`,p:`Le drapeau s'affiche sur chaque carte. <b>Complétez un pays</b> pour gagner jusqu'à 16 paquets.`},
+  {v:`<div class="s21big"><div class="n">400</div><div class="l">cartes au maximum<br>avant une légendaire</div><div class="z">✨ Paquet zéro doublon chaque jour</div></div>`,
+   h:`<h2 class="txt">Fini la malchance</h2>`,p:`Une <b>légendaire offerte</b> si vous tirez 400 cartes sans en avoir, et un paquet de <b>5 voitures que vous n'avez pas</b>, une fois par jour.`},
+  {v:`<div class="s21ch"><div class="m o"><b>Léa</b>On fait un groupe ?</div><div class="m me">Regarde ma carte 👇<span class="cd">🏎️ Ferrari F40 <em>LÉG.</em></span></div><div class="m o"><b>Max</b>🔥🔥🔥</div><div class="st"><i></i> 3 amis en ligne</div></div>`,
+   h:`<h2 class="txt">Jouez ensemble</h2>`,p:`Des <b>groupes</b> entre amis, vos cartes à montrer dans le chat, un statut, et les visiteurs de votre profil.`},
+  {v:`<div class="s21tags">${["🔍 Autodle flou","⚔️ Entraînement","🌍 Pays","💎 Les plus rares","⭐ Badges","🎨 Thèmes","🏁 Écuries","🤝 Ambassadeurs","🔊 Moteurs","🎂 Anniversaires"].map((x,n)=>`<span style="animation-delay:${(.1+n*.07).toFixed(2)}s">${x}</span>`).join("")}</div>`,
+   h:`<h2 class="txt">Et bien plus encore</h2>`,p:`Tout est à découvrir dans le <b>menu Plus</b>. Bonne route ! 🏁`}
+ ];
+ let el=null,i=0,timer=null,musique=null,coupe=false;
+ // ---- la musique de l'intro, fabriquée en direct (aucun fichier à charger) ----
+ function sonIntro(){
+  try{if(typeof S!=="undefined"&&S&&S.set&&S.set.sound===false)return null}catch(e){}
+  let C;try{C=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}
+  try{C.resume().catch(()=>{})}catch(e){}
+  const out=C.createGain();out.gain.value=0.7;const cmp=C.createDynamicsCompressor();cmp.threshold.value=-14;cmp.ratio.value=4;out.connect(cmp).connect(C.destination);
+  const mus=C.createGain();mus.gain.value=1;mus.connect(out);
+  const dl=C.createDelay(1);dl.delayTime.value=60/124*.75;const fb=C.createGain();fb.gain.value=.32;const dlf=C.createBiquadFilter();dlf.type="lowpass";dlf.frequency.value=2600;dl.connect(dlf).connect(fb).connect(dl);dlf.connect(mus);
+  const N=C.createBuffer(1,C.sampleRate,C.sampleRate),nd=N.getChannelData(0);for(let k=0;k<nd.length;k++)nd[k]=Math.random()*2-1;
+  const bruit=(t,d,g,f,type="highpass",q=.7,dest=mus)=>{if(C.state==="closed")return C.createBiquadFilter?{frequency:{exponentialRampToValueAtTime(){}}}:null;const s=C.createBufferSource();s.buffer=N;const b=C.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const a=C.createGain();a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b).connect(a).connect(dest);s.start(t);s.stop(t+d+.05);return b};
+  const kick=(t,g=.9)=>{if(C.state==="closed")return;const o=C.createOscillator(),a=C.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+.42);o.connect(a).connect(mus);o.start(t);o.stop(t+.45)};
+  const note=(t,f,d,g,type,cut,dest=mus,att=.005)=>{if(C.state==="closed")return;const o=C.createOscillator(),b=C.createBiquadFilter(),a=C.createGain();o.type=type;o.frequency.value=f;b.type="lowpass";b.frequency.setValueAtTime(cut,t);b.frequency.exponentialRampToValueAtTime(Math.max(120,cut*.25),t+d);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(g,t+att);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(b).connect(a).connect(dest);o.start(t);o.stop(t+d+.05)};
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  const B=60/124,hz2=hz;let lancee=false,next=0,bar=0,arret=false,dropFait=false;
+  const PROG=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+  const nappe=t=>{if(C.state==="closed")return;[45,57,60,64,69].forEach((m,n)=>[-.1,.1].forEach(dt=>{const o=C.createOscillator(),a=C.createGain(),f=C.createBiquadFilter();o.type=n?"sawtooth":"sine";o.frequency.value=hz2(m);o.detune.value=dt*100;f.type="lowpass";f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(2200,t+2.8);a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(n?.03:.12,t+1.6);a.gain.setValueAtTime(n?.03:.12,t+2.75);a.gain.linearRampToValueAtTime(.0001,t+3.3);o.connect(f).connect(a).connect(mus);o.start(t);o.stop(t+3.4)}));
+   [0,.42,.84,1.26,1.68,2.1].forEach((d,n)=>note(t+.5+d,hz2([76,79,81,84,81,88][n]),1.2,.05,"triangle",5000,dl,.004));
+   const w=bruit(t+1.2,1.7,.12,500,"bandpass",1.4);w.frequency.exponentialRampToValueAtTime(7000,t+2.9)};
+  const mesure=t=>{if(C.state==="closed")return;const ch=PROG[bar%4],r=ch[0]-24;
+   for(let b=0;b<4;b++){const tb=t+b*B;kick(tb,.85);bruit(tb+B/2,.06,.12,7000);if(b%2)bruit(tb,.16,.16,1800,"bandpass",.9)}
+   for(let e=0;e<8;e++)note(t+e*B/2,hz2(r+(e%2?12:0)),B*.45,.2,"sawtooth",900);
+   ch.forEach(m=>[-.08,.08].forEach(dt=>{const o=C.createOscillator(),a=C.createGain(),f=C.createBiquadFilter();o.type="sawtooth";o.frequency.value=hz2(m);o.detune.value=dt*100;f.type="lowpass";f.frequency.value=1400;a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(.035,t+.6);a.gain.linearRampToValueAtTime(.0001,t+4*B);o.connect(f).connect(a).connect(mus);o.start(t);o.stop(t+4*B+.05)}));
+   for(let s2=0;s2<16;s2++){const m=ch[s2%3]+12+(s2%6===5?12:0);note(t+s2*B/4,hz2(m),B*.5,.05,"triangle",4200,dl,.002);note(t+s2*B/4,hz2(m),B*.3,.04,"triangle",4200)}
+   bar++};
+  const impact=t=>{kick(t,1);bruit(t,1.3,.35,9000,"lowpass",.5,out).frequency.exponentialRampToValueAtTime(300,t+1.1)};
+  const demarre=()=>{if(lancee||C.state!=="running")return;lancee=true;nappe(C.currentTime+.05)};
+  const drop=()=>{if(dropFait)return;dropFait=true;if(C.state!=="running")return;if(!lancee){lancee=true}next=C.currentTime+.08;impact(next)};
+  setTimeout(demarre,60);
+  const sched=setInterval(()=>{if(arret||!dropFait||!next)return;while(next<C.currentTime+1.2){mesure(next);next+=4*B}},250);
+  return{drop,reveil(){if(C.state!=="running"){C.resume().then(()=>{if(!dropFait)demarre();else if(!next){next=C.currentTime+.08;impact(next)}}).catch(()=>{})}},calme(){try{mus.gain.setTargetAtTime(.55,C.currentTime,.6)}catch(e){}},
+   muet(m){try{out.gain.setTargetAtTime(m?0:.7,C.currentTime,.08)}catch(e){}},
+   stop(){arret=true;clearInterval(sched);try{out.gain.setTargetAtTime(0,C.currentTime,.25);setTimeout(()=>C.close().catch(()=>{}),1400)}catch(e){}}};
+ }
+ function close(open){if(!el)return;try{localStorage.setItem(KEY,"1")}catch(e){}window.__s21shown=1;const d=el;el=null;clearInterval(timer);if(musique){musique.stop();musique=null}d.classList.add("out");setTimeout(()=>d.remove(),360);
+  if(open)try{if(typeof go==="function")go("packs");else{U.view="packs";render()}}catch(e){}}
+ function show(k){i=Math.max(0,Math.min(SL.length-1,k));el.querySelector(".s2track").style.transform=`translateX(${-100*i}%)`;
+  el.querySelectorAll(".s2s").forEach((s,n)=>{s.classList.remove("on");if(n===i){void s.offsetWidth;s.classList.add("on")}});
+  el.querySelectorAll(".s2dots i").forEach((d,n)=>d.classList.toggle("on",n===i));
+  const last=i===SL.length-1;el.querySelector(".s2go").textContent=last?"Ouvrir un paquet":"Suivant";el.querySelector(".s2skip").style.visibility=last?"hidden":"visible";
+  clearInterval(timer);
+  try{if(typeof blip==="function")blip(i===SL.length-1?660:520,.06)}catch(e){}}
+ function filtre(){const ch=el.querySelectorAll(".s2chips span"),g=el.querySelector(".s2grid"),tap=el.querySelector(".s2tap");let on=false;
+  const step=()=>{on=!on;const tgt=ch[on?2:0];tap.style.transition="none";tap.style.left=(tgt.offsetLeft+tgt.offsetWidth/2-15)+"px";tap.style.opacity="1";tap.animate([{transform:"scale(1.4)",opacity:0},{transform:"scale(1)",opacity:1},{transform:"scale(.8)",opacity:0}],{duration:700});
+   setTimeout(()=>{ch.forEach((c,n)=>c.classList.toggle("on",n===(on?2:0)));g.classList.toggle("f2",on)},260)};
+  setTimeout(step,900);timer=setInterval(step,2400)}
+ window.showIntroS21=function(){if(el)return;el=document.createElement("div");el.className="s2i";el.setAttribute("role","dialog");el.setAttribute("aria-label","Nouveautés de la Saison 2.1");
+  const mot="Saison 2.1";let k=0;const lettres=[...mot].map(c=>c===" "?"<span>&nbsp;</span>":`<span style="animation-delay:${(.45+.07*(k++)).toFixed(2)}s">${c}</span>`).join("");
+  const HP=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="w" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
+  el.innerHTML=`<div class="s2ttl"><div class="hf t"></div><div class="hf b"></div><div class="seam"></div><div class="gh">2.1</div><div class="dd">${Array.from({length:14},(_,n)=>`<i style="left:${(6+(n*37)%88)}%;top:${(12+(n*29)%76)}%;animation-delay:-${(n*.31).toFixed(2)}s"></i>`).join("")}</div><i class="sw"></i><div class="in"><div class="pr">Paddock présente</div><h1>${lettres}</h1><div class="ln"></div><div class="tg">La plus grosse mise à jour de Paddock</div></div></div><div class="s2top"><span class="s2eye">Mise à jour</span><div><button class="s2snd" aria-label="Couper la musique">${HP}</button><button class="s2skip">Passer</button></div></div><div class="s2track">${SL.map(s=>`<section class="s2s"><div class="s2v">${s.v}</div>${s.h}<p class="txt">${s.p}</p></section>`).join("")}</div><div class="s2bot"><div class="s2dots">${SL.map(()=>"<i></i>").join("")}</div><button class="s2go">Suivant</button></div>`;
+  document.body.appendChild(el);
+  el.querySelector(".s2skip").onclick=()=>close(false);
+  el.querySelector(".s2go").onclick=()=>{if(i===SL.length-1)close(true);else show(i+1)};
+  let x0=null;el.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+  el.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>45)show(i+(dx<0?1:-1))});
+  const ttl=el.querySelector(".s2ttl");let fini=false;
+  const suite=()=>{if(fini||!el)return;fini=true;ttl.classList.add("open");if(musique){musique.drop();setTimeout(()=>musique&&musique.calme(),3000)}setTimeout(()=>show(0),250);setTimeout(()=>{ttl.classList.add("gone");ttl.remove()},1100)};
+  ttl.onclick=suite;setTimeout(suite,3000);
+  musique=sonIntro();
+  const reveil=()=>{if(!musique)return;musique.reveil()};el.addEventListener("pointerdown",reveil);el.addEventListener("touchstart",reveil,{passive:true});
+  const snd=el.querySelector(".s2snd");snd.onclick=e=>{e.stopPropagation();coupe=!coupe;snd.style.opacity=coupe?.45:1;snd.querySelector(".w").style.display=coupe?"none":"";if(musique)musique.muet(coupe)};};
+ // au premier chargement après la sortie : une seule fois, après le tutoriel, avant l'annonce de mise à jour
+ setInterval(()=>{try{if(window.introS21Seen()||el)return;if(window.introS02Seen&&!window.introS02Seen())return;if(typeof S!=="undefined"&&(!S||!S.user))return;if(typeof tutoDone==="function"&&!tutoDone())return;if(document.querySelector(".overlay,.g3d")||(document.querySelector("#layer")&&document.querySelector("#layer").children.length))return;window.showIntroS21()}catch(e){}},1500);
+})();
+</script>
+<!-- ===== fin de l'intro Saison 2.1 ===== -->
 
 <script>try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock("portrait").catch(()=>{})}catch(e){}</script>
 <script>
