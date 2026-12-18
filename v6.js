@@ -73,7 +73,7 @@
     return `<div class="v6strip">${chips}</div><div class="v6sc">${sc.map(x => `<button data-act="go" data-v="${x[0]}"><span>${x[2]}</span>${x[1]}</button>`).join("")}<button data-act="scedit" aria-label="Modifier les raccourcis">✎</button></div>`;
   }
   const oPacks = V.packs;
-  V.packs = () => { const h = oPacks(); const i = h.indexOf('<div class="stage">'); return i < 0 ? h : h.slice(0, i) + v6strip() + h.slice(i); };
+  V.packs = () => { const h = oPacks(); let i = h.indexOf('<div class="hmini">'); if (i < 0) i = h.indexOf('<div class="mgt">Autres paquets'); return i < 0 ? h + v6strip() : h.slice(0, i) + v6strip() + h.slice(i); };
 
   Object.assign(OA, {
     v6info: (el, d) => modal(`<h2><span>${d.k === "pity" ? "🎯 Légendaire garantie" : "🏆 Cartes en or massif"}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div style="color:var(--muted);line-height:1.5">${d.k === "pity" ? "Si tu tires 400 cartes d'affilée sans légendaire, la suivante t'est offerte automatiquement. Le compteur repart à zéro à chaque légendaire." : "Chaque 1 000e carte que tu tires devient une carte en or massif, unique dans ta collection. Il y a aussi les cartes Esquisse ✏️ et Nuit 🌙, qui sortent au hasard (1 chance sur 150)."}</div><button class="btn ghost block" data-act="close">Compris</button></div>`, 1),
@@ -185,7 +185,7 @@
   function evBanner() { const e = evNow(); if (!e || !U.v6) return ""; const d = parisD(), key = e.k === "valentin" ? "val" + d : e.k === "paques" ? "paq" + d : "anniv2027", got = (U.v6.gifts || []).includes(key);
     return `<button class="lchbar v6ev ev-${e.k}" data-act="gift" data-k="${e.k}" ${got ? "disabled" : ""}><span>${e.e}</span><b class="grow">${e.t} : ${got ? (e.k === "anniv" ? "cadeau récupéré, merci d'être là !" : "reviens demain pour la suivante") : e.s}</b><em>${got ? "✓" : "Ouvrir"}</em></button>`; }
   const oPacks2 = V.packs;
-  V.packs = () => { const h = oPacks2(), b = evBanner(); if (!b) return h; const i = h.indexOf("<h1>"); const j = i < 0 ? -1 : h.indexOf("</h1>", i); return j < 0 ? b + h : h.slice(0, j + 5) + b + h.slice(j + 5); };
+  V.packs = () => { const h = oPacks2(), b = evBanner(); if (!b) return h; const i = h.indexOf('<div class="v6strip">'); return i < 0 ? h + b : h.slice(0, i) + b + h.slice(i); };
   function evTheme() { const e = evNow(); document.body.classList.toggle("ev-val", !!e && e.k === "valentin"); }
 
   // ---------- Nouvel An : compte à rebours et feux d'artifice ----------
