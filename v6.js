@@ -73,7 +73,7 @@
     return `<div class="v6strip">${chips}</div><div class="v6sc">${sc.map(x => `<button data-act="go" data-v="${x[0]}"><span>${x[2]}</span>${x[1]}</button>`).join("")}<button data-act="scedit" aria-label="Modifier les raccourcis">✎</button></div>`;
   }
   const oPacks = V.packs;
-  V.packs = () => { const h = oPacks(); let i = h.indexOf('<div class="hmini">'); if (i < 0) i = h.indexOf('<div class="mgt">Autres paquets'); return i < 0 ? h + v6strip() : h.slice(0, i) + v6strip() + h.slice(i); };
+  V.packs = () => { let h = oPacks(), rb = ""; try { rb = typeof refOffBanner === "function" ? refOffBanner() : ""; } catch (e) {} if (rb && h.startsWith(rb)) h = h.slice(rb.length); else rb = ""; let i = h.indexOf('<div class="hmini">'); if (i < 0) i = h.indexOf('<div class="mgt">Autres paquets'); return i < 0 ? h + rb + v6strip() : h.slice(0, i) + (rb ? `<div style="margin:6px 0 4px">${rb}</div>` : "") + v6strip() + h.slice(i); };
 
   Object.assign(OA, {
     v6info: (el, d) => modal(`<h2><span>${d.k === "pity" ? "🎯 Légendaire garantie" : "🏆 Cartes en or massif"}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div style="color:var(--muted);line-height:1.5">${d.k === "pity" ? "Si tu tires 400 cartes d'affilée sans légendaire, la suivante t'est offerte automatiquement. Le compteur repart à zéro à chaque légendaire." : "Chaque 1 000e carte que tu tires devient une carte en or massif, unique dans ta collection. Il y a aussi les cartes Esquisse ✏️ et Nuit 🌙, qui sortent au hasard (1 chance sur 150)."}</div><button class="btn ghost block" data-act="close">Compris</button></div>`, 1),
@@ -418,6 +418,19 @@
   const oSet = V.settings;
   V.settings = () => oSet().replace('<div class="mgt">Préférences</div>', '<div class="mgt">Préférences</div><button class="btn ghost block" style="margin-bottom:10px" data-act="v6tour">🎓 Revoir le tutoriel</button>');
   OA.v6tour = () => { go("packs"); setTimeout(() => window.showTuto(), 400); };
+
+
+  // ---------- accueil : le paquet et le bouton d'ouverture tiennent dans l'écran ----------
+  let fitLast = "";
+  function fitStage() {
+    if (U.view !== "packs") return; const st = document.querySelector(".packview .stage"), btn = document.querySelector(".packview .openbtn"); if (!st || !btn) return;
+    const top = st.getBoundingClientRect().top + window.scrollY;
+    let bottom = innerHeight; for (const e of [document.getElementById("nav"), document.getElementById("annbar")]) { if (!e) continue; const r = e.getBoundingClientRect(); if (r.height > 0 && getComputedStyle(e).display !== "none" && r.top > innerHeight / 2) bottom = Math.min(bottom, r.top); }
+    const hint = document.querySelector(".packview .swipehint"), extra = btn.offsetHeight + (hint ? hint.offsetHeight + 18 : 0) + 40;
+    const h = Math.round(Math.max(190, Math.min(372, bottom - top - extra))), k = h + ":" + innerHeight;
+    if (k === fitLast && st.style.getPropertyValue("--sh") === h + "px") return; fitLast = k; st.style.setProperty("--sh", h + "px");
+  }
+  setInterval(fitStage, 600); window.addEventListener("resize", fitStage);
 
   // ---------- démarrage ----------
   function boot() {
