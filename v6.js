@@ -57,6 +57,7 @@
     if (v === "friends") friendsExtra();
     if (v === "gchat") setTimeout(() => { loadNames(((U.gc || {}).msgs || []).map(m => m.u)).then(ok => { if (ok && U.view === "gchat") render(true); }); }, 1200);
     if (v === "guild") guildExtra();
+    if (v === "gchat" && typeof gcFit === "function") { setTimeout(() => gcFit(true), 80); setTimeout(() => gcFit(true), 700); }
   };
 
   // ---------- accueil : bandeau pitié + zéro doublon + raccourcis ----------
@@ -72,7 +73,7 @@
       if (v.million) { const p = Math.min(100, v.million.n / v.million.target * 100); chips += `<button class="v6c wide" data-act="million"><b>🌍 Objectif ${fmt(v.million.target)} paquets ${NB()}</b><span class="v6bar"><i style="width:${p.toFixed(2)}%"></i></span><span>${fmt(v.million.n)} ouverts par tous les joueurs</span></button>`; }
     }
     const sc = scGet().map(k => SC_ALL.find(x => x[0] === k)).filter(Boolean);
-    return `<div class="v6strip">${chips}</div><div class="v6sc">${sc.map(x => `<button data-act="go" data-v="${x[0]}"><span>${x[2]}</span>${x[1]}</button>`).join("")}<button data-act="scedit" aria-label="Modifier les raccourcis">✎</button></div>`;
+    return `${chips ? `<div class="v6strip">${chips}</div>` : ""}<div class="v6sc">${sc.map(x => `<button data-act="go" data-v="${x[0]}"><span>${x[2]}</span>${x[1]}</button>`).join("")}<button data-act="scedit" aria-label="Modifier les raccourcis">✎</button></div>`;
   }
   const oPacks = V.packs;
   V.packs = () => { let h = oPacks(), rb = ""; try { rb = typeof refOffBanner === "function" ? refOffBanner() : ""; } catch (e) {} if (rb && h.startsWith(rb)) h = h.slice(rb.length); else rb = ""; let i = h.indexOf('<div class="hmini">'); if (i < 0) i = h.indexOf('<div class="mgt">Autres paquets'); return i < 0 ? h + rb + v6strip() : h.slice(0, i) + (rb ? `<div style="margin:6px 0 4px">${rb}</div>` : "") + v6strip() + h.slice(i); };
@@ -403,9 +404,10 @@
   let tourI = 0, tourEl = null;
   function tourEnd() { try { localStorage.setItem("paddock-tuto", "1"); } catch (e) {} if (tourEl) { tourEl.remove(); tourEl = null; } window.removeEventListener("resize", tourPlace); }
   function tourPlace() {
-    if (!tourEl) return; const st = TOUR[tourI]; let tg = null; for (const q of st.s.split(",")) { tg = document.querySelector(q); if (tg && tg.offsetParent !== null) break; tg = null; }
+    if (!tourEl) return; const st = TOUR[tourI]; let tg = null; for (const q of st.s.split(",")) { tg = document.querySelector(q); if (tg && tg.getBoundingClientRect().height > 8 && tg.getBoundingClientRect().width > 8) break; tg = null; }
     if (!tg) { if (tourI < TOUR.length - 1) { tourI++; return tourPlace(); } return tourEnd(); }
-    tg.scrollIntoView({ block: "center", behavior: "instant" in document.documentElement.style ? "instant" : "auto" });
+    { const r0 = tg.getBoundingClientRect(), de = document.documentElement, sb = de.style.scrollBehavior; de.style.scrollBehavior = "auto"; window.scrollTo(0, Math.max(0, r0.top + scrollY - innerHeight / 2 + r0.height / 2)); de.style.scrollBehavior = sb; }
+    clearTimeout(tourPlace.t); if (!tourPlace.again) { tourPlace.t = setTimeout(() => { tourPlace.again = 1; tourPlace(); tourPlace.again = 0; }, 450); }
     const r = tg.getBoundingClientRect(), pad = 8, hole = tourEl.querySelector(".v6hole"), bub = tourEl.querySelector(".v6bub");
     Object.assign(hole.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
     bub.innerHTML = `<div class="v6tdots">${TOUR.map((_, k) => `<i class="${k === tourI ? "on" : ""}"></i>`).join("")}</div><b>${st.t}</b><p>${st.p}</p><div class="row" style="gap:8px"><button class="btn ghost grow" data-tour="skip">Passer</button><button class="btn green grow" data-tour="next">${tourI === TOUR.length - 1 ? "C'est parti !" : "Suivant"}</button></div>`;
