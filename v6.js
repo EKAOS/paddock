@@ -423,7 +423,8 @@
     const below = r.bottom + 14 + 190 < innerHeight; bub.style.top = below ? r.bottom + pad + 12 + "px" : ""; bub.style.bottom = below ? "" : innerHeight - r.top + pad + 12 + "px";
   }
   window.showTuto = function () {
-    if (tourEl) return; if (U.view !== "packs") { try { go("packs"); } catch (e) {} }
+    if (tourEl) return;
+    try { localStorage.setItem("paddock-intro-s02", "1"); localStorage.setItem("paddock-intro-s21", "1"); } catch (e) {} if (U.view !== "packs") { try { go("packs"); } catch (e) {} }
     tourI = 0; tourEl = document.createElement("div"); tourEl.className = "v6tour"; tourEl.innerHTML = '<div class="v6hole"></div><div class="v6bub"></div>'; document.body.appendChild(tourEl);
     tourEl.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("[data-tour]"); if (!b) return; if (b.dataset.tour === "skip" || tourI >= TOUR.length - 1) return tourEnd(); tourI++; tourPlace(); }, true);
     window.addEventListener("resize", tourPlace); setTimeout(tourPlace, 350);
