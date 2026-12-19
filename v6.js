@@ -38,6 +38,7 @@
     if (!names.length) return;
     try { const r = await R("get_names_cosm", { names }); names.forEach(n => { U.nst[n] = Object.assign({ t: now() }, r[n] || {}); }); return true; } catch (e) {}
   }
+  window.v6nst = () => { myNst(); try { render(true); } catch (e) {} };
   function myNst() { const c = myCosm(); if (S && S.user) U.nst[S.user.name] = { t: now() + 9e9, nc: meVip() ? c.nc : null, st: c.st }; }
 
   // ---------- go : chargement des nouvelles pages ----------
