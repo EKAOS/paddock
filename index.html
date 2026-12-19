@@ -3739,10 +3739,8 @@ const VAL={C:10,PC:30,R:80,SR:200,UR:450,L:1200,ED:1500};
 const TYPES={c:["citadine","f"],h:["compacte","f"],s:["berline","f"],b:["break","m"],v:["SUV","m"],k:["coupé","m"],x:["supercar","f"],r:["roadster","m"],m:["monospace","m"],p:["pick-up","m"],a:["automobile ancienne","f"]};
 function tlabel(t,y1){if(t==="v"&&y1<1990)return["véhicule tout-terrain","m"];if(t==="m"&&y1<1984)return["utilitaire","m"];if(t==="a"&&y1<1920)return["automobile pionnière","f"];return TYPES[t]}
 const vowel=s=>/^[AEIOUÉÈYH]/i.test(s)&&!/^(Hy|Ho|Hu|Hi|He)/.test(s);
-RAW.push(["Peugeot","208 de Valentin",2017,2017,170,215,"c","L","#0b0b0d",0,"","","img/208-valentin.jpg","Valentin","Photo perso","",1]);   // id 6670 : la voiture du fondateur
 const CARS=RAW.map((r,i)=>{const[b,m,y1,y2,hp,v,t,ra,c,views,wiki,wt,th,art,lic,fp,est]=r;const nm=m.startsWith(b)?m:b+" "+m;const[lab,g]=tlabel(t,y1);const per=y1===y2?`en ${y1}`:y2>=2026?`depuis ${y1}`:`de ${y1} à ${y2}`;const yrs=y1===y2?`${y1}`:y2>=2026?`depuis ${y1}`:`${y1}–${y2}`;
  return{id:i,b,m,n:nm,y1,y2,hp,v,t,r:ra,c,desc:`${lab} ${vowel(b)?"d'":"de "}${b} (${yrs})`,long:`La ${nm} est ${g==="f"?"une":"un"} ${lab} produit${g==="f"?"e":""} par ${b} ${per}. Elle développe ${fmt(hp)} ch et ${est?`atteint environ ${fmt(v)} km/h en pointe (vitesse estimée)`:`atteint ${fmt(v)} km/h en pointe`}.${views?` Son article Wikipédia a été consulté ${fmt(views)} fois ces 60 derniers jours.`:""}`,views,wiki,wt,th,art,lic,fp}});
-{const c=CARS.find(x=>x.m==="208 de Valentin");if(c){c.n="Peugeot 208 de Valentin";c.desc="La voiture du créateur de Paddock";c.long="La Peugeot 208 de Valentin, le créateur de Paddock. Une 208 1.2 PureTech Black Pack d'origine, passée en Stage 2 : 170 ch et 230 Nm de couple grâce à une cartographie sur mesure, et une ligne retravaillée avec jantes blanches, lame avant et touches violettes. Pikachu est fourni avec.";}}
 const IMGMODE="url";
 const BYR={};[...RAR,"ED"].forEach(r=>BYR[r]=CARS.filter(c=>c.r===r).map(c=>c.id));
 const RCH=["ED",...RAR];
