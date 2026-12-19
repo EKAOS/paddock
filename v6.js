@@ -39,6 +39,13 @@
     try { const r = await R("get_names_cosm", { names }); names.forEach(n => { U.nst[n] = Object.assign({ t: now() }, r[n] || {}); }); return true; } catch (e) {}
   }
   window.v6nst = () => { myNst(); try { render(true); } catch (e) {} };
+  async function namesFromDom() {
+    if (!ON()) return; const view = U.view;
+    const names = [...document.querySelectorAll(".nm[data-name]")].map(e => e.dataset.name).filter(n => n && !U.nst[n]);
+    if (!names.length) return;
+    const before = JSON.stringify(names.map(n => U.nst[n] || null));
+    if (await loadNames(names)) { const after = JSON.stringify(names.map(n => { const x = U.nst[n] || {}; return x.nc || x.st ? [x.nc, x.st] : null; })); if (after !== JSON.stringify(names.map(() => null)) && U.view === view) render(true); }
+  }
   function myNst() { const c = myCosm(); if (S && S.user) U.nst[S.user.name] = { t: now() + 9e9, nc: meVip() ? c.nc : null, st: c.st }; }
 
   // ---------- go : chargement des nouvelles pages ----------
@@ -57,6 +64,7 @@
     if (v === "friends") friendsExtra();
     if (v === "gchat") setTimeout(() => { loadNames(((U.gc || {}).msgs || []).map(m => m.u)).then(ok => { if (ok && U.view === "gchat") render(true); }); }, 1200);
     if (v === "guild") guildExtra();
+    setTimeout(namesFromDom, 700);
     if (v === "gchat" && typeof gcFit === "function") { setTimeout(() => gcFit(true), 80); setTimeout(() => gcFit(true), 700); }
   };
 
