@@ -247,7 +247,7 @@
   // ---------- profil : visiteurs, statut, ancienneté ----------
   const oOP = window.openProfile;
   window.openProfile = function (n) { const r = oOP.apply(this, arguments); if (ON() && S.user && n !== S.user.name) R("log_pview", { name: n }).catch(() => {}); loadNames([n]).then(ok => { if (ok) stDecor(n); }); setTimeout(() => stDecor(n), 900); return r; };
-  function stDecor(n) { const pp = document.querySelector("#layer .pp"); if (!pp) return; const s = (U.nst[n] || {}).st, h2 = pp.querySelector(".pfn2"); if (h2 && !pp.querySelector(".stpill")) { const e = document.createElement("div"); e.className = "stpill " + (s || ""); e.innerHTML = `<i></i>${s === "absent" ? "Absent" : s === "occupe" ? "Ne pas déranger" : "Statut : disponible"}`; h2.after(e); } const nc = (U.nst[n] || {}).nc; if (h2 && nc) h2.querySelector(".nmt") && h2.querySelector(".nmt").classList.add("nc-" + nc); }
+  function stDecor(n) { const pp = document.querySelector("#layer .pp"); if (!pp) return; const o = U.nst[n] || {}, s = o.st, e = pp.querySelector("#ppst"); if (e && s && !e.dataset.done) { e.dataset.done = 1; e.classList.add(s); e.insertAdjacentHTML("afterbegin", s === "absent" ? "🟠 Absent · " : "🔴 Ne pas déranger · "); } const h2 = pp.querySelector(".pfn2"); if (h2 && o.nc && h2.querySelector(".nmt")) h2.querySelector(".nmt").classList.add("nc-" + o.nc); }
   const oProf = V.profile;
   V.profile = () => { let h = oProf(); if (window.ONLINE && (!U.ptab || U.ptab === "vit" || U.ptab === "vitrine")) h += visitorsHTML(); return h; };
   function visitorsHTML() { const L = U.visitors; if (!L) { if (!U.visL) { U.visL = 1; R("my_visitors").then(r => { U.visitors = r || []; if (U.view === "profile") render(true); }).catch(() => {}); } return ""; }

@@ -5865,8 +5865,14 @@ async function shareProfile(n){const url=profUrl(n),me=S&&S.user&&n===S.user.nam
  try{await navigator.clipboard.writeText(url);toast("Lien du profil copié !")}catch(e){modal(`<h2><span>Lien du profil</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><input class="input" value="${esc(url)}" readonly onclick="this.select()">`)}}
 function profileHTML(p){const n=p.name;const lock=p.private;const show=(p.show||[]).filter(x=>x!=null&&CARS[x]);
  return`<div class="pp stack"><h2 style="margin:0"><span>Profil</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2>
+ <div class="pp2hd">
  <div class="banner" style="${p.banner?`background-image:linear-gradient(180deg,transparent 40%,${livOf(p.livery).ac}d0),url(${esc(p.banner)})`:liveryBg(p.livery)}"></div>
- <div class="prof"><div class="av${compCls(p.comp)}${frCls((p.cosm||{}).f)}" style="background:${avColor(n)}">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:avInner(n)}</div><div style="min-width:0"><h2 class="pfn2${hbCls((p.cosm||{}).hb)}" style="justify-content:flex-start">${nm(n)}${flameHTML(p.strk)}${compBadge(p.comp)}${wrapBadge((p.cosm||{}).w26)}${pionBadge(p.since)}${window.anBadge?anBadge(p.since):""}</h2>${titleHTML(p.title)}${champsRibbon(n)}${plateHTML(p.plate,p.dep,(p.cosm||{}).ps)}${seenHTML(p.seen)}<div style="color:var(--muted);font-size:14px">${p.since?`Pilote depuis ${new Date(p.since).toLocaleDateString("fr-FR",{month:"long",year:"numeric"})}`:"Pilote Paddock"}${p.guild?` · Écurie <b style="color:var(--text)">${esc(p.guild)}</b>`:""}</div></div></div>
+ <div class="av pp2av${compCls(p.comp)}${frCls((p.cosm||{}).f)}" style="background:${avColor(n)}">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:avInner(n)}</div>
+ <h2 class="pfn2 pp2nm${hbCls((p.cosm||{}).hb)}">${nm(n)}${flameHTML(p.strk)}${compBadge(p.comp)}${wrapBadge((p.cosm||{}).w26)}${pionBadge(p.since)}${window.anBadge?anBadge(p.since):""}</h2>
+ ${titleHTML(p.title)}${champsRibbon(n)}
+ <div class="pp2meta">${p.seen?`<span class="pp2st" id="ppst" data-n="${esc(n)}">${seenHTML(p.seen)}</span>`:""}<span>📅 Pilote depuis ${p.since?new Date(p.since).toLocaleDateString("fr-FR",{month:"long",year:"numeric"}):"toujours"}</span>${p.guild?`<span>🏁 <b>${esc(p.guild)}</b></span>`:""}</div>
+ ${plateHTML(p.plate,p.dep,(p.cosm||{}).ps)}
+ </div>
  ${lock?`<div class="panel empty" style="padding:22px">${I.user}<b>Profil privé</b>Ajoutez ce joueur en ami pour voir sa collection.</div>`:`
  ${lvBox(p)}
  <div class="stats"><div><b>${fmt(p.unique||0)}</b><span>Voitures</span></div><div><b>${fmt(p.legend||0)}</b><span>Légendes</span></div><div><b>${fmt(p.wins||0)}</b><span>Victoires</span></div><div><b>${fmt(p.friends||0)}</b><span>Amis</span></div></div>
@@ -6286,7 +6292,7 @@ setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 }
 </script>
 <script src="online.js?v=77"></script>
-<script src="v6.js?v=16"></script>
+<script src="v6.js?v=17"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>
 .s2i{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1a1611 0%,#0a0a0b 60%);color:var(--text,#f2efe8);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:var(--f-body,"Manrope",system-ui,sans-serif);opacity:0;animation:s2in .45s ease forwards;touch-action:pan-y}
@@ -6667,6 +6673,17 @@ body.th-garage{--bg:#0d0f0e;--panel:#151917;--panel2:#1c221f;--line:#28302c}
 .anb{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin-left:6px;padding:.28em .6em;border-radius:999px;font-family:var(--f-body);font-size:.5em;font-weight:800;color:#fff;background:linear-gradient(90deg,#ec4899,#8b5cf6);white-space:nowrap;cursor:pointer}
 .gcc{display:inline-flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:4px 8px 4px 4px;margin:2px 0;font-weight:700;font-size:12.5px;color:var(--text);cursor:pointer;max-width:100%}.gcc img{width:44px;height:30px;object-fit:cover;border-radius:6px}.gcc em{font-style:normal;font-size:10px;font-weight:800;color:var(--muted)}
 .gcbar .gccbtn{flex:0 0 auto;padding-inline:10px}
+.pp2hd{display:grid;justify-items:center;text-align:center;gap:8px;position:relative}
+.pp2hd>.banner{width:100%;height:118px;margin:0;border-radius:16px}
+.pp2hd>.av.pp2av{width:92px;height:92px;font-size:36px;margin-top:-62px;position:relative;z-index:2;box-shadow:0 0 0 4px var(--panel),0 10px 24px rgba(0,0,0,.45)}
+.pp2hd>.pp2nm{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 6px;margin:2px 0 0;font-size:24px;line-height:1.15}
+.pp2hd>.pp2nm .nm{display:contents}.pp2hd>.pp2nm .nmt{flex:0 0 100%;text-align:center;overflow-wrap:anywhere;white-space:normal!important;overflow:visible!important}
+.pp2hd>.pp2nm>*:not(.nm){margin:0!important}
+.pp2hd .ptitle{margin:0!important}
+.pp2meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:2px}
+.pp2meta>span{display:inline-flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12.5px;color:var(--muted)}.pp2meta b{color:var(--text);font-weight:700}
+.pp2meta .seen{background:none!important;border:0!important;padding:0!important;font-size:inherit;color:inherit;margin:0!important}
+.pp .rchipsp{justify-content:center}.pp2st.absent{color:#f59e0b}.pp2st.occupe{color:#ef4444}
 .trq{margin-bottom:8px}.v6hr{cursor:pointer}.v6bids{display:grid;gap:4px;max-height:34vh;overflow:auto}.v6bids>div{display:grid;grid-template-columns:1fr auto;column-gap:10px;background:var(--panel2);border-radius:10px;padding:7px 10px;font-size:13.5px}.v6bids small{grid-column:1/-1;color:var(--dim);font-size:11px}.pickgrid .card .c-body{padding:10px 8px 8px!important}.pickgrid .card .c-title{font-size:12.5px!important;line-height:1.15}.pickgrid .card .c-stats{font-size:11.5px!important;gap:2px}.pickgrid .card .c-stats span{gap:2px!important}.pickgrid .card .c-stats svg{width:12px!important;height:12px!important}.pickgrid .card .c-stats small{display:none!important}.overlay>.modal{max-height:calc(100dvh - 150px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important}.pagehead.headrow>.row:first-child{min-width:0;flex:1 1 auto}.pagehead.headrow>.row:first-child h1{min-width:0;overflow-wrap:anywhere;font-size:clamp(17px,5.2vw,24px)!important}.pagehead.headrow>.row:last-child{flex:0 0 auto}.pagehead.headrow>.row:first-child h1 .nm{min-width:0;flex-wrap:wrap}.pagehead.headrow>.row:first-child h1 .nmt{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}.pickgrid .cctag .ccn,.v6bv .cctag .ccn{display:none}
 .lrow.freq{flex-wrap:wrap;row-gap:10px}.lrow.freq>.grow{flex:1 1 calc(100% - 64px);min-width:0}.lrow.freq>.btn{flex:1 1 0;min-width:0}.lrow.freq .nm,.lrow.freq .nmt{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pd b{display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 4px;white-space:normal!important;overflow:visible!important;width:100%}.pd b .nmt{flex:0 0 100%;text-align:center;overflow-wrap:anywhere;line-height:1.15}.pd b .nm{display:contents}
