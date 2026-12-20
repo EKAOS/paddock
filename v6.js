@@ -465,6 +465,13 @@
   }
   setInterval(fitStage, 600); window.addEventListener("resize", fitStage);
 
+
+  // ---------- menu Plus : tient toujours dans l'écran, sans défiler ----------
+  function fitMenu() { const m = document.querySelector("#layer .modal .mnu"); if (!m) return; const md = m.closest(".modal"); let th = 74; m.style.setProperty("--th", th + "px"); let k = 0; while (md.scrollHeight > md.clientHeight + 1 && th > 50 && k++ < 12) { th -= 3; m.style.setProperty("--th", th + "px"); }
+    m.querySelectorAll(".mtile").forEach(t => { t.style.fontSize = ""; let f = parseFloat(getComputedStyle(t).fontSize), j = 0; while (t.scrollWidth > t.clientWidth + 1 && f > 8 && j++ < 10) { f -= .4; t.style.setProperty("font-size", f + "px", "important"); } }); }
+  new MutationObserver(() => { if (document.querySelector("#layer .mnu")) requestAnimationFrame(fitMenu); }).observe(document.getElementById("layer") || document.body, { childList: true });
+  window.addEventListener("resize", () => requestAnimationFrame(fitMenu));
+
   // ---------- démarrage ----------
   function boot() {
     thApply(); evTheme(); myNst();
