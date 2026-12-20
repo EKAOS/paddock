@@ -340,8 +340,22 @@
     const T = { sold: "📤 Vendue", unsold: "⏹ Invendue", bought: "📥 Achetée" };
     return ph(`Historique du marché ${NB()}`, "Vos ventes clôturées et vos achats aux enchères") + `<div class="rcount"><span>Ventes <b>${fmt(sold)} P</b></span><span>Achats <b>${fmt(bought)} P</b></span><span>Bilan <b style="color:${sold - bought >= 0 ? "var(--green)" : "var(--red)"}">${sold - bought >= 0 ? "+" : ""}${fmt(sold - bought)} P</b></span></div>
       <div class="tabs" style="margin-top:12px">${[["all", "Tout"], ["sold", "Vendues"], ["unsold", "Invendues"], ["bought", "Achats"]].map(t => `<button class="tab ${f === t[0] ? "on" : ""}" data-act="mhf" data-f="${t[0]}">${t[1]}</button>`).join("")}</div>
-      <div class="stack" style="margin-top:12px">${L.length ? L.map(x => `<div class="panel lrow" data-act="allinfo" data-card="${x.card}"><div class="grow" style="min-width:0;text-align:left"><b>${T[x.k]} · ${esc(CARS[x.card].n)}${x.holo ? " ✦" : ""}</b><div class="fine" style="text-align:left">${x.k === "unsold" ? "Aucune enchère" : `${x.k === "sold" ? "à" : "de"} ${esc(x.who || "?")}`} · ${new Date(x.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}${x.k !== "bought" ? ` · mise à prix ${fmt(x.start || 0)} P` : ""}</div>${x.nb ? `<div class="fine" style="text-align:left">👥 ${x.nb} enchérisseur${x.nb > 1 ? "s" : ""} · ${x.nbids} enchère${x.nbids > 1 ? "s" : ""}</div>` : ""}</div><b style="color:${x.k === "sold" ? "var(--green)" : x.k === "unsold" ? "var(--muted)" : "var(--text)"}">${x.k === "sold" ? "+" + fmt(x.price) : x.k === "unsold" ? "—" : "−" + fmt(x.price)}${x.k === "unsold" ? "" : " P"}</b></div>`).join("") : '<div class="panel fine">Rien ici pour le moment.</div>'}</div>`; };
+      <div class="stack" style="margin-top:12px">${L.length ? L.map(x => `<div class="panel lrow v6hr" data-act="mhbids" data-i="${L0.indexOf(x)}"><div class="grow" style="min-width:0;text-align:left"><b>${T[x.k]} · ${esc(CARS[x.card].n)}${x.holo ? " ✦" : ""}</b><div class="fine" style="text-align:left">${x.k === "unsold" ? "Aucune enchère" : `${x.k === "sold" ? "à" : "de"} ${esc(x.who || "?")}`} · ${new Date(x.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}${x.k !== "bought" ? ` · mise à prix ${fmt(x.start || 0)} P` : ""}</div>${x.nb ? `<div class="fine" style="text-align:left">👥 ${x.nb} enchérisseur${x.nb > 1 ? "s" : ""} · ${x.nbids} enchère${x.nbids > 1 ? "s" : ""}</div>` : ""}</div><b style="color:${x.k === "sold" ? "var(--green)" : x.k === "unsold" ? "var(--muted)" : "var(--text)"}">${x.k === "sold" ? "+" + fmt(x.price) : x.k === "unsold" ? "—" : "−" + fmt(x.price)}${x.k === "unsold" ? "" : " P"}</b></div>`).join("") : '<div class="panel fine">Rien ici pour le moment.</div>'}</div>`; };
   OA.mhf = (el, d) => { U.mhf = d.f; render(true); };
+  OA.mhbids = async (el, d) => {
+    const x = (U.mhist || [])[+d.i]; if (!x) return; const c = CARS[x.card];
+    const head = `<h2><span>${esc(c ? c.n : "Vente")}${x.holo ? " ✦" : ""}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2>`;
+    const foot = `<button class="btn ghost block" data-act="allinfo" data-card="${x.card}">Voir la carte</button>`;
+    if (!x.nb || x.id == null) return modal(head + `<div class="stack"><div class="fine">Aucune enchère sur cette vente (mise à prix ${fmt(x.start || 0)} P).</div>${foot}</div>`, 1);
+    modal(head + `<div class="stack">${spin}</div>`, 1);
+    try {
+      const B = await R("listing_bids", { lid: x.id }), top = B.length ? B[0].a : 0;
+      const per = {}; B.forEach(b => { per[b.u] = Math.max(per[b.u] || 0, b.a); });
+      modal(head + `<div class="stack"><div class="rcount"><span>Prix final <b>${fmt(top)} P</b></span><span>Mise à prix <b>${fmt(x.start || 0)} P</b></span></div>
+        <div class="mgt">Enchérisseurs (${Object.keys(per).length})</div>${Object.entries(per).sort((a, b) => b[1] - a[1]).map(([u, a], i) => `<div class="lrow"><b style="width:20px">${i === 0 ? "🏆" : i + 1}</b><div class="grow" style="min-width:0">${nm(u)}</div><b>${fmt(a)} P</b></div>`).join("")}
+        <div class="mgt">Toutes les enchères (${B.length})</div><div class="v6bids">${B.map(b => `<div><span>${esc(b.u || "?")}</span><b>${fmt(b.a)} P</b>${b.t ? `<small>${new Date(b.t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small>` : ""}</div>`).join("")}</div>${foot}</div>`, 1);
+    } catch (e) { modal(head + `<div class="stack"><div class="fine">${esc(e.message)}</div>${foot}</div>`, 1); }
+  };
 
   // ---------- écuries : logo, niveau, recrutement ----------
   const GLOGOS = ["🏁", "🏎️", "🚗", "🔥", "⚡", "👑", "🐺", "🦅", "🐉", "🦁", "💎", "⭐", "🛞", "🚀", "🌪️", "🏆"];
