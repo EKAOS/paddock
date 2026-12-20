@@ -179,7 +179,7 @@
     ];
     const tl = myTitles();
     return ph(`Badges ${NB()}`, "Tous les badges du jeu, et comment les obtenir") + `<div class="stack">${B.map(b => `<div class="panel v6bd ${b[3] ? "on" : ""}"><div class="v6bi">${b[2]}</div><div class="grow"><b>${b[1]} ${b[3] ? '<span class="v6ok">Obtenu</span>' : '<span class="v6no">🔒</span>'}</b><div class="fine">${b[4]}</div></div></div>`).join("")}
-      <div class="mgt" style="margin-top:8px">Titres de pilote</div>${Object.entries(TITLES).map(([k, t]) => `<div class="panel v6bd ${tl.includes(k) ? "on" : ""}"><div class="v6bi"><span class="ptitle" style="margin:0">${t[0]}</span></div><div class="grow"><b>${tl.includes(k) ? '<span class="v6ok">Obtenu</span>' : '<span class="v6no">🔒</span>'}</b><div class="fine">${t[1]}</div></div></div>`).join("")}</div>`;
+      <div class="mgt" style="margin-top:8px">Titres de pilote</div>${Object.entries(TITLES).map(([k, t]) => `<div class="panel v6bd ${tl.includes(k) ? "on" : ""}"><div class="v6bi">${titleHTML(k)}</div><div class="grow"><b>${tl.includes(k) ? '<span class="v6ok">Obtenu</span>' : '<span class="v6no">🔒</span>'}</b><div class="fine">${t[1]}</div></div></div>`).join("")}</div>`;
   };
 
   // ---------- anniversaire d'inscription ----------
