@@ -5628,7 +5628,7 @@ function teamHTML(admin){const t=U.modTeam;if(!t)return`<div class="panel" style
  const L={admin:"Fondateur",full:"Modérateur complet",chat:"Modérateur du chat"};
  return`<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Équipe de modération</b><span class="pill">${t.length}</span></div>
  ${t.map(x=>`<div class="mdrow wrap"><span><b>${esc(x.u)}</b><em class="mdsub">${L[x.lvl]||x.lvl} · ${x.acts} action${x.acts>1?"s":""} en 30 jours</em></span>${admin&&x.lvl!=="admin"?`<span class="modbtns"><button class="tg ${x.lvl==="full"?"on mod":""}" data-act="setlvl" data-n="${esc(x.u)}" data-l="full">Complet</button><button class="tg ${x.lvl==="chat"?"on mod":""}" data-act="setlvl" data-n="${esc(x.u)}" data-l="chat">Chat seulement</button></span><div class="mdperm" style="flex-basis:100%">${PERMS.map(([k,l])=>{const on=(x.perms||{})[k]!==false;return`<button class="tg ${on?"on mod":""}" data-act="setperm" data-n="${esc(x.u)}" data-k="${k}" data-on="${on?0:1}">${on?"✓":"✕"} ${l}</button>`}).join("")}</div>`:""}</div>`).join("")}
- <div class="fine">Modérateur du chat : peut avertir, supprimer des messages, fermer le chat et gérer les mots interdits. Modérateur complet : tout sauf les outils réservés (dons, retraits, cadeaux, boost, objectif commun, niveaux et suppression de compte : fondateur uniquement). Pour ajouter un modérateur, utilisez le bouton « Modérateur » dans l'onglet Comptes.</div></div>`}
+ <div class="fine">Modérateur du chat : peut avertir, supprimer des messages, fermer le chat et gérer les mots interdits. Modérateur complet : tout sauf les outils réservés (dons, retraits, cadeaux, boost, objectif commun, annonces, bandeau, maintenance, niveaux et suppression de compte : fondateur uniquement). Pour ajouter un modérateur, utilisez le bouton « Modérateur » dans l'onglet Comptes.</div></div>`}
 /* ---------- chat en jeu ---------- */
 const GC_EMO=["👍","❤️","😂","🔥","😮","😢","🏎️","👑"];
 function gcRxHTML(id){const r=((U.gc||{}).rx||{})[id]||{};const k=GC_EMO.filter(e=>r[e]&&r[e].n);return k.map(e=>`<button class="gcrx${r[e].me?" me":""}" data-act="gcreact" data-id="${id}" data-e="${e}">${e}<b>${r[e].n}</b></button>`).join("")}
@@ -5728,13 +5728,13 @@ function trafficHTML(){const t=U.modTraffic;if(!window.ONLINE)return"";if(!t)ret
  <div class="fine">En ligne = actif dans les 3 dernières minutes. Une connexion = une ouverture du jeu (après 30 min d'absence). Compté depuis le ${t.since?new Date(t.since).toLocaleDateString("fr-FR",{day:"numeric",month:"long"}):"lancement du compteur"}.</div></div>`}
 V.mod=()=>{if(!isMod(S.user.name))return`<div class="panel empty"><b>Accès réservé</b>Seuls les modérateurs peuvent ouvrir ce panel.</div>`;
  const me=S.user.name,admin=!!A(me).admin;const lvl=window.ONLINE?(U.modLvl||(admin?"admin":"full")):(admin?"admin":"full");const full=lvl!=="chat";const q=(U.modq||"").toLowerCase();const f=U.modf||"all";
- const TABS=[["comptes","Comptes"],...(window.ONLINE?[...(full?[["stats","Stats"],["surv","Surveillance"]]:[]),...(admin?[["annonces","Annonces"]]:[]),["chat","Chat"],...(full?[["equipe","Équipe"]]:[])]:[])];
+ const TABS=[["comptes","Comptes"],...(window.ONLINE?[...(full?[["stats","Stats"],["surv","Surveillance"]]:[]),...(admin&&isFounder()?[["annonces","Annonces"]]:[]),["chat","Chat"],...(full?[["equipe","Équipe"]]:[])]:[])];
  let tab=U.modtab||"comptes";if(!TABS.some(t=>t[0]===tab))tab="comptes";
  const head=`<div class="pagehead"><h1 style="display:flex;gap:10px;align-items:center"><span style="color:var(--green);width:30px;display:inline-flex">${I.shield}</span>Modération</h1><p>${lvl==="chat"?"Modérateur du chat":"Gérez les comptes, les modérateurs, les certifications et Paddock Pro"}</p></div>
  ${TABS.length>1?`<div class="mdtabs">${TABS.map(([k,l])=>`<button class="${tab===k?"on":""}" data-act="modtab" data-k="${k}">${l}</button>`).join("")}</div>`:""}`;
  if(tab==="stats")return head+trafficHTML()+stats2HTML()+statsHTML()+stats3HTML();
  if(tab==="surv")return head+watch2HTML()+refsHTML()+watchHTML();
- if(tab==="annonces")return head+founderCut(annoncesHTML()+annonces2HTML())+maintHTML();
+ if(tab==="annonces"&&isFounder())return head+founderCut(annoncesHTML()+annonces2HTML())+maintHTML();
  if(tab==="chat")return head+chatRepHTML()+chatMod2HTML()+chatModHTML();
  if(tab==="equipe")return head+teamHTML(admin&&isFounder());
  let names=(window.ONLINE?(U.modNames||[]).slice():Object.keys(S.acc)).sort((a,b)=>(b===me)-(a===me)||a.localeCompare(b));
@@ -6300,7 +6300,7 @@ if(S&&S.loggedOut){showSignup()}else{if(S)ensureMarket();render()}
 setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 }
 </script>
-<script src="online.js?v=78"></script>
+<script src="online.js?v=79"></script>
 <script src="v6.js?v=19"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>
