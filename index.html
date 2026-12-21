@@ -3869,7 +3869,8 @@ const LOGO=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x=".75" y=".75" wi
 
 /* ---------- state ---------- */
 const KEY="paddock-v2";
-const OWNER=/^valenting_?$/i;
+const OWNER=/^valenting_?$/i;const isFounder=()=>!!(typeof S!=="undefined"&&S&&S.user&&OWNER.test(S.user.name));
+function founderCut(h){if(isFounder())return h;const d=document.createElement("div");d.innerHTML=h;d.querySelectorAll(".panel").forEach(p=>{const t=(p.querySelector(".headrow b")||{}).textContent||"";if(/Cadeau pour tout|boost|Objectif commun/i.test(t))p.remove()});const i=d.querySelector("#tg_p");if(i)i.parentElement.remove();d.querySelectorAll(".fine").forEach(f=>{if(/Avec : cadeau/.test(f.textContent))f.remove()});const b=d.querySelector(".headrow b");d.querySelectorAll(".headrow b").forEach(x=>{if(/cadeau ciblé/.test(x.textContent))x.textContent="Message ciblé 🎯"});return d.innerHTML}
 function hpw(s){let h1=0xdeadbeef^s.length,h2=0x41c6ce57^s.length;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return(h2>>>0).toString(16)+(h1>>>0).toString(16)}
 const PLAYERS=["Kev205","LaDS19","Gullwing","Turbo_Jojo","Mimi_GTI","Nono4L","Scuderia_Max","Ptit_Clio","Vroum83","Sergio_V12","Camille_RS","Bertrand911"];
 const AVC=["#d6b46a","#a9b8ad","#9fb6d6","#d3a3b4","#b3a7dc","#d6a27d","#9fc7c0","#cfa39b"];
@@ -5627,7 +5628,7 @@ function teamHTML(admin){const t=U.modTeam;if(!t)return`<div class="panel" style
  const L={admin:"Fondateur",full:"Modérateur complet",chat:"Modérateur du chat"};
  return`<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Équipe de modération</b><span class="pill">${t.length}</span></div>
  ${t.map(x=>`<div class="mdrow wrap"><span><b>${esc(x.u)}</b><em class="mdsub">${L[x.lvl]||x.lvl} · ${x.acts} action${x.acts>1?"s":""} en 30 jours</em></span>${admin&&x.lvl!=="admin"?`<span class="modbtns"><button class="tg ${x.lvl==="full"?"on mod":""}" data-act="setlvl" data-n="${esc(x.u)}" data-l="full">Complet</button><button class="tg ${x.lvl==="chat"?"on mod":""}" data-act="setlvl" data-n="${esc(x.u)}" data-l="chat">Chat seulement</button></span><div class="mdperm" style="flex-basis:100%">${PERMS.map(([k,l])=>{const on=(x.perms||{})[k]!==false;return`<button class="tg ${on?"on mod":""}" data-act="setperm" data-n="${esc(x.u)}" data-k="${k}" data-on="${on?0:1}">${on?"✓":"✕"} ${l}</button>`}).join("")}</div>`:""}</div>`).join("")}
- <div class="fine">Modérateur du chat : peut avertir, supprimer des messages, fermer le chat et gérer les mots interdits. Modérateur complet : tout sauf les outils réservés aux administrateurs (dons, annonces, boost, maintenance). Pour ajouter un modérateur, utilisez le bouton « Modérateur » dans l'onglet Comptes.</div></div>`}
+ <div class="fine">Modérateur du chat : peut avertir, supprimer des messages, fermer le chat et gérer les mots interdits. Modérateur complet : tout sauf les outils réservés (dons, retraits, cadeaux, boost, objectif commun, niveaux et suppression de compte : fondateur uniquement). Pour ajouter un modérateur, utilisez le bouton « Modérateur » dans l'onglet Comptes.</div></div>`}
 /* ---------- chat en jeu ---------- */
 const GC_EMO=["👍","❤️","😂","🔥","😮","😢","🏎️","👑"];
 function gcRxHTML(id){const r=((U.gc||{}).rx||{})[id]||{};const k=GC_EMO.filter(e=>r[e]&&r[e].n);return k.map(e=>`<button class="gcrx${r[e].me?" me":""}" data-act="gcreact" data-id="${id}" data-e="${e}">${e}<b>${r[e].n}</b></button>`).join("")}
@@ -5733,9 +5734,9 @@ V.mod=()=>{if(!isMod(S.user.name))return`<div class="panel empty"><b>Accès rés
  ${TABS.length>1?`<div class="mdtabs">${TABS.map(([k,l])=>`<button class="${tab===k?"on":""}" data-act="modtab" data-k="${k}">${l}</button>`).join("")}</div>`:""}`;
  if(tab==="stats")return head+trafficHTML()+stats2HTML()+statsHTML()+stats3HTML();
  if(tab==="surv")return head+watch2HTML()+refsHTML()+watchHTML();
- if(tab==="annonces")return head+annoncesHTML()+annonces2HTML()+maintHTML();
+ if(tab==="annonces")return head+founderCut(annoncesHTML()+annonces2HTML())+maintHTML();
  if(tab==="chat")return head+chatRepHTML()+chatMod2HTML()+chatModHTML();
- if(tab==="equipe")return head+teamHTML(admin);
+ if(tab==="equipe")return head+teamHTML(admin&&isFounder());
  let names=(window.ONLINE?(U.modNames||[]).slice():Object.keys(S.acc)).sort((a,b)=>(b===me)-(a===me)||a.localeCompare(b));
  const cnt=k=>names.filter(n=>k==="mod"?isMod(n):A(n)[k]).length;
  names=names.filter(n=>n.toLowerCase().includes(q)&&(f==="all"||(f==="mod"?isMod(n):A(n)[f])));
@@ -6299,7 +6300,7 @@ if(S&&S.loggedOut){showSignup()}else{if(S)ensureMarket();render()}
 setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 }
 </script>
-<script src="online.js?v=77"></script>
+<script src="online.js?v=78"></script>
 <script src="v6.js?v=19"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>
