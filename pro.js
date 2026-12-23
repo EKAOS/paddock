@@ -201,6 +201,24 @@ body.oled .topbar,body.oled .tabbar,body.oled nav{background:#000!important}
     await oGs(el, d); if (pro) gproLoad(true);
   };
 
+  // ---------- pop-up quand l'équipe offre un cadeau ----------
+  function giftPop() {
+    if (typeof S === "undefined" || !S || !S.user || !S.notifs || U.view === "reveal") return;
+    const lay = document.getElementById("layer"); if (lay && lay.children.length) return;
+    let seen = []; try { seen = JSON.parse(localStorage.getItem("paddock-giftseen") || "[]"); } catch (e) {}
+    const n = S.notifs.find(x => !x.read && Date.now() - x.t < 3 * 864e5 && /^Cadeau de l'équipe Paddock : /.test(x.txt || "") && !seen.includes(x.t));
+    if (!n) return;
+    seen = seen.concat(n.t).slice(-30); try { localStorage.setItem("paddock-giftseen", JSON.stringify(seen)); } catch (e) {}
+    const what = n.txt.replace(/^Cadeau de l'équipe Paddock : /, "").replace(/\s*!$/, "");
+    const pk = (what.match(/(\d[\d\s]*) paquets?/) || [])[1], pi = (what.match(/(\d[\d\s]*) pistons/) || [])[1];
+    try { if (window.jingle) jingle(); else if (window.blip) { blip(880, .12); setTimeout(() => blip(1320, .16), 140); } } catch (e) {}
+    modal(`<div class="pgwin"><div class="pgbig">🎁</div><div class="heye" style="text-align:center">Cadeau de l'équipe Paddock</div><h2 style="justify-content:center"><span>Tu as reçu un cadeau !</span></h2>
+      <div class="pgrow"${pk && pi ? "" : ' style="grid-template-columns:1fr"'}>${pk ? `<div><b>+${fmt(+pk.replace(/\s/g, ""))}</b><span>paquet${+pk.replace(/\s/g, "") > 1 ? "s" : ""}</span></div>` : ""}${pi ? `<div><b>+${fmt(+pi.replace(/\s/g, ""))}</b><span>pistons</span></div>` : ""}</div>
+      <div class="fine" style="text-align:center">Merci de faire vivre Paddock ❤️</div>
+      ${pk ? '<button class="btn green block" data-act="close" onclick="setTimeout(()=>go(\'packs\'),50)">Ouvrir mes paquets</button>' : '<button class="btn green block" data-act="close">Merci !</button>'}</div>`);
+  }
+  setInterval(giftPop, 4000);
+
   // ---------- démarrage ----------
   let tries = 0;
   const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
