@@ -326,7 +326,7 @@ body.light .probox .t{color:#4c2c8f}
 .prof.withbanner{margin-top:-40px;padding-left:6px;align-items:flex-start}
 .prof.withbanner>div:last-child{padding-top:46px;min-width:0}
 .prof.withbanner .av{border:4px solid var(--panel)}
-.pf3avw{position:relative;display:inline-block}.avcam{position:absolute;right:2px;bottom:6px;z-index:12;width:38px;height:38px;border-radius:50%;border:2px solid var(--bg);background:linear-gradient(135deg,#f5c451,#d6a43a);color:#1a1205;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}.avcam svg{width:18px;height:18px}.avscroll{max-height:240px;overflow-y:auto;padding:4px;border-radius:14px;background:var(--panel2)}.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pf3avw{position:relative;display:inline-block}.avcam{position:absolute;right:2px;bottom:6px;z-index:12;width:38px;height:38px;border-radius:50%;border:2px solid var(--bg);background:linear-gradient(135deg,#f5c451,#d6a43a);color:#1a1205;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}.avcam svg{width:18px;height:18px}.reveal .dots,.reveal .dots+.btn,.reveal>.btn{position:relative;z-index:6}.avscroll{max-height:240px;overflow-y:auto;padding:4px;border-radius:14px;background:var(--panel2)}.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .avpick{border:0;padding:0;background:none;border-radius:50%;aspect-ratio:1;max-width:100%}
 .avpick .av{width:100%;height:100%}
 .avpick.sel .av{outline:3px solid var(--green);outline-offset:2px}
@@ -2526,7 +2526,7 @@ function cardHTML(id,o={}){
  const reset=c=>{if(!c)return;c.classList.remove("tilting");c.style.transform="";};
  document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".card.big");if(cur&&cur!==c){reset(cur);cur=null}if(!c)return;cur=c;const r=c.getBoundingClientRect();set(c,Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))},{passive:true});
  ["pointerleave","pointercancel","pointerup"].forEach(ev=>document.addEventListener(ev,e=>{if(cur&&(ev!=="pointerup"||e.pointerType!=="mouse")){reset(cur);cur=null}},true));
- window.addEventListener("deviceorientation",e=>{if(cur||e.gamma==null)return;const c=document.querySelector(".modal .card.big")||document.querySelector(".reveal .card.big");if(!c)return;set(c,Math.min(1,Math.max(0,.5+e.gamma/50)),Math.min(1,Math.max(0,.5+(e.beta-45)/60)))},{passive:true})})();
+ let oc=null,ob=0,og=0;window.addEventListener("deviceorientation",e=>{if(cur||e.gamma==null||e.beta==null)return;const c=document.querySelector(".modal .card.big")||document.querySelector(".reveal .card.big");if(!c)return;if(c!==oc){oc=c;ob=e.beta;og=e.gamma}const x=.5+Math.max(-.18,Math.min(.18,(e.gamma-og)/60)),y=.5+Math.max(-.18,Math.min(.18,(e.beta-ob)/60));c.classList.add("tilting");c.style.transform=`perspective(900px) rotateY(${((x-.5)*22).toFixed(2)}deg) rotateX(${((.5-y)*22).toFixed(2)}deg)`;c.style.setProperty("--gx",(x*100).toFixed(1)+"%");c.style.setProperty("--gy",(y*100).toFixed(1)+"%")},{passive:true})})();
 const coinIc=I.coin;
 
 /* ---------- views ---------- */
