@@ -5921,8 +5921,8 @@ V.mod=()=>{if(!isMod(S.user.name))return`<div class="panel empty"><b>Accès rés
  if(tab==="chat")return head+chatRepHTML()+chatMod2HTML()+chatModHTML();
  if(tab==="equipe")return head+teamHTML(admin&&isFounder());
  let names=(window.ONLINE?(U.modNames||[]).slice():Object.keys(S.acc)).sort((a,b)=>(b===me)-(a===me)||a.localeCompare(b));
- const cnt=k=>names.filter(n=>k==="mod"?isMod(n):A(n)[k]).length;
- names=names.filter(n=>n.toLowerCase().includes(q)&&(f==="all"||(f==="mod"?isMod(n):A(n)[f])));
+ const cnt=k=>names.filter(n=>k==="mod"?isMod(n):k==="vip"?isVip(n):A(n)[k]).length;
+ names=names.filter(n=>n.toLowerCase().includes(q)&&(f==="all"||(f==="mod"?isMod(n):f==="vip"?isVip(n):A(n)[f])));
  return head+`<div class="panel"><div class="rcount"><span>Comptes <b>${Object.keys(S.acc).length}</b></span><span>${BADGE.cert} <b>${cnt("cert")}</b></span><span>${BADGE.vip} <b>${cnt("vip")}</b></span><span>${BADGE.mod} <b>${cnt("mod")}</b></span><span style="color:var(--red)">Suspendus <b>${cnt("ban")}</b></span></div></div>
  ${full?newUsersHTML()+reportsModHTML()+pollModHTML():""}${admin?cheatAdminHTML():""}
  <div class="stack" style="gap:12px;margin-top:16px"><input class="input" id="modq" placeholder="Rechercher un compte…" value="${esc(U.modq||"")}">
@@ -6483,7 +6483,7 @@ if(S&&S.loggedOut){showSignup()}else{if(S)ensureMarket();render()}
 setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 }
 </script>
-<script src="online.js?v=80"></script>
+<script src="online.js?v=81"></script>
 <script src="v6.js?v=19"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>

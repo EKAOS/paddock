@@ -223,7 +223,7 @@
         [U.modWatch2, U.modStats2, U.chatReports] = await Promise.all([rpc("mod_watch2").catch(() => null), rpc("mod_stats2").catch(() => null), rpc("mod_chat_reports").catch(() => null)]);
         [U.modAppeals, U.dmReports, U.chatDeleted, U.modStats3, U.commGoal] = await Promise.all(["mod_appeals", "mod_dm_reports", "mod_chat_deleted", "mod_stats3", "mod_comm_get"].map(f => rpc(f).catch(() => null)));
         maintCheck();
-        U.modNames = ml.map(absorb); U.reports = (rp || []).map(r => Object.assign({}, r, { t: T(r.t) }));
+        U.modNames = ml.map(absorb); const pl = await rpc("mod_pro_list").catch(() => null); (pl || []).forEach(x => { const a = S.acc[x.u] || (S.acc[x.u] = {}); a.proUntil = x.until ? T(x.until) : 0; if (x.perm) a.vip = true; }); U.reports = (rp || []).map(r => Object.assign({}, r, { t: T(r.t) }));
       } else if (v === "gchat") {
         gcLast = 0; await gchatPoll(true); return;
       } else if (v === "settings") {
