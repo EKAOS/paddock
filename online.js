@@ -48,7 +48,7 @@
 
   // ---------- préférences locales (favoris, sons, thème) ----------
   function prefs() { try { return JSON.parse(localStorage.getItem(PKEY) || "{}"); } catch (e) { return {}; } }
-  window.save = function () { if (!S) return; try { localStorage.setItem(PKEY, JSON.stringify({ fav: S.fav, wish: S.wish, set: ["sound", "notif", "light", "cback", "ofx", "cb", "wmute", "xmusic"].reduce((o, k) => { if (k in S.set) o[k] = S.set[k]; return o; }, {}) })); } catch (e) {} };
+  window.save = function () { if (!S) return; try { localStorage.setItem(PKEY, JSON.stringify({ fav: S.fav, wish: S.wish, set: ["sound", "notif", "light", "cback", "ofx", "cb", "wmute", "xmusic", "oled", "proicon", "hd"].reduce((o, k) => { if (k in S.set) o[k] = S.set[k]; return o; }, {}) })); } catch (e) {} };
 
   // ---------- simulation locale désactivée ----------
   PLAYERS.length = 0;
@@ -865,7 +865,9 @@
       await after();
     }),
     notifs: act(async () => {
-      const h = S.notifs.length ? `<div class="stack">${S.notifs.map(n => `<div class="lrow" style="${n.read ? "" : "border:1px solid var(--green-d)"}"><div class="grow"><div>${esc(n.txt)}</div><div class="sub">${new Date(n.t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div></div></div>`).join("")}</div>` : '<div class="empty">Aucune notification.</div>';
+      const pv = window.meVip && meVip(), NC = t => /ench[eè]r|vente|vendu|achet|march[ée]|pistons? pour/i.test(t) ? ["m", "🔨"] : /[ée]change/i.test(t) ? ["t", "🔁"] : /ami|message|[ée]curie|groupe|visite|r[ée]action/i.test(t) ? ["s", "👥"] : ["g", "🎮"];
+      const cnt = { m: 0, t: 0, s: 0, g: 0 }; if (pv) S.notifs.forEach(n => cnt[NC(n.txt)[0]]++);
+      const h = S.notifs.length ? `${pv ? `<div class="nfch"><button class="on" data-act="nfilt" data-k="">Tout <em>${S.notifs.length}</em></button>${[["m", "🔨 Marché"], ["t", "🔁 Échanges"], ["s", "👥 Social"], ["g", "🎮 Jeu"]].filter(x => cnt[x[0]]).map(x => `<button data-act="nfilt" data-k="${x[0]}">${x[1]} <em>${cnt[x[0]]}</em></button>`).join("")}</div>` : ""}<div class="stack nfl">${S.notifs.map(n => `<div class="lrow" data-nc="${pv ? NC(n.txt)[0] : ""}" style="${n.read ? "" : "border:1px solid var(--green-d)"}">${pv ? `<span class="nfi">${NC(n.txt)[1]}</span>` : ""}<div class="grow"><div>${esc(n.txt)}</div><div class="sub">${new Date(n.t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</div></div></div>`).join("")}</div>` : '<div class="empty">Aucune notification.</div>';
       const ph = patchHTML(); markPatchSeen(); render(true);
       U.freq = await rpc("get_friend_reqs").catch(() => U.freq || { in: [], out: [] });
       const rq = (U.freq.in || []).length ? `<div class="freqs"><div class="mgt">Demandes d'ami</div>${U.freq.in.map(r => `<div class="lrow freq"><div class="av" style="background:${avColor(r.n)}">${avInner(r.n)}</div><div class="grow"><b>${nm(r.n)}</b><div class="sub">veut devenir votre ami</div></div><button class="btn green" style="padding:8px 12px" data-act="frans" data-f="${esc(r.n)}" data-ok="1">Accepter</button><button class="btn ghost" style="padding:8px 12px" data-act="frans" data-f="${esc(r.n)}" data-ok="0">Refuser</button></div>`).join("")}</div>` : "";
@@ -1119,9 +1121,13 @@
 
   // import de photo et de bannière
   window.OC = e => {
-    if (e.target.id === "titsel") { const k = e.target.value; rpc("set_title", { k }).then(() => { toast(k ? `Titre « ${TITLES[k][0]} » affiché.` : "Titre retiré."); return after(); }).catch(x => toast(x.message)); return true; }
+    if (e.target.id === "titsel") { const k = e.target.value; (k === "fidele" ? rpc("set_title_fidele") : rpc("set_title", { k })).then(() => { toast(k ? `Titre « ${TITLES[k][0]} » affiché.` : "Titre retiré."); return after(); }).catch(x => toast(x.message)); return true; }
     if ((e.target.id === "avfile" || e.target.id === "bnfile") && e.target.files[0]) {
-      const isAv = e.target.id === "avfile";
+      const isAv = e.target.id === "avfile", f0 = e.target.files[0];
+      if (f0.type === "image/gif" && window.meVip && meVip()) {
+        if (f0.size > (isAv ? 650 : 1500) * 1024) { toast(isAv ? "GIF trop lourd : 650 Ko maximum pour la photo." : "GIF trop lourd : 1,5 Mo maximum pour la bannière."); return true; }
+        const fr = new FileReader(); fr.onload = async () => { try { await rpc("set_profile_gif", { field: isAv ? "avatar_img" : "banner_img", val: fr.result }); closeModal(); toast(isAv ? "Photo animée enregistrée ✨" : "Bannière animée enregistrée ✨"); await after(); } catch (x) { toast(x.message); } }; fr.readAsDataURL(f0); return true;
+      }
       shrinkImage(e.target.files[0], isAv ? 256 : 1200, isAv ? 256 : 400, async data => {
         try { await rpc("set_profile", { field: isAv ? "avatar_img" : "banner_img", val: data }); closeModal(); toast(isAv ? "Photo de profil mise à jour." : "Bannière mise à jour."); await after(); }
         catch (x) { toast(x.message); }

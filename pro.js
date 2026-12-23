@@ -1,0 +1,209 @@
+/* Paddock — avantages Pro (vague 3) : cadeau mensuel, titre Fidèle, vues des ventes, raretés vs moyenne,
+   options Pro (OLED, icône dorée, HD), crédits, notifications par catégorie, écuries Pro. */
+(function () {
+  "use strict";
+  const API = () => window.V6API || null;
+  const ON = () => !!(window.ONLINE && API());
+  const R = (fn, a) => API().rpc(fn, a);
+  const $ = s => document.querySelector(s);
+  const vip = () => { try { return !!(S && S.user && meVip()); } catch (e) { return false; } };
+  const months = since => Math.max(1, Math.floor((Date.now() - Date.parse(since)) / 864e5 / 30.44));
+  const dLong = t => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long" });
+  window.OA = window.OA || {};
+  if (typeof V === "undefined") return;
+
+  const css = `
+body.oled{--bg:#000;--panel:#050506;--panel2:#0c0c0e;--line:#17171a;background:#000}
+body.oled .topbar,body.oled .tabbar,body.oled nav{background:#000!important}
+.lchbar.pgift em{color:#fde68a}.lchbar.pgift{border-color:rgba(245,196,81,.55);background:linear-gradient(135deg,rgba(245,196,81,.28),rgba(232,121,249,.12));animation:pgpulse 2.4s ease-in-out infinite}
+@keyframes pgpulse{50%{box-shadow:0 0 18px rgba(245,196,81,.35)}}
+.pgwin{display:grid;gap:12px;padding:6px 2px}.pgbig{font-size:64px;text-align:center;animation:pgpop .6s cubic-bezier(.2,1.6,.4,1)}@keyframes pgpop{from{transform:scale(.3) rotate(-20deg);opacity:0}}
+.pgrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pgrow div{display:grid;justify-items:center;padding:12px;border-radius:14px;background:var(--panel2);border:1px solid var(--line)}.pgrow b{font:800 24px var(--f-head);color:#fde68a}.pgrow span{color:var(--muted);font-size:12.5px}
+.lvw{margin-top:14px}
+.ravg{display:flex;align-items:center;gap:10px}.ravg .crr{min-width:30px;text-align:center}.ravb{height:8px;border-radius:6px;background:var(--panel2);overflow:hidden}.ravb.avg{height:4px;margin-top:3px}.ravb i{display:block;height:100%;border-radius:6px}.ravb.avg i{background:var(--muted)}
+.ravn{display:grid;text-align:right;min-width:62px}.ravn small{color:var(--muted);font-size:11px}.ravg em{font-style:normal;font-weight:800;font-size:12px;min-width:52px;text-align:right}.ravg em.up{color:#86efac}.ravg em.dn{color:#fca5a5}
+.crd .crdh{display:grid;justify-items:center;gap:2px;padding:8px 0}.crdh b{font:800 26px var(--f-head);letter-spacing:.2em}.crdh span{color:var(--muted)}
+.crdl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.crdl span{padding:5px 11px;border-radius:999px;background:linear-gradient(90deg,rgba(245,196,81,.16),rgba(232,121,249,.12));border:1px solid rgba(245,196,81,.3);color:#fde68a;font-weight:700;font-size:13px}
+.nfch{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}.nfch button{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}.nfch button.on{border-color:#f5c451;background:rgba(245,196,81,.15)}.nfch em{font-style:normal;color:var(--muted);margin-left:3px}
+.nfl .lrow .nfi{font-size:18px;width:26px;text-align:center;flex:none}
+.v6gx.gban{position:relative;overflow:hidden}.v6gx.gban::before{content:"";position:absolute;inset:0 0 auto 0;height:70px;opacity:.55;pointer-events:none}
+.gbsw.gb-flamme,.v6gx.gb-flamme::before{background:linear-gradient(120deg,#7f1d1d,#ea580c,#facc15)}.gbsw.gb-ocean,.v6gx.gb-ocean::before{background:linear-gradient(120deg,#0c4a6e,#0891b2,#67e8f9)}
+.gbsw.gb-nuit,.v6gx.gb-nuit::before{background:linear-gradient(120deg,#020617,#312e81,#7c3aed)}.gbsw.gb-or,.v6gx.gb-or::before{background:linear-gradient(120deg,#78350f,#d6b46a,#fef3c7)}
+.gbsw.gb-carbone,.v6gx.gb-carbone::before{background:repeating-linear-gradient(45deg,#18181b 0 6px,#27272a 6px 12px)}.gbsw.gb-aurore,.v6gx.gb-aurore::before{background:linear-gradient(120deg,#22d3ee,#a78bfa,#f472b6,#34d399)}
+.v6gx.gban>*{position:relative}
+.gsh{border-radius:0!important}.gs-ecu{clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}.gs-rond{border-radius:50%!important}.gs-hexa{clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}.gs-losange{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.gpo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gpo button{display:grid;justify-items:center;gap:5px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}.gpo button.on{border-color:#f5c451;box-shadow:0 0 0 1px #f5c451}
+.gbsw{display:block;width:100%;height:22px;border-radius:7px}.gpcol{width:100%;height:42px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:4px}
+.gprole{align-items:center;gap:8px}.gprole .select{max-width:170px}
+.ggar .ggs{position:relative;display:grid;gap:3px}.ggs small{color:var(--muted);font-size:11px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ggx{position:absolute;top:-6px;right:-6px;background:var(--panel2);border-radius:50%;z-index:3}
+.ggc{border:0;padding:0;background:none;cursor:pointer}
+`;
+  const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
+
+  // ---------- options Pro : mode OLED, icône dorée ----------
+  function applyOpts() {
+    const on = vip();
+    document.body.classList.toggle("oled", !!(on && S.set && S.set.oled && !S.set.light));
+    const gold = !!(on && S.set && S.set.proicon);
+    const ati = document.querySelector('link[rel="apple-touch-icon"]'); if (ati) ati.href = gold ? "icons/apple-touch-icon-pro.png" : "icons/apple-touch-icon.png";
+    const mf = document.querySelector('link[rel="manifest"]'); if (mf) mf.href = gold ? "manifest-pro.webmanifest" : "manifest.webmanifest";
+  }
+
+  // ---------- état Pro (ancienneté, cadeau du mois) ----------
+  let loaded = "";
+  async function proLoad(force) {
+    if (!ON() || !vip()) return; const me = S.user.name;
+    if (loaded === me && !force) return; loaded = me;
+    try {
+      const [pi, g] = await Promise.all([R("get_pro_info", { name: me }).catch(() => null), R("get_pro_gift").catch(() => null)]);
+      U.proInfo = U.proInfo || {}; U.proInfo[me] = pi || null; U.pgift = g || null;
+      applyOpts(); render(true);
+    } catch (e) {}
+  }
+
+  // titre « Fidèle » après 6 mois de Pro
+  const oMT = window.myTitles;
+  if (typeof oMT === "function") window.myTitles = function () {
+    const t = oMT.apply(this, arguments) || [];
+    const pi = S && S.user && (U.proInfo || {})[S.user.name];
+    return pi && pi.since && months(pi.since) >= 6 && !t.includes("fidele") ? t.concat("fidele") : t;
+  };
+
+  // cadeau d'abonnement du mois, en haut de l'écran des paquets
+  const oPacks = V.packs;
+  V.packs = function () {
+    const h = oPacks.apply(this, arguments); const g = U.pgift; if (!g || !vip()) return h;
+    if (g.ready) return `<button class="lchbar pgift" data-act="pgift"><span>🎁</span><b class="grow">Cadeau Pro du mois : 5 paquets, 1&nbsp;000 pistons et une surprise !</b><em>Ouvrir</em></button>` + h;
+    return h;
+  };
+  Object.assign(OA, {
+    pgift: async el => {
+      el.disabled = true;
+      try {
+        const r = await R("claim_pro_gift"); U.pgift = Object.assign({}, U.pgift, { ready: false });
+        try { if (window.jingle) jingle(); } catch (e) {}
+        modal(`<div class="pgwin"><div class="pgbig">🎁</div><h2 style="justify-content:center"><span>Merci d'être Pro depuis ${r.m} mois !</span></h2>
+          <div class="pgrow"><div><b>+${fmt(r.packs)}</b><span>paquets</span></div><div><b>+${fmt(r.coins)}</b><span>pistons</span></div></div>
+          ${r.card != null && CARS[r.card] ? `<div class="label" style="text-align:center">Surprise !</div><div style="display:flex;justify-content:center">${cardHTML(r.card, { big: true })}</div>` : `<div class="fine" style="text-align:center">${r.packs > 5 ? "Surprise : 3 paquets en plus !" : "Surprise : 2 500 pistons en plus !"}</div>`}
+          <div class="fine" style="text-align:center">Prochain cadeau dans environ un mois.</div>
+          <button class="btn pro block" data-act="close">Génial</button></div>`);
+        await API().sync(); render(true);
+      } catch (x) { toast(x.message); el.disabled = false; }
+    },
+  });
+
+  // ---------- qui a regardé ma vente ----------
+  document.addEventListener("click", e => {
+    const el = e.target.closest && e.target.closest('[data-act="listing"]'); if (!el || !ON()) return;
+    const id = +el.dataset.id; const l = (S.listings || []).find(x => +x.id === id);
+    if (l && !l.mine) R("log_listing_view", { lid: id }).catch(() => {});
+  }, true);
+  U.lviews = U.lviews || {};
+  const oListing = V.listing;
+  V.listing = function () {
+    let h = oListing.apply(this, arguments); if (!ON()) return h;
+    const l = (S.listings || []).find(x => x.id === U.lid); if (!l || !l.mine) return h;
+    const v = U.lviews[l.id];
+    if (v === undefined) { U.lviews[l.id] = null; R("listing_viewers", { lid: +l.id }).then(r => { U.lviews[l.id] = r || { n: 0 }; if (U.view === "listing") render(true); }).catch(() => {}); }
+    const box = !v ? "" : `<div class="panel stack lvw"><div class="headrow"><b>👀 ${v.n} joueur${v.n > 1 ? "s ont" : " a"} regardé ta vente</b>${v.pro ? '<span class="pill">PRO</span>' : ""}</div>${v.pro ? (v.who || []).map(w => `<div class="mdrow"><span>${nm(w.u)}</span><em>${new Date(w.at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</em></div>`).join("") || '<div class="fine">Personne pour l\'instant.</div>' : `<div class="fine">Découvre qui la regarde avec Paddock Pro.</div><button class="btn pro" data-act="getpro">Obtenir Paddock Pro</button>`}</div>`;
+    return h + box;
+  };
+
+  // ---------- ma collection face à la moyenne ----------
+  const oStats = V.stats;
+  if (typeof oStats === "function") V.stats = function () {
+    const h = oStats.apply(this, arguments); if (!vip() || !ON()) return h;
+    if (U.ravg === undefined) { U.ravg = null; R("get_rarity_avg").then(r => { U.ravg = r || {}; render(true); }).catch(() => {}); }
+    const a = U.ravg; if (!a) return h;
+    const rows = ["L", "UR", "SR", "R", "PC", "C"].filter(r => a[r]).map(r => { const me = a[r].me, av = a[r].avg, mx = Math.max(1, me, av), d = av ? Math.round((me - av) / av * 100) : 0;
+      return `<div class="ravg"><span class="crr" style="--rc:var(--c${r})">${r}</span><div class="grow"><div class="ravb"><i style="width:${(me / mx * 100).toFixed(1)}%;background:var(--c${r})"></i></div><div class="ravb avg"><i style="width:${(av / mx * 100).toFixed(1)}%"></i></div></div><div class="ravn"><b>${fmt(me)}</b><small>moy. ${fmt(av)}</small></div><em class="${d >= 0 ? "up" : "dn"}">${d >= 0 ? "+" : ""}${d} %</em></div>`; }).join("");
+    return h + `<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Toi face à la moyenne des joueurs</b><span class="pill">PRO</span></div><div class="fine">Voitures uniques par rareté. Barre fine : la moyenne de tous les joueurs.</div>${rows}</div>`;
+  };
+
+  // ---------- réglages : options Pro et crédits ----------
+  const oSet = V.settings;
+  V.settings = function () {
+    const h = oSet.apply(this, arguments);
+    const tg = (k, l, on, d) => `<button class="mtile tg ${on ? "on" : ""}" data-act="proset" data-k="${k}" role="switch" aria-checked="${!!on}"><span style="font-size:20px">${d}</span><span>${l}</span><small>${on ? "Activé" : "Désactivé"}</small></button>`;
+    const pro = vip() ? `<div class="mgt">Options Pro 💎</div><div class="mgrid">${tg("oled", "Mode OLED", S.set.oled, "⚫")}${tg("proicon", "Icône dorée", S.set.proicon, "👑")}${tg("hd", "Photos HD", S.set.hd !== false, "🖼️")}</div>${S.set.proicon ? '<div class="fine" style="margin:6px 4px 0">Pour voir l\'icône dorée : retire Paddock de ton écran d\'accueil, puis rajoute-le (Partager › Sur l\'écran d\'accueil).</div>' : ""}` : "";
+    const cr = `<button class="btn ghost block" data-act="credits" style="margin-top:14px">❤️ Crédits et membres Pro</button>`;
+    const i = h.lastIndexOf("</div>"); return i > 0 ? h.slice(0, i) + pro + cr + h.slice(i) : h + pro + cr;
+  };
+  Object.assign(OA, {
+    proset: (el, d) => { if (!vip()) return; const k = d.k; S.set[k] = k === "hd" ? S.set.hd === false : !S.set[k]; save(); applyOpts(); render(true); },
+    credits: async () => {
+      modal(`<h2><span>Crédits</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="spin"></div>`);
+      let L = []; try { L = ON() ? (await R("get_pro_wall")) || [] : []; } catch (e) {}
+      modal(`<h2><span>Crédits</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack crd">
+        <div class="crdh"><b>Paddock</b><span>Créé par Valentin</span></div>
+        <div class="label">Merci à nos membres Paddock Pro 💎</div>
+        <div class="crdl">${L.map(n => `<span>${esc(n)}</span>`).join("") || '<span class="fine">Bientôt ton nom ici !</span>'}</div>
+        <div class="fine" style="text-align:center">Chaque abonnement aide le jeu à grandir. Merci ❤️</div>${vip() ? "" : '<button class="btn pro block" data-act="getpro">Rejoindre les membres Pro</button>'}</div>`);
+    },
+    nfilt: (el, d) => {
+      const m = el.closest(".modal") || document; m.querySelectorAll(".nfch button").forEach(b => b.classList.toggle("on", b === el));
+      m.querySelectorAll(".nfl > .lrow").forEach(r => { r.style.display = !d.k || r.dataset.nc === d.k ? "" : "none"; });
+    },
+  });
+
+  // ---------- écuries Pro : bannière, blason, rôles, garage partagé ----------
+  const ROLES = { capitaine: "🧢 Capitaine", mecanicien: "🔧 Mécanicien", pilote: "🏎️ Pilote", recrue: "🌱 Recrue" };
+  const GBAN = { flamme: "Flamme", ocean: "Océan", nuit: "Nuit", or: "Or", carbone: "Carbone", aurore: "Aurore" };
+  const GSHP = { ecu: "Écu", rond: "Rond", hexa: "Hexagone", losange: "Losange" };
+  window.gRole = n => { const r = U.gpro && U.gpro.roles && U.gpro.roles[n]; return r && ROLES[r] ? ROLES[r] : ""; };
+  async function gproLoad(force) {
+    if (!ON() || !S.guild) return; if (U.gpro && U.gpro._g === S.guild.name && !force) return;
+    U.gpro = { _g: S.guild.name, loading: 1 };
+    try { const r = await R("guild_pro", { gname: S.guild.name }); U.gpro = Object.assign({ _g: S.guild.name }, r || {}); if (U.view === "guild") render(true); } catch (e) {}
+  }
+  const oGuild = V.guild;
+  V.guild = function () {
+    let h = oGuild.apply(this, arguments); if (!ON() || !S.guild || (U.gtab || "g") === "r") return h;
+    gproLoad(); const G = U.gpro; if (!G || !G.pro) return h;
+    if (G.banner) h = h.replace('class="panel stack v6gx"', `class="panel stack v6gx gban gb-${G.banner}"`);
+    if (G.shape) h = h.replace('<div class="v6glogo">', `<div class="v6glogo gsh gs-${G.shape}">`);
+    const own = S.guild.owner === S.user.name, slots = [];
+    for (let i = 0; i < 12; i++) { const x = (G.garage || []).find(y => y.s === i);
+      slots.push(x && CARS[x.c] ? `<div class="ggs">${cardHTML(x.c, { act: "allinfo" })}<small>${esc(x.u)}</small>${x.u === S.user.name || own ? `<button class="x ggx" data-act="ggrm" data-s="${i}" aria-label="Retirer">${I.x}</button>` : ""}</div>` : `<button class="slot" data-act="ggpick" data-s="${i}" aria-label="Ajouter une voiture">+</button>`); }
+    return h + `<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Garage de l'écurie</b><span class="pill">PRO</span></div><div class="fine">Chaque membre peut exposer ses plus belles voitures. 12 places.</div><div class="vit ggar">${slots.join("")}</div></div>`;
+  };
+  const oGx = OA.gxedit;
+  Object.assign(OA, {
+    gxedit: (el, d) => {
+      if (oGx) oGx(el, d); if (!vip() || !S.guild || S.guild.owner !== S.user.name) return;
+      const G = U.gpro || {}, m = $(".modal .stack"); if (!m) return; U.gpb = G.banner || ""; U.gps = G.shape || "";
+      const mem = (S.guild.members || []).filter(n => n !== S.user.name);
+      const sec = document.createElement("div"); sec.className = "stack gpx";
+      sec.innerHTML = `<div class="label">Couleur libre 💎</div><input type="color" class="gpcol" value="${esc(U.gxc || "#cfb27a")}" oninput="U.gxc=this.value">
+        <div class="label">Blason 💎</div><div class="gpo">${Object.keys(GSHP).map(k => `<button class="${U.gps === k ? "on" : ""}" data-act="gpsh" data-v="${k}"><i class="v6glogo sm gsh gs-${k}" style="--gc:${esc(U.gxc || "#cfb27a")}">${esc((U.gex && U.gex[S.guild.name] && U.gex[S.guild.name].logo) || "🏁")}</i>${GSHP[k]}</button>`).join("")}</div>
+        <div class="label">Bannière 💎</div><div class="gpo">${Object.keys(GBAN).map(k => `<button class="${U.gpb === k ? "on" : ""}" data-act="gpbn" data-v="${k}"><i class="gbsw gb-${k}"></i>${GBAN[k]}</button>`).join("")}</div>
+        ${mem.length ? `<div class="label">Rôles 💎</div>${mem.map(n => `<div class="row gprole"><span class="grow">${esc(n)}</span><select class="select" data-n="${esc(n)}" onchange="OA.gprole(this)"><option value="">Membre</option>${Object.keys(ROLES).map(k => `<option value="${k}" ${(G.roles || {})[n] === k ? "selected" : ""}>${ROLES[k]}</option>`).join("")}</select></div>`).join("")}` : ""}`;
+      const save = m.querySelector('[data-act="gxsave"]'); m.insertBefore(sec, save || null);
+    },
+    gpsh: (el, d) => { U.gps = U.gps === d.v ? "" : d.v; el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el && !!U.gps)); },
+    gpbn: (el, d) => { U.gpb = U.gpb === d.v ? "" : d.v; el.parentElement.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el && !!U.gpb)); },
+    gprole: async sel => { try { await R("set_guild_role", { name: sel.dataset.n, role: sel.value }); toast("Rôle mis à jour."); gproLoad(true); } catch (x) { toast(x.message); } },
+    ggpick: (el, d) => {
+      U.ggs = +d.s; U.ggq = "";
+      const draw = () => { const q = (U.ggq || "").toLowerCase(); const ids = Object.keys(S.col).map(Number).filter(id => CARS[id] && (!q || CARS[id].n.toLowerCase().includes(q))).sort((a, b) => RAR.indexOf(CARS[a].r) - RAR.indexOf(CARS[b].r)).slice(0, 60);
+        const g = document.getElementById("ggpg"); if (g) g.innerHTML = ids.map(id => cardHTML(id, { tag: "button", act: "ggput", cls: "ggc" })).join("") || '<div class="fine">Aucune voiture trouvée.</div>'; };
+      modal(`<h2><span>Exposer une voiture</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><input class="input" id="ggq" placeholder="Chercher dans ma collection" oninput="U.ggq=this.value;OA._ggdraw()"><div class="pickgrid" id="ggpg"></div></div>`);
+      OA._ggdraw = draw; draw();
+    },
+    ggput: async (el, d) => { try { await R("guild_garage_put", { s: U.ggs, card: +d.card }); closeModal(); toast("Voiture exposée dans le garage de l'écurie 🏁"); await gproLoad(true); } catch (x) { toast(x.message); } },
+    ggrm: async (el, d) => { try { await R("guild_garage_rm", { s: +d.s }); await gproLoad(true); } catch (x) { toast(x.message); } },
+  });
+  // enregistre bannière + blason en même temps que le logo et la couleur
+  const oGs = OA.gxsave;
+  if (oGs) OA.gxsave = async (el, d) => {
+    const pro = vip() && S.guild && S.guild.owner === S.user.name && document.querySelector(".gpx");
+    if (pro) { try { await R("set_guild_pro", { banner: U.gpb || null, shape: U.gps || null }); } catch (x) { toast(x.message); } }
+    await oGs(el, d); if (pro) gproLoad(true);
+  };
+
+  // ---------- démarrage ----------
+  let tries = 0;
+  const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
+  setTimeout(boot, 1500);
+  setInterval(() => { if (typeof S !== "undefined" && S && S.user && vip()) proLoad(); }, 60000);
+})();
