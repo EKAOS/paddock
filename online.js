@@ -48,7 +48,7 @@
 
   // ---------- préférences locales (favoris, sons, thème) ----------
   function prefs() { try { return JSON.parse(localStorage.getItem(PKEY) || "{}"); } catch (e) { return {}; } }
-  window.save = function () { if (!S) return; try { localStorage.setItem(PKEY, JSON.stringify({ fav: S.fav, wish: S.wish, set: { sound: S.set.sound, notif: S.set.notif, light: S.set.light } })); } catch (e) {} };
+  window.save = function () { if (!S) return; try { localStorage.setItem(PKEY, JSON.stringify({ fav: S.fav, wish: S.wish, set: ["sound", "notif", "light", "cback", "ofx", "cb", "wmute", "xmusic"].reduce((o, k) => { if (k in S.set) o[k] = S.set[k]; return o; }, {}) })); } catch (e) {} };
 
   // ---------- simulation locale désactivée ----------
   PLAYERS.length = 0;
