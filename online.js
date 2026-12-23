@@ -960,7 +960,7 @@
       await rpc("mod_set", { name: d.n, flag, val: !cur }); toast("Compte mis à jour."); await after("mod");
     }),
     modgive: act(async (el, d) => {
-      modal(`<h2><span>Donner à ${esc(d.n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="row" style="gap:8px"><input class="input grow" id="mg_p" type="number" min="0" max="100" placeholder="Paquets"><input class="input grow" id="mg_c" type="number" min="0" max="100000" placeholder="Pistons"></div><div class="fine">Le joueur reçoit une notification « Cadeau de l'équipe Paddock ». Maximum 100 paquets et 100 000 pistons à la fois.</div><button class="btn green block" data-act="modgivego" data-n="${esc(d.n)}">Envoyer</button></div>`, true);
+      modal(`<h2><span>Donner à ${esc(d.n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="row" style="gap:8px"><input class="input grow" id="mg_p" type="number" min="0" max="10000" placeholder="Paquets (max 10 000)"><input class="input grow" id="mg_c" type="number" min="0" max="1000000" placeholder="Pistons"></div><div class="fine">Le joueur reçoit une notification « Cadeau de l'équipe Paddock ». Maximum 100 paquets et 100 000 pistons à la fois.</div><button class="btn green block" data-act="modgivego" data-n="${esc(d.n)}">Envoyer</button></div>`, true);
     }),
     modgivego: act(async (el, d) => {
       const p = +($("#mg_p").value || 0), c = +($("#mg_c").value || 0);
