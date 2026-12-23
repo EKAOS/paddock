@@ -326,7 +326,7 @@ body.light .probox .t{color:#4c2c8f}
 .prof.withbanner{margin-top:-40px;padding-left:6px;align-items:flex-start}
 .prof.withbanner>div:last-child{padding-top:46px;min-width:0}
 .prof.withbanner .av{border:4px solid var(--panel)}
-.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pf3avw{position:relative;display:inline-block}.avcam{position:absolute;right:2px;bottom:6px;z-index:12;width:38px;height:38px;border-radius:50%;border:2px solid var(--bg);background:linear-gradient(135deg,#f5c451,#d6a43a);color:#1a1205;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}.avcam svg{width:18px;height:18px}.avscroll{max-height:240px;overflow-y:auto;padding:4px;border-radius:14px;background:var(--panel2)}.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .avpick{border:0;padding:0;background:none;border-radius:50%;aspect-ratio:1;max-width:100%}
 .avpick .av{width:100%;height:100%}
 .avpick.sel .av{outline:3px solid var(--green);outline-offset:2px}
@@ -3035,7 +3035,7 @@ V.profile=()=>{const me=myMe(),p=myLevel(),sk=(me.seeking||[]).filter(id=>CARS[i
  ${decorWrapMe(`<div class="vit">${S.show.slice(0,showN()).map((id,k)=>id!==null&&S.col[id]?`<div style="position:relative">${cardHTML(id)}<button class="x" data-act="unshow" data-k="${k}" style="position:absolute;top:-6px;right:-6px;background:var(--panel2);border-radius:50%;z-index:3" aria-label="Retirer">${I.x}</button></div>`:`<button class="slot" data-act="pickshow" data-k="${k}" aria-label="Ajouter à la vitrine">+</button>`).join("")}</div>`,myMe().livery)}${window.ONLINE&&myMe().reacts?`<div style="margin-top:12px"><div class="label" style="margin-bottom:6px">Réactions de vos visiteurs</div>${reactBar(S.user.name,myMe().reacts,true)}</div>`:""}</div></div>`;
  return`<div class="stack pf2">
  <div class="panel pfh"><div class="banner" style="${bannerStyle()}"></div>
-  <div class="pfid pf3"><div class="av pf3av ${strkFrame(myStreak().best)?"fr":""}${compCls(myComp())}${frCls(myCosm().f)}" style="background:${avColor(S.user.name)};${strkFrame(myStreak().best)?`--fc:${strkFrame(myStreak().best)[2]}`:""}">${avInner(S.user.name)}</div>
+  <div class="pfid pf3"><div class="pf3avw"><div class="av pf3av ${strkFrame(myStreak().best)?"fr":""}${compCls(myComp())}${frCls(myCosm().f)}" style="background:${avColor(S.user.name)};${strkFrame(myStreak().best)?`--fc:${strkFrame(myStreak().best)[2]}`:""}">${avInner(S.user.name)}</div><button class="avcam" data-act="editav" aria-label="Changer la photo de profil">${I.cam}</button></div>
    <h2 class="pfn2 pp2nm${hbCls(myCosm().hb)}">${nm(S.user.name)}${flameHTML(myStreak())}${compBadge(myComp())}${wrapBadge(myCosm().w26)}${pionBadge(S.user.since)}${window.anBadge?anBadge(S.user.since):""}</h2>
    <div class="pfmeta pf3t">${titleHTML(me.title)}${champsRibbon(S.user.name)}${plateHTML(me.plate,myDep(),myCosm().ps)}</div>
    <div class="pp2meta">${proSinceHTML(S.user.name)}<span>📅 Pilote depuis le ${new Date(S.user.since).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</span>${window.ONLINE&&me.value?`<span>💰 Collection ≈ <b>${fmt(me.value)}</b> P</span>`:""}${S.guild&&S.guild.name?`<button class="pp2g" data-act="go" data-v="guild">🏁 <b>${esc(S.guild.name)}</b> ›</button>`:""}</div></div>
@@ -3730,12 +3730,12 @@ document.addEventListener("click",e=>{
  saveinv:()=>{if(!meVip())return;const v=$("#sinv").value.trim();if(v&&!/^[A-Za-z0-9_\-]{3,20}$/.test(v))return toast("Le code doit faire 3 à 20 caractères : lettres, chiffres, _ ou -");S.user.invite=v;save();toast(v?"Lien d'invitation personnalisé enregistré.":"Code par défaut rétabli.");render()},
  editav:()=>{const legs=sortIds(Object.keys(S.col).map(Number).filter(id=>AVOK(CARS[id].r)),"rar");const cur=S.user.av||{};const pro=meVip();
   modal(`<h2><span>Modifier le profil</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack">
-  <div class="label">Photo de profil · vos cartes super rares ou mieux (cadre de la rareté)</div>
-  ${legs.length?`<div class="avgrid">${legs.map(id=>`<button class="avpick ${cur.t==="card"&&cur.id===id?"sel":""}" data-act="setavcard" data-id="${id}" aria-label="${esc(CARS[id].n)}"><div class="av">${cardAv(id)}</div></button>`).join("")}</div>`:'<div style="color:var(--muted)">Vous n\'avez pas encore de carte super rare. Ouvrez des paquets pour en obtenir une.</div>'}
-  <div class="label" style="display:flex;gap:6px;align-items:center;margin-top:6px">Photo et bannière personnalisées ${BADGE.vip}</div>
+  <div class="label" style="display:flex;gap:6px;align-items:center;">Photo et bannière personnalisées ${BADGE.vip}</div>
   ${pro?`<label class="btn ghost block" for="avfile" style="cursor:pointer">Importer une photo de profil</label><input type="file" id="avfile" accept="image/*" hidden>
   <label class="btn ghost block" for="bnfile" style="cursor:pointer">Importer une bannière</label><input type="file" id="bnfile" accept="image/*" hidden>
   ${S.user.banner?'<button class="btn danger block" data-act="rmbanner">Retirer la bannière</button>':""}`:`<div style="color:var(--muted)">Avec Paddock Pro, importez n'importe quelle photo de profil et ajoutez une bannière.</div><button class="btn pro block" data-act="getpro">Obtenir Paddock Pro</button>`}
+  <div class="label" style="margin-top:6px">Ou une de vos cartes super rares ou mieux</div>
+  ${legs.length?`<div class="avgrid avscroll">${legs.map(id=>`<button class="avpick ${cur.t==="card"&&cur.id===id?"sel":""}" data-act="setavcard" data-id="${id}" aria-label="${esc(CARS[id].n)}"><div class="av">${cardAv(id)}</div></button>`).join("")}</div>`:'<div style="color:var(--muted)">Vous n\'avez pas encore de carte super rare. Ouvrez des paquets pour en obtenir une.</div>'}
   ${cur.t?'<button class="btn ghost block" data-act="rmav">Revenir à l\'initiale</button>':""}</div>`)},
  setavcard:()=>{S.user.av={t:"card",id:+d.id};save();closeModal();toast("Photo de profil mise à jour.");render()},
  rmav:()=>{delete S.user.av;save();closeModal();render()},
