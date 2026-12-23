@@ -201,23 +201,44 @@ body.oled .topbar,body.oled .tabbar,body.oled nav{background:#000!important}
     await oGs(el, d); if (pro) gproLoad(true);
   };
 
-  // ---------- pop-up quand l'équipe offre un cadeau ----------
-  function giftPop() {
-    if (typeof S === "undefined" || !S || !S.user || !S.notifs || U.view === "reveal") return;
-    const lay = document.getElementById("layer"); if (lay && lay.children.length) return;
-    let seen = []; try { seen = JSON.parse(localStorage.getItem("paddock-giftseen") || "[]"); } catch (e) {}
-    const n = S.notifs.find(x => !x.read && Date.now() - x.t < 3 * 864e5 && /^Cadeau de l'équipe Paddock : /.test(x.txt || "") && !seen.includes(x.t));
-    if (!n) return;
-    seen = seen.concat(n.t).slice(-30); try { localStorage.setItem("paddock-giftseen", JSON.stringify(seen)); } catch (e) {}
-    const what = n.txt.replace(/^Cadeau de l'équipe Paddock : /, "").replace(/\s*!$/, "");
-    const pk = (what.match(/(\d[\d\s]*) paquets?/) || [])[1], pi = (what.match(/(\d[\d\s]*) pistons/) || [])[1];
+  // ---------- pop-up instantané quand l'équipe offre un cadeau ----------
+  const GQ = [];
+  const gSeen = () => { try { return JSON.parse(localStorage.getItem("paddock-giftseen") || "[]"); } catch (e) { return []; } };
+  const gMark = ts => { try { localStorage.setItem("paddock-giftseen", JSON.stringify(gSeen().concat(ts).slice(-40))); } catch (e) {} };
+  const isGift = x => /^Cadeau de l'équipe Paddock : /.test(x.txt || "");
+  function showGift(pk, pi) {
     try { if (window.jingle) jingle(); else if (window.blip) { blip(880, .12); setTimeout(() => blip(1320, .16), 140); } } catch (e) {}
     modal(`<div class="pgwin"><div class="pgbig">🎁</div><div class="heye" style="text-align:center">Cadeau de l'équipe Paddock</div><h2 style="justify-content:center"><span>Tu as reçu un cadeau !</span></h2>
-      <div class="pgrow"${pk && pi ? "" : ' style="grid-template-columns:1fr"'}>${pk ? `<div><b>+${fmt(+pk.replace(/\s/g, ""))}</b><span>paquet${+pk.replace(/\s/g, "") > 1 ? "s" : ""}</span></div>` : ""}${pi ? `<div><b>+${fmt(+pi.replace(/\s/g, ""))}</b><span>pistons</span></div>` : ""}</div>
+      <div class="pgrow"${pk && pi ? "" : ' style="grid-template-columns:1fr"'}>${pk ? `<div><b>+${fmt(pk)}</b><span>paquet${pk > 1 ? "s" : ""}</span></div>` : ""}${pi ? `<div><b>+${fmt(pi)}</b><span>pistons</span></div>` : ""}</div>
       <div class="fine" style="text-align:center">Merci de faire vivre Paddock ❤️</div>
       ${pk ? '<button class="btn green block" data-act="close" onclick="setTimeout(()=>go(\'packs\'),50)">Ouvrir mes paquets</button>' : '<button class="btn green block" data-act="close">Merci !</button>'}</div>`);
   }
-  setInterval(giftPop, 4000);
+  function giftTick() {
+    if (typeof S === "undefined" || !S || !S.user || U.view === "reveal") return;
+    const lay = document.getElementById("layer"); if (lay && lay.children.length) return;
+    if (GQ.length) { const g = GQ.shift(); showGift(g.p, g.c); return; }
+    // secours : cadeau vu dans les notifications (si le pop-up instantané n'a pas pu passer)
+    if (!S.notifs) return; const seen = gSeen();
+    const n = S.notifs.find(x => !x.read && Date.now() - x.t < 3 * 864e5 && isGift(x) && !seen.includes(x.t)); if (!n) return;
+    gMark(n.t); const w = n.txt; const num = re => { const m = w.match(re); return m ? +m[1].replace(/\s/g, "") : 0; };
+    showGift(num(/(\d[\d\s]*) paquets?/), num(/(\d[\d\s]*) pistons/));
+  }
+  let gpBusy = false;
+  async function giftPoll() {
+    if (gpBusy || !ON() || document.hidden || typeof S === "undefined" || !S || !S.user) return; gpBusy = true;
+    try {
+      const r = await R("my_gift_ping");
+      if (r && r.length) {
+        r.forEach(g => GQ.push(g));
+        await API().sync().catch(() => {});
+        (S.notifs || []).filter(isGift).forEach(x => { if (!gSeen().includes(x.t)) gMark(x.t); });
+        if (U.view !== "reveal") render(true); giftTick();
+      }
+    } catch (e) {} finally { gpBusy = false; }
+  }
+  setInterval(giftTick, 2000);
+  setInterval(giftPoll, 6000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) giftPoll(); });
 
   // ---------- démarrage ----------
   let tries = 0;
