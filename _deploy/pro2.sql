@@ -3,6 +3,14 @@ alter table public.profiles add column if not exists pro_since timestamptz;
 
 update public.profiles set pro_since = pro_until - interval '1 month'
   where pro_since is null and pro_until > now() and not coalesce(pro_permanent, false);
+-- Pro à vie : depuis la création du compte si on la connaît
+do $b$ begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'created_at') then
+    execute 'update public.profiles set pro_since = coalesce(created_at, now()) where pro_since is null and coalesce(pro_permanent, false)';
+  else
+    update public.profiles set pro_since = now() where pro_since is null and coalesce(pro_permanent, false);
+  end if;
+end $b$;
 
 create or replace function public._pro_since_trg() returns trigger
 language plpgsql set search_path = public as $f$
@@ -19,8 +27,8 @@ create trigger pro_since_trg before update of pro_until, pro_permanent on public
 
 create or replace function public.get_pro_info(name text) returns jsonb
 language sql stable security definer set search_path = public as $f$
-  select case when coalesce(p.pro_permanent, false) then jsonb_build_object('perm', true)
-              when p.pro_until > now() then jsonb_build_object('perm', false, 'since', coalesce(p.pro_since, now()))
+  select case when coalesce(p.pro_permanent, false) or p.pro_until > now()
+              then jsonb_build_object('perm', coalesce(p.pro_permanent, false), 'since', coalesce(p.pro_since, now()))
               else null end
   from profiles p where lower(p.username) = lower(trim(name)) limit 1
 $f$;
