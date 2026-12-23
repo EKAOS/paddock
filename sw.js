@@ -1,12 +1,21 @@
 // Paddock — service worker : rend le site installable et garde l'interface en cache.
-const CACHE = "paddock-v40";
-const SHELL = ["./", "index.html", "online.js?v=39b", "config.js?v=39b", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "paddock-v41";
+const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+const put = (req, r) => { if (r && r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); } return r; };
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return; // API Supabase et photos : jamais en cache
-  e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+  // fichiers versionnés (cars.js?v=…, online.js?v=…) : ils ne changent jamais à version égale → cache d'abord
+  if (u.searchParams.has("v")) {
+    e.respondWith(caches.match(e.request).then(m => m || fetch(e.request).then(r => {
+      if (r && r.ok) caches.open(CACHE).then(x => x.keys().then(ks => ks.forEach(k => { const o = new URL(k.url); if (o.pathname === u.pathname && o.search !== u.search) x.delete(k); }))); // anciennes versions
+      return put(e.request, r);
+    })));
+    return;
+  }
+  e.respondWith(fetch(e.request).then(r => put(e.request, r)).catch(() => caches.match(e.request)));
 });
 // notifications sur le téléphone (enchère dépassée, paquets prêts, messages…)
 self.addEventListener("push", e => {
