@@ -53,6 +53,14 @@ body.retro h1,body.retro h2,body.retro .heye{text-shadow:0 0 12px rgba(255,79,21
 .gwar{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--panel2)}.gwar.me{border:1px solid rgba(245,196,81,.5)}.gwar b{width:26px;text-align:center}.gwar em{font-style:normal;font-weight:700;color:var(--green)}
 .gtro{display:flex;flex-wrap:wrap;gap:6px}.gtro span{padding:4px 9px;border-radius:999px;background:var(--panel2);font-size:12px}
 .atel{margin-bottom:18px}.atelg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.atelg .btn{display:grid;gap:1px;padding:10px 4px;min-width:0}.atelg .btn b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atelg small{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}.atelc{margin-top:10px}
+.evbar{display:flex;align-items:center;gap:12px;margin-bottom:12px;border-color:rgba(245,196,81,.45)}.evbar .eve{font-size:30px}.evbar b{display:block}.evbar small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.evok{font-style:normal;color:var(--green);font-weight:800;font-size:18px}
+.evbar.ev-valentin{background:linear-gradient(135deg,rgba(244,63,94,.25),rgba(236,72,153,.12))}.evbar.ev-paques{background:linear-gradient(135deg,rgba(163,230,53,.2),rgba(250,204,21,.14))}.evbar.ev-avril{background:linear-gradient(135deg,rgba(56,189,248,.22),rgba(14,165,233,.1))}.evbar.ev-ete{background:linear-gradient(135deg,rgba(251,191,36,.28),rgba(249,115,22,.14))}.evbar.ev-anniv{background:linear-gradient(135deg,rgba(245,196,81,.3),rgba(232,121,249,.14))}.evbar.ev-halloween{background:linear-gradient(135deg,rgba(249,115,22,.3),rgba(88,28,135,.3))}.evbar.ev-bf{background:linear-gradient(135deg,#000,#1c1917);border-color:#f5c451}
+body.ev-valentin::after{content:"💗  💕  💗  💕  💗";position:fixed;left:0;right:0;top:-40px;text-align:center;font-size:22px;opacity:.5;pointer-events:none;z-index:1;animation:evfall 9s linear infinite;letter-spacing:40px}
+body.ev-halloween .card:not(.big){filter:saturate(.8) contrast(1.05)}body.ev-halloween::after{content:"🦇";position:fixed;right:10%;top:16%;font-size:26px;opacity:.7;pointer-events:none;z-index:1;animation:evbat 7s ease-in-out infinite}
+body.ev-ete::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 85% -5%,rgba(251,191,36,.22),transparent 45%)}
+@keyframes evfall{to{transform:translateY(110vh)}}@keyframes evbat{0%,100%{transform:translate(0,0)}50%{transform:translate(-60vw,10vh) scale(1.2)}}
+.pegg{position:fixed;z-index:60;font-size:26px;background:none;border:0;cursor:pointer;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));animation:eggw 2.4s ease-in-out infinite}@keyframes eggw{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
 `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -500,9 +508,52 @@ body.retro h1,body.retro h2,body.retro .heye{text-shadow:0 0 12px rgba(255,79,21
     hago: async () => { if (U.haid == null) return toast("Choisis une voiture."); try { await R("mod_house_auction", { card: U.haid, price: parseInt($("#hap").value) || 500, hours: +$("#hah").value }); closeModal(); toast("Enchère lancée au marché 🏷️"); API().sync().catch(() => {}); } catch (x) { toast(x.message); } },
   });
 
+  // ================= ÉVÉNEMENTS DATÉS (se lancent tout seuls) =================
+  const EVS = [
+    { k: "valentin27", a: "2027-02-12T00:00:00+01:00", b: "2027-02-15T23:59:00+01:00", e: "💘", t: "Saint-Valentin", d: "3 paquets offerts pour l'occasion", p: 3 },
+    { k: "paques27", a: "2027-03-26T00:00:00+01:00", b: "2027-03-29T23:59:00+02:00", e: "🐣", t: "Chasse aux œufs de Pâques", d: "3 paquets offerts, et 5 œufs cachés dans le jeu (1 paquet chacun)", p: 3, eggs: 1 },
+    { k: "avril27", a: "2027-04-01T00:00:00+02:00", b: "2027-04-01T23:59:00+02:00", e: "🐟", t: "1er avril", d: "Méfiez-vous des cartes trop belles aujourd'hui…", p: 1, fool: 1 },
+    { k: "ete27", a: "2027-07-01T00:00:00+02:00", b: "2027-08-31T23:59:00+02:00", e: "☀️", t: "Été au Paddock", d: "Cabriolets et soleil : 3 paquets offerts", p: 3 },
+    { k: "anniv27", a: "2027-10-01T00:00:00+02:00", b: "2027-10-07T23:59:00+02:00", e: "🎂", t: "1 an de Paddock", d: "5 paquets pour les pilotes de la première heure", p: 5 },
+    { k: "halloween27", a: "2027-10-29T00:00:00+02:00", b: "2027-11-01T23:59:00+01:00", e: "🎃", t: "Halloween", d: "Les voitures sont hantées : 3 paquets offerts", p: 3 },
+    { k: "bf27", a: "2027-11-26T00:00:00+01:00", b: "2027-11-29T23:59:00+01:00", e: "🖤", t: "Black Friday", d: "5 paquets offerts, sans rien acheter", p: 5 },
+  ];
+  window.PD_EVENTS = EVS;
+  const evNow = () => window.__evNow || Date.now();
+  const evCur = () => EVS.find(x => evNow() >= Date.parse(x.a) && evNow() <= Date.parse(x.b));
+  let evT = 0;
+  function evLoad(force) { if (!ON() || (!force && Date.now() - evT < 120000)) return; evT = Date.now(); R("event_state").then(r => { U.evcl = r || []; render(true); }).catch(() => {}); }
+  function evApply() { const e = evCur(); EVS.forEach(x => document.body.classList.toggle("ev-" + x.k.replace(/\d+$/, ""), !!e && e.k === x.k)); }
+  const oPacks3 = V.packs;
+  V.packs = function () {
+    const h = oPacks3.apply(this, arguments); const e = evCur(); if (!e) return h; evLoad(); const cl = U.evcl || [];
+    const eggs = e.eggs ? [1, 2, 3, 4, 5].filter(i => cl.includes(e.k + "-egg" + i)).length : 0;
+    return `<div class="panel evbar ev-${e.k.replace(/\d+$/, "")}"><span class="eve">${e.e}</span><div class="grow"><b>${esc(e.t)}</b><small>${esc(e.d)}${e.eggs ? ` · œufs trouvés : ${eggs} / 5` : ""}</small></div>${ON() && U.evcl && !cl.includes(e.k) ? `<button class="btn green" data-act="evclaim" data-k="${e.k}">+${e.p} paquet${e.p > 1 ? "s" : ""}</button>` : U.evcl ? '<em class="evok">✓</em>' : ""}</div>` + h;
+  };
+  OA.evclaim = async (el, d) => { el.disabled = true; try { const n = await R("claim_event", { ek: d.k }); U.evcl = (U.evcl || []).concat(d.k); try { blip(880); } catch (e) {} toast(`🎉 +${n} paquet${n > 1 ? "s" : ""} !`); await API().sync(); render(true); } catch (x) { toast(x.message); el.disabled = false; } };
+  // œufs de Pâques cachés : un par écran
+  const EGGV = { packs: 1, collection: 2, market: 3, profile: 4, settings: 5 };
+  function eggTick() {
+    const e = evCur(); document.querySelectorAll(".pegg").forEach(x => { if (!e || !e.eggs || +x.dataset.i !== EGGV[U.view]) x.remove(); });
+    if (!e || !e.eggs || !ON() || !U.evcl) return; const i = EGGV[U.view]; if (!i || U.evcl.includes(e.k + "-egg" + i) || document.querySelector(".pegg")) return;
+    const b = document.createElement("button"); b.className = "pegg"; b.dataset.i = i; b.setAttribute("aria-label", "Œuf de Pâques"); b.textContent = "🥚";
+    const seed = (i * 7919 + (S.user.name || "").length * 131) % 100; b.style.left = (8 + seed * 0.8) + "%"; b.style.top = (22 + ((seed * 37) % 55)) + "%";
+    b.onclick = async () => { b.disabled = true; try { await R("claim_event", { ek: e.k + "-egg" + i }); U.evcl.push(e.k + "-egg" + i); b.textContent = "🐣"; toast(`🥚 Œuf trouvé ! +1 paquet (${[1, 2, 3, 4, 5].filter(j => U.evcl.includes(e.k + "-egg" + j)).length} / 5)`); setTimeout(() => b.remove(), 900); API().sync().catch(() => {}); } catch (x) { toast(x.message); b.remove(); } };
+    document.body.appendChild(b);
+  }
+  setInterval(eggTick, 1500);
+  // poisson d'avril : une fausse carte incroyable, une seule fois
+  document.addEventListener("click", e => {
+    const ev = evCur(); if (!ev || !ev.fool) return; const el = e.target.closest && e.target.closest('[data-act="open"],#packbtn'); if (!el) return;
+    try { if (localStorage.getItem("paddock-fool27")) return; localStorage.setItem("paddock-fool27", "1"); } catch (x) { return; }
+    setTimeout(() => modal(`<div class="pgwin"><div class="pgbig">🤯</div><div class="heye" style="text-align:center">Carte ultra-légendaire</div><h2 style="justify-content:center"><span>Renault Twingo à réaction</span></h2><div class="fine" style="text-align:center">1 200 ch · 0 à 100 km/h en 0,8 s · 1 exemplaire au monde</div><button class="btn green block" data-act="foolrev">Ajouter à ma collection</button></div>`), 2600);
+  }, true);
+  OA.foolrev = () => modal(`<div class="pgwin"><div class="pgbig">🐟</div><h2 style="justify-content:center"><span>Poisson d'avril !</span></h2><div class="fine" style="text-align:center">La Twingo à réaction n'existe pas (encore). Pour te consoler, récupère ton paquet du 1er avril sur l'écran des paquets.</div><button class="btn green block" data-act="close">Bien joué…</button></div>`);
+  setInterval(evApply, 30000);
+
   // ---------- démarrage ----------
   let tries = 0;
-  const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); applyFx(); applyRetro(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
+  const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); applyFx(); applyRetro(); evApply(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
   setTimeout(boot, 1500);
   setInterval(() => { if (typeof S !== "undefined" && S && S.user && vip()) proLoad(); }, 60000);
 })();
