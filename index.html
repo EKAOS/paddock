@@ -3549,7 +3549,7 @@ function profileHTML(p){const n=p.name;const lock=p.private;const show=(p.show||
  <div class="av pp2av${compCls(p.comp)}${frCls((p.cosm||{}).f)}" style="background:${avColor(n)}">${p.avatar?`<img src="${esc(p.avatar)}" alt="">`:avInner(n)}</div>
  <h2 class="pfn2 pp2nm${hbCls((p.cosm||{}).hb)}">${nm(n)}${flameHTML(p.strk)}${compBadge(p.comp)}${wrapBadge((p.cosm||{}).w26)}${pionBadge(p.since)}${window.anBadge?anBadge(p.since):""}</h2>
  ${titleHTML(p.title)}${champsRibbon(n)}
- <div class="pp2meta">${proSinceHTML(p.name,p.pinfo)}${p.seen?`<span class="pp2st" id="ppst" data-n="${esc(n)}">${seenHTML(p.seen)}</span>`:""}<span>📅 Pilote depuis ${p.since?"le "+new Date(p.since).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"toujours"}</span>${p.guild?`<button class="pp2g" data-act="ginfo" data-g="${esc(p.guild)}">🏁 <b>${esc(p.guild)}</b> ›</button>`:""}</div>
+ <div class="pp2meta">${proSinceHTML(p.name,p.pinfo)}${p.gtro&&p.gtro.p?`<span class="pp2pro">🏆 ${p.gtro.w?`${p.gtro.w} victoire${p.gtro.w>1?"s":""}`:`${p.gtro.p} podium${p.gtro.p>1?"s":""}`} en guerre d'écuries</span>`:""}${p.seen?`<span class="pp2st" id="ppst" data-n="${esc(n)}">${seenHTML(p.seen)}</span>`:""}<span>📅 Pilote depuis ${p.since?"le "+new Date(p.since).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"toujours"}</span>${p.guild?`<button class="pp2g" data-act="ginfo" data-g="${esc(p.guild)}">🏁 <b>${esc(p.guild)}</b> ›</button>`:""}</div>
  ${plateHTML(p.plate,p.dep,(p.cosm||{}).ps)}
  </div>
  ${lock?`<div class="panel empty" style="padding:22px">${I.user}<b>Profil privé</b>Ajoutez ce joueur en ami pour voir sa collection.</div>`:`
@@ -3970,9 +3970,9 @@ if(S&&S.loggedOut){showSignup()}else{if(S)ensureMarket();render()}
 setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 }
 </script>
-<script src="online.js?v=87"></script>
+<script src="online.js?v=88"></script>
 <script src="v6.js?v=20"></script>
-<script src="pro.js?v=5"></script>
+<script src="pro.js?v=6"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>
 .s2i{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1a1611 0%,#0a0a0b 60%);color:var(--text,#f2efe8);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:var(--f-body,"Manrope",system-ui,sans-serif);opacity:0;animation:s2in .45s ease forwards;touch-action:pan-y}

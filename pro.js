@@ -48,6 +48,11 @@ body.lowfx *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
 body.retro{--bg:#12002b;--panel:#1d0640;--panel2:#26094f;--line:#3b0f6e;--line2:#4c1590;--green:#ff4fd8;--green-d:#a21caf;--text:#fdf4ff;--muted:#c4b5fd;background:#12002b;background-image:linear-gradient(transparent 0 calc(100% - 1px),rgba(255,79,216,.18) 0),linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(34,211,238,.14) 0);background-size:44px 44px;background-attachment:fixed}
 body.retro .btn.green,body.retro .btn.pro{background:linear-gradient(90deg,#ff4fd8,#22d3ee)!important;color:#12002b!important}
 body.retro h1,body.retro h2,body.retro .heye{text-shadow:0 0 12px rgba(255,79,216,.55)}
+.gpin{margin:0 0 12px;border-color:rgba(245,196,81,.4)}.gpint{white-space:pre-wrap;font-size:14.5px;line-height:1.45;margin-top:6px}
+.gperk{display:flex;align-items:center;gap:10px;opacity:.55;font-size:13.5px}.gperk.on{opacity:1}.gperk>span{font-size:18px;width:24px;text-align:center}.gperk em{font-style:normal;color:var(--muted);font-size:11.5px}
+.gwar{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--panel2)}.gwar.me{border:1px solid rgba(245,196,81,.5)}.gwar b{width:26px;text-align:center}.gwar em{font-style:normal;font-weight:700;color:var(--green)}
+.gtro{display:flex;flex-wrap:wrap;gap:6px}.gtro span{padding:4px 9px;border-radius:999px;background:var(--panel2);font-size:12px}
+.atel{margin-bottom:18px}.atelg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.atelg .btn{display:grid;gap:1px;padding:10px 4px;min-width:0}.atelg .btn b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atelg small{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}.atelc{margin-top:10px}
 `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -409,6 +414,91 @@ body.retro h1,body.retro h2,body.retro .heye{text-shadow:0 0 12px rgba(255,79,21
     const i = h.lastIndexOf('<button class="btn ghost block" data-act="credits"'); return i > 0 ? h.slice(0, i) + btn + h.slice(i) : h + btn;
   };
   OA.retro = () => { S.set.retro = !S.set.retro; save(); applyRetro(); render(true); };
+
+  // ================= ÉCURIES : annonce, avantages, coffre, guerre, historique =================
+  let gmT = 0;
+  async function gmLoad(force) {
+    if (!ON() || !S.guild) return; if (!force && U.gmore && U.gmore._g === S.guild.name && Date.now() - gmT < 60000) return; gmT = Date.now();
+    try { const r = await R("guild_more", { gname: S.guild.name }); U.gmore = Object.assign({ _g: S.guild.name }, r || {}); if (U.view === "guild") render(true); } catch (e) {}
+  }
+  const wkLbl = w => { const m = /^(\d{4})-(\d{2})$/.exec(w || ""); return m ? `sem. ${+m[2]}` : w; };
+  const oGuild2 = V.guild;
+  V.guild = function () {
+    let h = oGuild2.apply(this, arguments); if (!ON() || !S.guild || (U.gtab || "g") === "r") return h;
+    gmLoad(); const M = U.gmore; if (!M || M._g !== S.guild.name) return h;
+    const lv = M.lv || 1, wkN = Math.min(5, Math.floor(lv / 2)), med = r => r === 1 ? "🏆" : r === 2 ? "🥈" : "🥉";
+    const pin = M.pin || M.staff ? `<div class="panel gpin"><div class="headrow"><b>📌 Annonce</b>${M.staff ? '<button class="btn ghost" data-act="gpinedit" style="padding:6px 12px">Modifier</button>' : ""}</div><div class="gpint">${M.pin ? esc(M.pin) : '<span class="fine">Aucune annonce. Écris un message pour tous les membres.</span>'}</div></div>` : "";
+    const perks = [[2, "🎁", `Bonus de la semaine : ${Math.max(1, wkN)} paquet${wkN > 1 ? "s" : ""} pour chaque membre (+1 tous les 2 niveaux, 5 max)`], [3, "💰", "Coffre d'écurie partagé"], [4, "🏆", "Récompenses doublées en guerre d'écuries"], [6, "⭐", "Badge doré de l'écurie"]];
+    const perkP = `<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Avantages de l'écurie</b><span class="pill">Niv. ${lv}</span></div>${perks.map(x => `<div class="gperk ${lv >= x[0] ? "on" : ""}"><span>${lv >= x[0] ? x[1] : "🔒"}</span><div class="grow">${x[2]}</div><em>niv. ${x[0]}</em></div>`).join("")}${M.weekly && wkN >= 1 ? `<button class="btn green block" data-act="gweekly">Récupérer ${wkN} paquet${wkN > 1 ? "s" : ""} (bonus de la semaine)</button>` : M.weekly === false ? '<div class="fine">Bonus de la semaine déjà récupéré. Rendez-vous lundi !</div>' : ""}${(M.min_lv || 1) > 1 ? `<div class="fine">Niveau minimum pour rejoindre : ${M.min_lv}</div>` : ""}</div>`;
+    const chest = lv >= 3 && M.chest != null ? `<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>💰 Coffre de l'écurie</b><span class="pill">${fmt(M.chest)} pistons</span></div><div class="row" style="gap:8px"><input class="input" id="gcin" type="number" min="10" placeholder="Pistons à déposer" style="flex:1"><button class="btn ghost" data-act="gchput">Déposer</button></div>${M.staff ? `<div class="row" style="gap:8px"><select class="select" id="gcto" style="flex:1">${(S.guild.members || []).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</select><input class="input" id="gcam" type="number" min="1" placeholder="Montant" style="width:96px"><button class="btn ghost" data-act="gchgive">Donner</button></div>` : '<div class="fine">Le chef et les capitaines distribuent les pistons du coffre.</div>'}</div>` : "";
+    const W = M.war || {}, top = (W.top || []).slice(0, 5);
+    const war = `<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>⚔️ Guerre d'écuries</b><span class="pill">${W.on ? "EN COURS" : "Ven. 18 h → dim. 22 h"}</span></div>${W.on && top.length ? `<div class="fine">L'XP gagnée par les membres pendant le week-end compte. Top 3 : 5, 3 et 2 paquets pour chaque membre${lv >= 4 ? " (doublés pour vous)" : ""}.</div>${top.map((x, i) => `<div class="gwar ${x.n === S.guild.name ? "me" : ""}"><b>${i < 3 ? med(i + 1) : i + 1}</b><span class="grow">${esc(x.n)}</span><em>${fmt(x.pts)} XP</em></div>`).join("")}` : '<div class="fine">Chaque week-end, les écuries s\'affrontent : l\'XP gagnée par les membres du vendredi 18 h au dimanche 22 h compte. Les 3 meilleures gagnent des paquets et un trophée.</div>'}${(M.trophies || []).length ? `<div class="gtro">${M.trophies.slice(0, 8).map(t => `<span title="${esc(wkLbl(t.wk))}">${med(t.r)} ${esc(wkLbl(t.wk))}</span>`).join("")}</div>` : ""}</div>`;
+    const log = (M.log || []).length ? `<details class="panel" style="margin-top:12px"><summary class="headrow" style="cursor:pointer"><b>📜 Historique</b><span class="pill">${M.log.length}</span></summary><div class="stack" style="margin-top:8px">${M.log.slice(0, 20).map(x => `<div class="mdrow"><span>${esc(x.t)}</span><em>${new Date(x.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</em></div>`).join("")}</div></details>` : "";
+    return pin + h + perkP + chest + war + log;
+  };
+  Object.assign(OA, {
+    gpinedit: () => { modal(`<h2><span>Annonce de l'écurie</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><textarea class="input" id="gpinin" maxlength="200" rows="4" placeholder="Ex. : guerre d'écuries ce week-end, tout le monde ouvre ses paquets !">${esc((U.gmore && U.gmore.pin) || "")}</textarea><button class="btn green block" data-act="gpinsave">Épingler</button></div>`); },
+    gpinsave: async () => { try { await R("guild_set_pin", { txt: $("#gpinin").value }); closeModal(); toast("Annonce épinglée 📌"); gmLoad(true); } catch (x) { toast(x.message); } },
+    gweekly: async el => { el.disabled = true; try { const n = await R("guild_weekly_claim"); toast(`Bonus d'écurie : +${n} paquet${n > 1 ? "s" : ""} !`); await API().sync(); gmLoad(true); } catch (x) { toast(x.message); el.disabled = false; } },
+    gchput: async () => { const v = parseInt(($("#gcin") || {}).value) || 0; try { await R("guild_chest_put", { amount: v }); toast(`${fmt(v)} pistons déposés dans le coffre.`); await API().sync(); gmLoad(true); } catch (x) { toast(x.message); } },
+    gchgive: async () => { const n = ($("#gcto") || {}).value, v = parseInt(($("#gcam") || {}).value) || 0; try { await R("guild_chest_give", { name: n, amount: v }); toast(`${fmt(v)} pistons envoyés à ${n}.`); gmLoad(true); } catch (x) { toast(x.message); } },
+  });
+  // niveau minimum : réglage du chef dans « Modifier l'écurie »
+  const oGx2 = OA.gxedit;
+  OA.gxedit = (el, d) => {
+    if (oGx2) oGx2(el, d); if (!S.guild || S.guild.owner !== S.user.name) return;
+    const m = $(".modal .stack"); if (!m) return; const sec = document.createElement("div"); sec.className = "stack";
+    sec.innerHTML = `<div class="label">Niveau minimum pour rejoindre</div><input class="input" id="gminlv" type="number" min="1" max="100" value="${(U.gmore && U.gmore.min_lv) || 1}">`;
+    m.insertBefore(sec, m.querySelector('[data-act="gxsave"]') || null);
+  };
+  const oGs2 = OA.gxsave;
+  if (oGs2) OA.gxsave = async (el, d) => { const v = $("#gminlv"); if (v) { try { await R("guild_set_minlv", { v: parseInt(v.value) || 1 }); } catch (x) { toast(x.message); } } await oGs2(el, d); gmLoad(true); };
+
+  // ================= ATELIER : recyclage et fabrication =================
+  const DV = { C: 1, PC: 2, R: 5, SR: 12, UR: 30, L: 80 };
+  let dT = 0;
+  function dustLoad(force) { if (!ON() || (!force && Date.now() - dT < 30000)) return; dT = Date.now(); R("get_dust").then(v => { U.dust = +v || 0; if (U.view === "collection") render(true); }).catch(() => {}); }
+  const oSer2 = window.seriesHTML;
+  if (typeof oSer2 === "function") window.seriesHTML = function () {
+    const h = oSer2.apply(this, arguments); if (!ON()) return h; dustLoad();
+    const dup = r => Object.keys(S.col).filter(id => CARS[id] && CARS[id].r === r && S.col[id] > 1).reduce((a, id) => a + S.col[id] - 1, 0);
+    return `<div class="panel stack atel"><div class="headrow"><b>🛠️ Atelier</b><span class="pill">${fmt(U.dust || 0)} poussières</span></div><div class="fine">Recycle tes doubles en poussière d'atelier, puis fabrique la voiture de ton choix depuis sa fiche (touche une carte manquante).</div><div class="atelg">${["C", "PC", "R"].map(r => { const n = dup(r); return `<button class="btn ghost" data-act="recall" data-r="${r}" ${n ? "" : "disabled"}><b>${RNAME[r]}</b><small>${n} double${n > 1 ? "s" : ""}</small><small>→ ${fmt(n * DV[r])} ✨</small></button>`; }).join("")}</div><div class="fine">Valeur : commune 1 · peu commune 2 · rare 5 · super rare 12 · ultra rare 30 · légendaire 80. Fabriquer coûte 10 fois plus.</div></div>` + h;
+  };
+  const oCM = window.cardModal;
+  if (typeof oCM === "function") window.cardModal = function (id, mode) {
+    const r = oCM.apply(this, arguments);
+    try {
+      if (!ON() || !CARS[id] || id === 6670) return r; const v = DV[CARS[id].r]; if (!v) return r;
+      const m = document.querySelector(".modal .stack") || document.querySelector(".modal"); if (!m) return r;
+      const n = S.col[id] || 0, box = document.createElement("div"); box.className = "atelc";
+      if (n > 1) box.innerHTML = `<button class="btn ghost block" data-act="recone" data-id="${id}">🛠️ Recycler 1 double (+${v} poussière${v > 1 ? "s" : ""})</button>`;
+      else if (!n) box.innerHTML = `<button class="btn ghost block" data-act="craft" data-id="${id}">🛠️ Fabriquer · ${fmt(v * 10)} poussières</button>${U.dust != null ? `<div class="fine" style="text-align:center;margin-top:4px">Tu as ${fmt(U.dust)} poussières d'atelier</div>` : ""}`;
+      if (box.innerHTML) m.appendChild(box);
+    } catch (e) {}
+    return r;
+  };
+  Object.assign(OA, {
+    recall: async (el, d) => { el.disabled = true; try { const r = await R("recycle_all", { rar: d.r }); U.dust = r.dust; toast(`${r.cards} doubles recyclés : +${fmt(r.got)} poussières ✨`); await API().sync(); render(true); } catch (x) { toast(x.message); el.disabled = false; } },
+    recone: async (el, d) => { el.disabled = true; try { const r = await R("recycle_card", { cid: +d.id, k: 1 }); U.dust = r.dust; S.col[+d.id] = r.n; toast(`+${r.got} poussière${r.got > 1 ? "s" : ""} ✨ (total ${fmt(r.dust)})`); closeModal(); API().sync().then(() => render(true)).catch(() => {}); } catch (x) { toast(x.message); el.disabled = false; } },
+    craft: async (el, d) => { el.disabled = true; try { const r = await R("craft_card", { cid: +d.id }); U.dust = r.dust; S.col[+d.id] = (S.col[+d.id] || 0) + 1; try { blip(880); } catch (e) {} toast(`${CARS[+d.id].n} fabriquée ! (−${fmt(r.cost)} poussières)`); closeModal(); API().sync().then(() => render(true)).catch(() => {}); } catch (x) { toast(x.message); el.disabled = false; } },
+  });
+
+  // ================= ENCHÈRES DE L'ÉQUIPE PADDOCK (fondateur) =================
+  const oMod2 = V.mod;
+  if (typeof oMod2 === "function") V.mod = function () {
+    const h = oMod2.apply(this, arguments); try { if (!(typeof isFounder === "function" && isFounder())) return h; } catch (e) { return h; }
+    return `<button class="btn ghost block" data-act="houseauc" style="margin-bottom:10px">🏷️ Lancer une enchère de l'équipe Paddock</button>` + h;
+  };
+  Object.assign(OA, {
+    houseauc: () => {
+      U.haq = "";
+      modal(`<h2><span>Enchère de l'équipe</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><input class="input" id="haq" placeholder="Chercher une voiture" oninput="OA._hadraw(this.value)"><div class="stack" id="hal" style="max-height:34vh;overflow:auto"></div><div class="row" style="gap:8px"><input class="input" id="hap" type="number" min="5" value="500" style="flex:1;min-width:110px" aria-label="Prix de départ" placeholder="Prix de départ"><select class="select" id="hah" style="width:auto;flex:none"><option value="6">6 h</option><option value="24" selected>24 h</option><option value="48">48 h</option><option value="72">72 h</option></select></div><div class="fine" id="hasel">Choisis une voiture.</div><button class="btn green block" data-act="hago">Mettre aux enchères</button></div>`);
+      OA._hadraw("");
+    },
+    _hadraw: q => { q = (q || "").toLowerCase(); const ids = q.length < 2 ? [] : CARS.map((c, i) => [c, i]).filter(([c]) => c && (c.b + " " + c.n).toLowerCase().includes(q)).slice(0, 30); const l = $("#hal"); if (l) l.innerHTML = ids.map(([c, i]) => `<button class="mdrow" data-act="hapick" data-id="${i}" style="width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer"><span>${esc(c.b + " " + c.n)}</span><em>${c.r}</em></button>`).join("") || '<div class="fine">Tape au moins 2 lettres.</div>'; },
+    hapick: (el, d) => { U.haid = +d.id; const s = $("#hasel"); if (s) s.textContent = "Voiture choisie : " + CARS[U.haid].b + " " + CARS[U.haid].n; },
+    hago: async () => { if (U.haid == null) return toast("Choisis une voiture."); try { await R("mod_house_auction", { card: U.haid, price: parseInt($("#hap").value) || 500, hours: +$("#hah").value }); closeModal(); toast("Enchère lancée au marché 🏷️"); API().sync().catch(() => {}); } catch (x) { toast(x.message); } },
+  });
 
   // ---------- démarrage ----------
   let tries = 0;
