@@ -875,6 +875,20 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
       if (t.id === "msmode") { const p = $("#msprice"); if (p) p.style.display = t.value === "fix" ? "" : "none"; }
     });
     document.addEventListener("input", e => { if (e.target && e.target.id === "msq") { U.msq = e.target.value; const l = $("#mslist"); if (l) l.innerHTML = listHTML(); } });
+    // Pro : vendre à la chaîne, sans attendre la resynchro entre deux ventes
+    const oSellgo = OA.sellgo;
+    OA.sellgo = async (el, d, e) => {
+      if (!ON() || !meVip()) return oSellgo && oSellgo(el, d, e);
+      const pr = $("#sprice"), du = $("#sdur"); if (!pr || !du) return oSellgo && oSellgo(el, d, e);
+      el.disabled = true;
+      try { await R("create_listing", { card: +d.id, price: Math.max(5, parseInt(pr.value) || 0), minutes: +du.value }); }
+      catch (x) { toast(x.message); el.disabled = false; return; }
+      if (S.col[d.id] > 1) S.col[d.id]--; else delete S.col[d.id];
+      S.listings.push({ id: "tmp" + Date.now(), card: +d.id, mine: true, bids: [], t: now(), end: now() + du.value * 60000, start: Math.max(5, parseInt(pr.value) || 0), seller: S.user.name });
+      const l = left(); toast(`${CARS[d.id].n} mise en vente ✓${l > 0 ? ` · encore ${l} place${l > 1 ? "s" : ""}` : ""}`);
+      if (l > 0 && typeof sellPick === "function") sellPick(); else { closeModal(); U.mk.tab = "mine"; }
+      clearTimeout(window._sellSync); window._sellSync = setTimeout(() => { API().sync().then(() => render(true)).catch(() => {}); }, 2500);
+    };
     Object.assign(OA, {
       msell: () => { U.msel = {}; U.msq = ""; msModal(); },
       msall: (el, d) => { U.msall = d.v === "1"; const l = $("#mslist"); if (l) l.innerHTML = listHTML(); el.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); },
