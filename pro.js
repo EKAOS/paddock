@@ -477,15 +477,34 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   const oGs2 = OA.gxsave;
   if (oGs2) OA.gxsave = async (el, d) => { const v = $("#gminlv"); if (v) { try { await R("guild_set_minlv", { v: parseInt(v.value) || 1 }); } catch (x) { toast(x.message); } } await oGs2(el, d); gmLoad(true); };
 
+  // ---------- annonce en haut : changement de l'atelier ----------
+  const CR_DL0 = Date.parse("2026-12-26T12:00:00Z");
+  (function crPop() {
+    let seen = false; try { seen = localStorage.getItem("paddock-crpop") === "1"; } catch (e) {}
+    if (seen || Date.now() >= CR_DL0) return;
+    const st = document.createElement("style"); st.textContent = ".crpop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:9500;width:min(440px,calc(100% - 24px));background:var(--card,#16161b);border:1px solid var(--gold,#cfb27a);border-radius:16px;padding:12px 40px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);font-size:14px;line-height:1.4}.crpop.on{transform:translate(-50%,0)}.crpop b{color:var(--gold,#cfb27a)}.crpop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;background:none;color:var(--muted,#999);font-size:18px;cursor:pointer}";
+    document.head.appendChild(st);
+    const show = () => {
+      if (!document.body || document.querySelector(".crpop")) return;
+      const d = document.createElement("div"); d.className = "crpop"; d.setAttribute("role", "status");
+      d.innerHTML = `<button class="x" aria-label="Fermer">✕</button><b>🛠️ Atelier : changement ${new Date().getDate() === 26 ? "aujourd'hui" : "demain"} à 13 h</b><br>Fabriquer une carte coûtera plus cher (commune 50, légendaire 1 200 poussières) et ce sera 10 fabrications max par semaine. Le recyclage ne change pas.`;
+      d.querySelector(".x").onclick = () => { try { localStorage.setItem("paddock-crpop", "1"); } catch (e) {} d.classList.remove("on"); setTimeout(() => d.remove(), 500); };
+      document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
+    };
+    setTimeout(show, 2500);
+  })();
+
   // ================= ATELIER : recyclage et fabrication =================
   const DV = { C: 1, PC: 2, R: 5, SR: 12, UR: 30, L: 80 };
+  const CR_NEW = { C: 50, PC: 80, R: 150, SR: 300, UR: 600, L: 1200 }, CR_DL = Date.parse("2026-12-26T12:00:00Z");
+  const crCost = r => Date.now() >= CR_DL ? CR_NEW[r] : DV[r] * 10;
   let dT = 0;
   function dustLoad(force) { if (!ON() || (!force && Date.now() - dT < 30000)) return; dT = Date.now(); R("get_dust").then(v => { U.dust = +v || 0; if (U.view === "collection") render(true); }).catch(() => {}); }
   const oSer2 = window.seriesHTML;
   if (typeof oSer2 === "function") window.seriesHTML = function () {
     const h = oSer2.apply(this, arguments); if (!ON()) return h; dustLoad();
     const dup = r => Object.keys(S.col).filter(id => CARS[id] && CARS[id].r === r && S.col[id] > 1).reduce((a, id) => a + S.col[id] - 1, 0);
-    return `<div class="panel stack atel"><div class="headrow"><b>🛠️ Atelier</b><span class="pill">${fmt(U.dust || 0)} poussières</span></div><div class="fine">Recycle tes doubles en poussière d'atelier, puis fabrique la voiture de ton choix depuis sa fiche (touche une carte manquante).</div><div class="atelg">${["C", "PC", "R"].map(r => { const n = dup(r); return `<button class="btn ghost" data-act="recall" data-r="${r}" ${n ? "" : "disabled"}><b>${RNAME[r]}</b><small>${n} double${n > 1 ? "s" : ""}</small><small>→ ${fmt(n * DV[r])} ✨</small></button>`; }).join("")}</div><div class="fine">Valeur : commune 1 · peu commune 2 · rare 5 · super rare 12 · ultra rare 30 · légendaire 80. Fabriquer coûte 10 fois plus.</div></div>` + h;
+    return `<div class="panel stack atel"><div class="headrow"><b>🛠️ Atelier</b><span class="pill">${fmt(U.dust || 0)} poussières</span></div><div class="fine">Recycle tes doubles en poussière d'atelier, puis fabrique la voiture de ton choix depuis sa fiche (touche une carte manquante).</div><div class="atelg">${["C", "PC", "R"].map(r => { const n = dup(r); return `<button class="btn ghost" data-act="recall" data-r="${r}" ${n ? "" : "disabled"}><b>${RNAME[r]}</b><small>${n} double${n > 1 ? "s" : ""}</small><small>→ ${fmt(n * DV[r])} ✨</small></button>`; }).join("")}</div><div class="fine">Valeur : commune 1 · peu commune 2 · rare 5 · super rare 12 · ultra rare 30 · légendaire 80. ${Date.now() >= CR_DL ? `Fabriquer : commune 50 · peu commune 80 · rare 150 · super rare 300 · ultra rare 600 · légendaire 1 200. Maximum 10 fabrications par semaine.` : `Fabriquer coûte 10 fois plus. <b style="color:var(--gold)">${new Date().getDate() === 26 ? "Aujourd'hui" : "Demain"} 13 h : nouveaux prix (commune 50 · légendaire 1 200) et 10 fabrications max par semaine.</b>`}</div></div>` + h;
   };
   const oCM = window.cardModal;
   if (typeof oCM === "function") window.cardModal = function (id, mode) {
@@ -495,7 +514,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
       const m = document.querySelector(".modal .stack") || document.querySelector(".modal"); if (!m) return r;
       const n = S.col[id] || 0, box = document.createElement("div"); box.className = "atelc";
       if (n > 1) box.innerHTML = `<button class="btn ghost block" data-act="recone" data-id="${id}">🛠️ Recycler 1 double (+${v} poussière${v > 1 ? "s" : ""})</button>`;
-      else if (!n) box.innerHTML = `<button class="btn ghost block" data-act="craft" data-id="${id}">🛠️ Fabriquer · ${fmt(v * 10)} poussières</button>${U.dust != null ? `<div class="fine" style="text-align:center;margin-top:4px">Tu as ${fmt(U.dust)} poussières d'atelier</div>` : ""}`;
+      else if (!n) box.innerHTML = `<button class="btn ghost block" data-act="craft" data-id="${id}">🛠️ Fabriquer · ${fmt(crCost(CARS[id].r))} poussières</button>${U.dust != null ? `<div class="fine" style="text-align:center;margin-top:4px">Tu as ${fmt(U.dust)} poussières d'atelier</div>` : ""}`;
       if (box.innerHTML) m.appendChild(box);
     } catch (e) {}
     return r;
@@ -503,7 +522,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   Object.assign(OA, {
     recall: async (el, d) => { el.disabled = true; try { const r = await R("recycle_all", { rar: d.r }); U.dust = r.dust; toast(`${r.cards} doubles recyclés : +${fmt(r.got)} poussières ✨`); await API().sync(); render(true); } catch (x) { toast(x.message); el.disabled = false; } },
     recone: async (el, d) => { el.disabled = true; try { const r = await R("recycle_card", { cid: +d.id, k: 1 }); U.dust = r.dust; S.col[+d.id] = r.n; toast(`+${r.got} poussière${r.got > 1 ? "s" : ""} ✨ (total ${fmt(r.dust)})`); closeModal(); API().sync().then(() => render(true)).catch(() => {}); } catch (x) { toast(x.message); el.disabled = false; } },
-    craft: async (el, d) => { el.disabled = true; try { const r = await R("craft_card", { cid: +d.id }); U.dust = r.dust; S.col[+d.id] = (S.col[+d.id] || 0) + 1; try { blip(880); } catch (e) {} toast(`${CARS[+d.id].n} fabriquée ! (−${fmt(r.cost)} poussières)`); closeModal(); API().sync().then(() => render(true)).catch(() => {}); } catch (x) { toast(x.message); el.disabled = false; } },
+    craft: async (el, d) => { el.disabled = true; try { const r = await R("craft_card", { cid: +d.id }); U.dust = r.dust; S.col[+d.id] = (S.col[+d.id] || 0) + 1; try { blip(880); } catch (e) {} toast(`${CARS[+d.id].n} fabriquée ! (−${fmt(r.cost)} poussières)${r.left != null ? ` · encore ${r.left} cette semaine` : ""}`); closeModal(); API().sync().then(() => render(true)).catch(() => {}); } catch (x) { toast(x.message); el.disabled = false; } },
   });
 
   // ================= ENCHÈRES DE L'ÉQUIPE PADDOCK (fondateur) =================
