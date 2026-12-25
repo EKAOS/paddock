@@ -14,4 +14,4 @@ jobs:
       - run: python3 tools/photos.py
       - run: |
           git config user.name "paddock-bot" && git config user.email "bot@paddock.click"
-          git add tools/photos_result.json && git commit -m "Résultat recherche photos" && git pull --rebase origin photos-bot && git push origin HEAD:photos-bot
+          git add tools/photos_result.json && git commit -m "Résultat recherche photos" && git pull --rebase --autostash origin photos-bot && git push origin HEAD:photos-bot
