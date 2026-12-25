@@ -26,10 +26,11 @@ body.oled .topbar,body.oled .tabbar,body.oled nav{background:#000!important}
 .crdl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.crdl span{padding:5px 11px;border-radius:999px;background:linear-gradient(90deg,rgba(245,196,81,.16),rgba(232,121,249,.12));border:1px solid rgba(245,196,81,.3);color:#fde68a;font-weight:700;font-size:13px}
 .nfch{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}.nfch button{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}.nfch button.on{border-color:#f5c451;background:rgba(245,196,81,.15)}.nfch em{font-style:normal;color:var(--muted);margin-left:3px}
 .nfl .lrow .nfi{font-size:18px;width:26px;text-align:center;flex:none}
+.gpg{padding-top:0!important;gap:12px}.gpgh{position:relative;margin:-20px -20px 0;padding:30px 20px 18px;text-align:center;border-radius:22px 22px 0 0;background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 55%,#000),color-mix(in srgb,var(--gc) 18%,var(--panel)) 75%);overflow:hidden}.gpgh::before{content:"";position:absolute;inset:0;opacity:.7;pointer-events:none}.gpgh>*{position:relative}.gpgh .x{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0,0,.35);border-radius:50%;width:36px;height:36px;display:grid;place-items:center}.gpgl{width:84px!important;height:84px!important;font-size:46px!important;margin:0 auto 10px;border-radius:24px;box-shadow:0 0 0 3px var(--gc),0 10px 30px rgba(0,0,0,.5)!important;background:color-mix(in srgb,var(--gc) 30%,#111)!important}.gpgn{margin:0!important;display:block!important;font-size:24px!important;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.7);overflow-wrap:anywhere}.gpgs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.gpgs span{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.4);color:#fff}.gpgs .gpgrec{background:var(--green);color:#06120a}.gpgp small{display:block;font-size:12px;color:var(--muted);margin-top:6px;text-align:center}.gpgpb{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.gpgpb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gc),color-mix(in srgb,var(--gc) 50%,#fff))}.gpgg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.gpgt{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;min-width:0}.gpgt b{display:block;font-family:var(--f-head);font-size:18px}.gpgt small{display:block;font-size:11px;color:var(--muted);margin-top:2px}.gpgm{font-style:italic;color:var(--text);background:color-mix(in srgb,var(--gc) 12%,var(--panel2));border-left:3px solid var(--gc);border-radius:10px;padding:10px 12px;font-size:14px}.gpgr{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);margin-right:6px}.gpgr.own{background:color-mix(in srgb,var(--gold) 22%,transparent);border-color:var(--gold);color:var(--gold)}.gpgme{text-align:center;align-self:center}
 .v6gx.gban{position:relative;overflow:hidden}.v6gx.gban::before{content:"";position:absolute;inset:0 0 auto 0;height:70px;opacity:.55;pointer-events:none}
-.gbsw.gb-flamme,.v6gx.gb-flamme::before{background:linear-gradient(120deg,#7f1d1d,#ea580c,#facc15)}.gbsw.gb-ocean,.v6gx.gb-ocean::before{background:linear-gradient(120deg,#0c4a6e,#0891b2,#67e8f9)}
-.gbsw.gb-nuit,.v6gx.gb-nuit::before{background:linear-gradient(120deg,#020617,#312e81,#7c3aed)}.gbsw.gb-or,.v6gx.gb-or::before{background:linear-gradient(120deg,#78350f,#d6b46a,#fef3c7)}
-.gbsw.gb-carbone,.v6gx.gb-carbone::before{background:repeating-linear-gradient(45deg,#18181b 0 6px,#27272a 6px 12px)}.gbsw.gb-aurore,.v6gx.gb-aurore::before{background:linear-gradient(120deg,#22d3ee,#a78bfa,#f472b6,#34d399)}
+.gbsw.gb-flamme,.v6gx.gb-flamme::before,.gpgh.gb-flamme::before{background:linear-gradient(120deg,#7f1d1d,#ea580c,#facc15)}.gbsw.gb-ocean,.v6gx.gb-ocean::before,.gpgh.gb-ocean::before{background:linear-gradient(120deg,#0c4a6e,#0891b2,#67e8f9)}
+.gbsw.gb-nuit,.v6gx.gb-nuit::before,.gpgh.gb-nuit::before{background:linear-gradient(120deg,#020617,#312e81,#7c3aed)}.gbsw.gb-or,.v6gx.gb-or::before,.gpgh.gb-or::before{background:linear-gradient(120deg,#78350f,#d6b46a,#fef3c7)}
+.gbsw.gb-carbone,.v6gx.gb-carbone::before,.gpgh.gb-carbone::before{background:repeating-linear-gradient(45deg,#18181b 0 6px,#27272a 6px 12px)}.gbsw.gb-aurore,.v6gx.gb-aurore::before,.gpgh.gb-aurore::before{background:linear-gradient(120deg,#22d3ee,#a78bfa,#f472b6,#34d399)}
 .v6gx.gban>*{position:relative}
 .gsh{border-radius:0!important}.gs-ecu{clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}.gs-rond{border-radius:50%!important}.gs-hexa{clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}.gs-losange{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
 .gpo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gpo button{display:grid;justify-items:center;gap:5px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:12px;cursor:pointer}.gpo button.on{border-color:#f5c451;box-shadow:0 0 0 1px #f5c451}
@@ -454,12 +455,44 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   // ---------- postuler dans une écurie ----------
   let myReqT = 0;
   function myReqLoad(force) { if (!ON() || S.guild || (!force && Date.now() - myReqT < 60000)) return Promise.resolve(); myReqT = Date.now(); return R("guild_my_requests").then(r => { U.myreqs = r || []; }).catch(() => {}); }
-  const oOG = window.OG;
+  // ---------- belle page d'écurie ----------
+  const oOG = window.OG, oGH = window.guildHTML;
+  const GROLE = { capitaine: "⭐ Capitaine", mecano: "🔧 Mécano", recrue: "🌱 Recrue" };
+  function gPageHTML(g, P) {
+    const col = P.color || "#cfb27a", lv = P.lv || 1, cur = 2000 * (lv - 1) * (lv - 1), nxt = 2000 * lv * lv, pct = Math.max(3, Math.min(100, Math.round((P.xp - cur) / Math.max(1, nxt - cur) * 100)));
+    const xps = P.xps || {}, roles = P.roles || {};
+    const rank = m => m.u === g.owner ? 0 : roles[m.u] === "capitaine" ? 1 : roles[m.u] ? 2 : 3;
+    const mem = g.members.slice().sort((a, b) => rank(a) - rank(b) || (xps[b.u] || 0) - (xps[a.u] || 0));
+    const role = m => m.u === g.owner ? `<span class="gpgr own">👑 Fondateur</span>` : roles[m.u] ? `<span class="gpgr">${esc(GROLE[roles[m.u]] || roles[m.u])}</span>` : "";
+    const st = (v, l) => `<div class="gpgt"><b>${v}</b><small>${l}</small></div>`;
+    let act = "";
+    if (P.mine) act = `<div class="pill gpgme">🏁 C'est ton écurie</div>`;
+    else if (ON() && !S.guild && P.recruit) act = P.applied || (U.myreqs || []).includes(g.name) ? `<button class="btn ghost block" disabled>✓ Candidature envoyée</button>` : `<button class="btn green block" data-act="gapply" data-g="${esc(g.name)}">📨 Postuler</button>`;
+    return `<div class="pp stack gpg" style="--gc:${esc(col)}">
+ <div class="gpgh${P.banner ? " gb-" + esc(P.banner) : ""}"><button class="x" data-act="close" aria-label="Fermer">${I.x}</button>
+  <div class="v6glogo gpgl${P.shape ? " gsh gs-" + esc(P.shape) : ""}">${esc(P.logo || "🏁")}</div>
+  <h2 class="gpgn">${esc(g.name)}</h2>
+  <div class="gpgs"><span>Niveau ${lv}</span><span>#${P.rank}${P.of ? " sur " + P.of : ""}</span>${P.recruit ? `<span class="gpgrec">📣 Recrute</span>` : `<span>🔒 Sur invitation</span>`}</div>
+ </div>
+ <div class="gpgp"><div class="gpgpb"><i style="width:${pct}%"></i></div><small>${fmt(P.xp)} XP · niveau ${lv + 1} à ${fmt(nxt)} XP</small></div>
+ <div class="gpgg">${st(g.members.length, "membre" + (g.members.length > 1 ? "s" : ""))}${st(fmt(P.cards || 0), "voitures")}${st(P.wins || 0, "victoire" + ((P.wins || 0) > 1 ? "s" : "") + " 🏆")}${st(P.podiums || 0, "podium" + ((P.podiums || 0) > 1 ? "s" : ""))}</div>
+ ${P.msg ? `<div class="gpgm">« ${esc(P.msg)} »</div>` : ""}
+ ${P.recruit && P.min_lv > 1 && !P.mine ? `<div class="fine" style="margin:0">Niveau ${P.min_lv} minimum pour rejoindre.</div>` : ""}
+ ${act}
+ <div class="label" style="margin-top:4px">Pilotes${g.owner ? ` · fondée par ${esc(g.owner)}` : ""}</div>
+ <div class="stack" style="gap:8px">${mem.map(m => `<div class="lrow" data-act="who" data-n="${esc(m.u)}" role="button" style="cursor:pointer"><div class="av" style="background:${avColor(m.u)}">${avInner(m.u)}${dotHTML(m.u)}</div><div class="name" style="min-width:0">${nm(m.u)}<div class="sub">${role(m)}${m.n != null ? fmt(m.n) + " voitures" : ""}</div></div></div>`).join("")}</div>
+</div>`;
+  }
+  if (oGH) window.guildHTML = g => { const P = U.gpage && U.gpage.name === g.name ? U.gpage : null; try { return P ? gPageHTML(g, P) : oGH(g); } catch (e) { return oGH(g); } };
   if (oOG) window.OG = async g => {
-    await oOG(g); if (!ON() || S.guild) return; await myReqLoad();
+    U.gpage = null;
+    modal(`<div class="pp"><h2><span>${esc(g)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="spin"></div></div>`);
+    await Promise.all([R("guild_page", { gname: g }).then(r => { U.gpage = r; }).catch(() => {}), myReqLoad()]);
+    await oOG(g);
+    if (U.gpage || !ON() || S.guild) return;
     const pp = $(".modal .pp"); if (!pp || !pp.querySelector("h2") || pp.querySelector(".gapb")) return;
     const sent = (U.myreqs || []).includes(g), b = document.createElement("div"); b.className = "gapb"; b.style.marginTop = "14px";
-    b.innerHTML = sent ? `<button class="btn ghost block" disabled>✓ Candidature envoyée</button>` : `<button class="btn green block" data-act="gapply" data-g="${esc(g)}">📨 Postuler ${NB()}</button>`;
+    b.innerHTML = sent ? `<button class="btn ghost block" disabled>✓ Candidature envoyée</button>` : `<button class="btn green block" data-act="gapply" data-g="${esc(g)}">📨 Postuler</button>`;
     pp.appendChild(b);
   };
   Object.assign(OA, {
