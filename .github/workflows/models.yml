@@ -1,0 +1,17 @@
+name: Modèles Commons
+on:
+  push:
+    branches: [photos-bot]
+    paths: ['tools/models.py', 'tools/models.json']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/models.py
+      - run: |
+          git config user.name "paddock-bot" && git config user.email "bot@paddock.click"
+          git add tools/models_result.json && git commit -m "Résultat modèles Commons" && git pull --rebase origin photos-bot && git push origin HEAD:photos-bot
