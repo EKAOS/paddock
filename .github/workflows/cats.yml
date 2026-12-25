@@ -1,0 +1,16 @@
+name: Catégories Commons
+on:
+  push:
+    branches: [photos-bot]
+    paths: ['tools/cats.py', 'tools/cats.json']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/cats.py
+      - run: |
+          git config user.name "paddock-bot" && git config user.email "bot@paddock.click"
+          git add tools/cats_result.json && git commit -m "Résultat catégories Commons" && git push origin HEAD:photos-bot
