@@ -280,7 +280,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   const oMod = V.mod;
   if (typeof oMod === "function") V.mod = function () {
     const h = oMod.apply(this, arguments); try { if (!isMod(S.user.name)) return h; } catch (e) { return h; }
-    return `<div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ghost" data-act="moderrs" style="flex:1">🐞 Erreurs des joueurs</button><button class="btn ghost" data-act="modimgs" style="flex:1">🖼️ Photos cassées</button></div>` + h;
+    return `<div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ghost" data-act="moderrs" style="flex:1">🐞 Erreurs des joueurs</button><button class="btn ghost" data-act="modimgs" style="flex:1">🖼️ Photos cassées</button></div><button class="btn ghost block" data-act="modbugs" style="margin-bottom:10px">🐞 Bugs signalés par les joueurs</button>` + h;
   };
   Object.assign(OA, {
     moderrs: async () => {
@@ -306,7 +306,8 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   V.settings = function () {
     const h = oSet2.apply(this, arguments); const v = S.set.lowfx, on = v === true || (v == null && slowDev());
     const btn = `<button class="btn ghost block" data-act="lowfx" style="margin-top:10px">${on ? "✨ Animations réduites : activées" : "✨ Animations réduites : désactivées"}${v == null ? " (auto)" : ""}</button>`;
-    const i = h.lastIndexOf('<button class="btn ghost block" data-act="credits"'); return i > 0 ? h.slice(0, i) + btn + h.slice(i) : h + btn;
+    const bug = ON() ? `<button class="btn ghost block" data-act="bugrep" style="margin-top:10px">🐞 Signaler un bug</button>` : "";
+    const i = h.lastIndexOf('<button class="btn ghost block" data-act="credits"'); return i > 0 ? h.slice(0, i) + btn + bug + h.slice(i) : h + btn + bug;
   };
   OA.lowfx = () => { const on = document.body.classList.contains("lowfx"); S.set.lowfx = !on; save(); applyFx(); render(true); toast(!on ? "Animations réduites : le jeu sera plus fluide." : "Toutes les animations sont de retour."); };
 
@@ -479,11 +480,11 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
 
   // ---------- annonce en haut : changement de l'atelier ----------
   const CR_DL0 = Date.parse("2026-12-26T12:00:00Z");
+  { const st = document.createElement("style"); st.textContent = ".crpop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:9500;width:min(440px,calc(100% - 24px));background:var(--card,#16161b);border:1px solid var(--gold,#cfb27a);border-radius:16px;padding:12px 40px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);font-size:14px;line-height:1.4}.crpop.on{transform:translate(-50%,0)}.crpop b{color:var(--gold,#cfb27a)}.crpop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;background:none;color:var(--muted,#999);font-size:18px;cursor:pointer}";
+    document.head.appendChild(st); }
   (function crPop() {
     let seen = false; try { seen = localStorage.getItem("paddock-crpop") === "1"; } catch (e) {}
     if (seen || Date.now() >= CR_DL0) return;
-    const st = document.createElement("style"); st.textContent = ".crpop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translate(-50%,-140%);z-index:9500;width:min(440px,calc(100% - 24px));background:var(--card,#16161b);border:1px solid var(--gold,#cfb27a);border-radius:16px;padding:12px 40px 12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);font-size:14px;line-height:1.4}.crpop.on{transform:translate(-50%,0)}.crpop b{color:var(--gold,#cfb27a)}.crpop .x{position:absolute;top:8px;right:8px;width:28px;height:28px;border:0;background:none;color:var(--muted,#999);font-size:18px;cursor:pointer}";
-    document.head.appendChild(st);
     const show = () => {
       if (!document.body || document.querySelector(".crpop")) return;
       const d = document.createElement("div"); d.className = "crpop"; d.setAttribute("role", "status");
@@ -492,6 +493,56 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
       document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
     };
     setTimeout(show, 2500);
+  })();
+
+  // ---------- signaler un bug ----------
+  let bugImg = null;
+  function bugShrink(file) {
+    return new Promise(res => { const fr = new FileReader(); fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); let q = .7, d = c.toDataURL("image/jpeg", q); while (d.length > 440000 && q > .3) { q -= .1; d = c.toDataURL("image/jpeg", q); } res(d.length <= 440000 ? d : null); }; im.onerror = () => res(null); im.src = fr.result; }; fr.onerror = () => res(null); fr.readAsDataURL(file); });
+  }
+  function bugModal() {
+    bugImg = null;
+    modal(`<h2><span>🐞 Signaler un bug</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack">
+ <div class="fine" style="text-align:left;margin:0">Explique ce qui ne marche pas : ce que tu faisais, ce qui s'est passé, et sur quel écran. Une capture d'écran aide beaucoup !</div>
+ <textarea class="input" id="bugt" rows="4" maxlength="1500" placeholder="Ex : quand j'ouvre un paquet, la carte s'affiche de travers"></textarea>
+ <label class="btn ghost block" style="cursor:pointer"><input type="file" id="bugf" accept="image/*" hidden>📷 <span id="bugfl">Ajouter une capture d'écran</span></label>
+ <div class="fine" style="text-align:left;margin:0">Ton téléphone et la version du jeu sont ajoutés automatiquement.</div>
+ <button class="btn green block" data-act="buggo">Envoyer</button></div>`);
+    const f = $("#bugf"); if (f) f.onchange = async () => { const x = f.files && f.files[0]; if (!x) return; $("#bugfl").textContent = "Préparation…"; bugImg = await bugShrink(x); $("#bugfl").textContent = bugImg ? "✓ Capture ajoutée" : "Image trop lourde, essaie une autre"; };
+  }
+  Object.assign(OA, {
+    bugrep: () => { if (!ON()) { toast("Connecte-toi pour signaler un bug."); return; } bugModal(); },
+    buggo: async el => {
+      const t = ($("#bugt") || {}).value || ""; if (t.trim().length < 5) { toast("Décris le bug en quelques mots."); return; }
+      el.disabled = true;
+      try { await R("report_bug", { txt: t, page: String(U.view || ""), ua: navigator.userAgent.slice(0, 200), v: [...document.scripts].map(x => (x.src.match(/(\w+)\.js\?v=([\w]+)/) || []).slice(1).join("=")).filter(Boolean).join(" "), img: bugImg }); closeModal(); toast("Merci ! Ton signalement est envoyé, on regarde ça 🛠️"); }
+      catch (x) { toast(x.message); el.disabled = false; }
+    },
+    modbugs: async () => {
+      modal(`<h2><span>Bugs signalés</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="spin"></div>`);
+      let L = []; try { L = (await R("mod_bug_reports")) || []; } catch (x) { toast(x.message); }
+      U.bugs = L;
+      modal(`<h2><span>Bugs signalés</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack" style="max-height:72vh;overflow:auto">${L.map((b, i) => `<div class="lrow" style="display:block;${b.done ? "opacity:.5" : ""}"><div style="font-size:14px;white-space:pre-wrap">${esc(b.txt)}</div>${b.img ? `<img src="${b.img}" alt="Capture" style="margin-top:8px;max-height:220px;border-radius:10px;cursor:zoom-in" data-act="modbugimg" data-i="${i}">` : ""}<div class="fine" style="text-align:left">${esc(b.u || "?")} · ${new Date(b.at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}${b.page ? " · écran " + esc(b.page) : ""}<br>${esc(b.ua || "")}</div><button class="btn ghost" style="margin-top:6px" data-act="modbugok" data-id="${b.id}">${b.done ? "↩︎ Remettre à traiter" : "✓ Réglé"}</button></div>`).join("") || '<div class="fine">Aucun bug signalé pour le moment.</div>'}</div>`);
+    },
+    modbugimg: (el, d) => { const b = (U.bugs || [])[+d.i]; if (b && b.img) modal(`<h2><span>Capture</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><img src="${b.img}" alt="Capture" style="width:100%;border-radius:12px">`); },
+    modbugok: async (el, d) => { el.disabled = true; try { await R("mod_bug_done", { bid: +d.id }); OA.modbugs(); } catch (x) { toast(x.message); el.disabled = false; } },
+  });
+  // annonce en haut : comment signaler un bug (une seule fois, après celle de l'atelier)
+  (function bugPop() {
+    let seen = false; try { seen = localStorage.getItem("paddock-bugpop") === "1"; } catch (e) {}
+    if (seen) return;
+    let tries = 0;
+    const go = () => {
+      if (!document.body || !ON() || document.querySelector(".crpop") || document.querySelector(".overlay") || document.querySelector(".gfpack")) { if (++tries < 120) setTimeout(go, 2500); return; }
+      if (document.querySelector(".bugpop")) return;
+      const d = document.createElement("div"); d.className = "crpop bugpop"; d.setAttribute("role", "status");
+      d.innerHTML = `<button class="x" aria-label="Fermer">✕</button><b>🐞 Un bug ? Dis-le nous !</b><br>Va dans <b style="color:inherit">Plus → Paramètres → Signaler un bug</b>, décris le souci et ajoute une capture d'écran.<div style="margin-top:10px"><button class="btn green" data-act="bugrep" style="padding:8px 14px">Signaler un bug</button></div>`;
+      const close = () => { try { localStorage.setItem("paddock-bugpop", "1"); } catch (e) {} d.classList.remove("on"); setTimeout(() => d.remove(), 500); };
+      d.querySelector(".x").onclick = close; d.querySelector("[data-act=bugrep]").addEventListener("click", close);
+      document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
+      setTimeout(() => { if (d.isConnected) close(); }, 20000);
+    };
+    setTimeout(go, 4000);
   })();
 
   // ================= ATELIER : recyclage et fabrication =================
