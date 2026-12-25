@@ -2,7 +2,7 @@ name: Photos manquantes
 on:
   push:
     branches: [photos-bot]
-    paths: ['tools/photos.py', '.github/workflows/photos.yml']
+    paths: ['tools/photos.py', 'tools/titles.json', '.github/workflows/photos.yml']
 permissions:
   contents: write
 jobs:

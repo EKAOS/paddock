@@ -7,7 +7,11 @@ def get(url):
         except Exception as e: time.sleep(3+a*5)
     return {}
 todo={}
-for k,c in enumerate(d):
+import os
+if os.path.exists('tools/titles.json'):
+    for lang,ts in json.load(open('tools/titles.json')).items(): todo[lang]=[(lang+':'+t,t) for t in ts]
+else:
+  for k,c in enumerate(d):
     if not c[12] and k not in (5535,6670): todo.setdefault(c[10] or 'fr',[]).append((k,c[11] or (c[0]+' '+c[1])))
 out={}
 for lang,items in todo.items():
