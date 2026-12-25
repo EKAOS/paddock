@@ -1,0 +1,16 @@
+name: Recherche Commons
+on:
+  push:
+    branches: [photos-bot]
+    paths: ['tools/search.py', 'tools/queries.json']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/search.py
+      - run: |
+          git config user.name "paddock-bot" && git config user.email "bot@paddock.click"
+          git add tools/search_result.json && git commit -m "Résultat recherche Commons" && git push origin HEAD:photos-bot
