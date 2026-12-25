@@ -1,0 +1,16 @@
+name: Recherche catégories
+on:
+  push:
+    branches: [photos-bot]
+    paths: ['tools/catsearch.py']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/catsearch.py
+      - run: |
+          git config user.name "paddock-bot" && git config user.email "bot@paddock.click"
+          git add tools/catsearch_result.json && git commit -m "Résultat recherche catégories" && git pull --rebase origin photos-bot && git push origin HEAD:photos-bot
