@@ -26,6 +26,16 @@ body.oled .topbar,body.oled .tabbar,body.oled nav{background:#000!important}
 .crdl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.crdl span{padding:5px 11px;border-radius:999px;background:linear-gradient(90deg,rgba(245,196,81,.16),rgba(232,121,249,.12));border:1px solid rgba(245,196,81,.3);color:#fde68a;font-weight:700;font-size:13px}
 .nfch{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}.nfch button{flex:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}.nfch button.on{border-color:#f5c451;background:rgba(245,196,81,.15)}.nfch em{font-style:normal;color:var(--muted);margin-left:3px}
 .nfl .lrow .nfi{font-size:18px;width:26px;text-align:center;flex:none}
+.gttl{text-align:center;margin:4px 0 14px}.gttl span{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--green);font-weight:700}.gttl h1{margin:4px 0 0;font-family:var(--f-head);font-size:34px}.gmh{padding:0!important;overflow:hidden;margin-bottom:14px}.gmh .gpgh{margin:0;border-radius:0}.gmhb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px}.gpgt b em{font-style:normal;font-size:12px;color:var(--muted)}.gmha{display:flex;gap:8px;flex-wrap:wrap}.gmha .btn{flex:1 1 30%;padding:10px 8px;white-space:nowrap}.gpgf{background:color-mix(in srgb,var(--gold) 30%,rgba(0,0,0,.4))!important;color:#fde68a!important}.gpgd{font-size:12px;color:rgba(255,255,255,.75);margin-top:8px;text-shadow:0 1px 3px #000}
+.gseg button{font-size:14px!important;white-space:nowrap;padding:10px 4px!important;gap:5px!important;flex-direction:row!important}.gbody .btn{white-space:normal}.gsubs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px 0 14px;padding-bottom:2px}.gsubs::-webkit-scrollbar{display:none}.gsubs button{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px}.gsubs button.on{background:var(--text);color:var(--bg);border-color:var(--text)}.gbody>.panel{margin-top:0!important;margin-bottom:12px}
+.gbig{position:relative;height:22px;border-radius:99px;background:var(--panel2);overflow:hidden}.gbig i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#a3e635);border-radius:99px}.gbig span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+.gpod{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:8px;text-align:center}.gpod>div{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--panel2);border-radius:14px 14px 6px 6px;padding:10px 4px;min-width:0}.gpod .gpo0{padding-top:18px;border:1px solid var(--gold)}.gpod b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gpod em{font-style:normal;font-size:12px;color:var(--muted)}.gpod span{font-size:20px}.gpod .av{width:40px;height:40px}
+.gcon{display:grid;grid-template-columns:minmax(70px,32%) 1fr auto;align-items:center;gap:8px;font-size:13.5px}.gcn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gcbar{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.gcbar i{display:block;height:100%;background:var(--green);border-radius:99px;min-width:3px}.gcon b{font-variant-numeric:tabular-nums;min-width:28px;text-align:right}
+.gmgo{padding:6px 12px!important;font-size:18px;line-height:1}.gina{border-color:color-mix(in srgb,#f87171 45%,var(--line))}
+.gcard{position:relative;display:flex;align-items:center;gap:12px;padding:14px 12px 14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);cursor:pointer;overflow:hidden}.gcard .gcb{position:absolute!important;left:0;top:0;bottom:0;width:5px!important;padding:0!important;margin:0!important;border-radius:0!important;background:var(--gc)}.gcard b{display:block;font-size:16px;overflow-wrap:anywhere}.gcm{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.gcm span{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--muted)}.gcm span.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 50%,var(--line))}.gcmsg{font-size:12.5px;color:var(--muted);margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gcgo{font-size:22px;color:var(--muted)}.grecp .gcard+.gcard{margin-top:8px}
+.gall{display:flex;align-items:center;gap:8px}.gall .gcard{flex:1;min-width:0}.gallr{width:22px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.gduel .gdv{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px}.gdv b{display:block;overflow-wrap:anywhere}.gdv em{font-style:normal;color:var(--muted);font-size:13px}.gdv>span{font-weight:900;color:var(--gold)}.gdbar{height:10px;border-radius:99px;background:#f87171;overflow:hidden}.gdbar i{display:block;height:100%;background:var(--green)}
+.gbdg{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:4px;border-radius:6px;font-size:11px;line-height:1;vertical-align:middle;background:color-mix(in srgb,var(--gc) 28%,var(--panel2));box-shadow:0 0 0 1px var(--gc)}
 .gpg{padding-top:0!important;gap:12px}.gpgh{position:relative;margin:-20px -20px 0;padding:30px 20px 18px;text-align:center;border-radius:22px 22px 0 0;background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 55%,#000),color-mix(in srgb,var(--gc) 18%,var(--panel)) 75%);overflow:hidden}.gpgh::before{content:"";position:absolute;inset:0;opacity:.7;pointer-events:none}.gpgh>*{position:relative}.gpgh .x{position:absolute;top:12px;right:12px;z-index:2;background:rgba(0,0,0,.35);border-radius:50%;width:36px;height:36px;display:grid;place-items:center}.gpgl{width:84px!important;height:84px!important;font-size:46px!important;margin:0 auto 10px;border-radius:24px;box-shadow:0 0 0 3px var(--gc),0 10px 30px rgba(0,0,0,.5)!important;background:color-mix(in srgb,var(--gc) 30%,#111)!important}.gpgn{margin:0!important;display:block!important;font-size:24px!important;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.7);overflow-wrap:anywhere}.gpgs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.gpgs span{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.4);color:#fff}.gpgs .gpgrec{background:var(--green);color:#06120a}.gpgp small{display:block;font-size:12px;color:var(--muted);margin-top:6px;text-align:center}.gpgpb{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden}.gpgpb i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gc),color-mix(in srgb,var(--gc) 50%,#fff))}.gpgg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.gpgt{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;min-width:0}.gpgt b{display:block;font-family:var(--f-head);font-size:18px}.gpgt small{display:block;font-size:11px;color:var(--muted);margin-top:2px}.gpgm{font-style:italic;color:var(--text);background:color-mix(in srgb,var(--gc) 12%,var(--panel2));border-left:3px solid var(--gc);border-radius:10px;padding:10px 12px;font-size:14px}.gpgr{display:inline-block;font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);margin-right:6px}.gpgr.own{background:color-mix(in srgb,var(--gold) 22%,transparent);border-color:var(--gold);color:var(--gold)}.gpgme{text-align:center;align-self:center}
 .v6gx.gban{position:relative;overflow:hidden}.v6gx.gban::before{content:"";position:absolute;inset:0 0 auto 0;height:70px;opacity:.55;pointer-events:none}
 .gbsw.gb-flamme,.v6gx.gb-flamme::before,.gpgh.gb-flamme::before{background:linear-gradient(120deg,#7f1d1d,#ea580c,#facc15)}.gbsw.gb-ocean,.v6gx.gb-ocean::before,.gpgh.gb-ocean::before{background:linear-gradient(120deg,#0c4a6e,#0891b2,#67e8f9)}
@@ -189,6 +199,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     const own = S.guild.owner === S.user.name, slots = [];
     for (let i = 0; i < 12; i++) { const x = (G.garage || []).find(y => y.s === i);
       slots.push(x && CARS[x.c] ? `<div class="ggs">${cardHTML(x.c, { act: "allinfo" })}<small>${esc(x.u)}</small>${x.u === S.user.name || own ? `<button class="x ggx" data-act="ggrm" data-s="${i}" aria-label="Retirer">${I.x}</button>` : ""}</div>` : `<button class="slot" data-act="ggpick" data-s="${i}" aria-label="Ajouter une voiture">+</button>`); }
+    U.ggar = `<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Garage de l'écurie</b><span class="pill">PRO</span></div><div class="fine">Chaque membre peut exposer ses plus belles voitures. 12 places.</div><div class="vit ggar">${slots.join("")}</div></div>`;
     return h + `<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>Garage de l'écurie</b><span class="pill">PRO</span></div><div class="fine">Chaque membre peut exposer ses plus belles voitures. 12 places.</div><div class="vit ggar">${slots.join("")}</div></div>`;
   };
   const oGx = OA.gxedit;
@@ -350,7 +361,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
       if (!ON() || S.guild || isLocked("guild")) return h;
       if (Date.now() - grecT > 300000) { grecT = Date.now(); R("guild_recruiting").then(r => { U.grec = r || []; if (U.view === "packs") render(true); }).catch(() => {}); }
       const L = (U.grec || []).slice(0, 2); if (!L.length) return h;
-      return h + `<div class="panel stack grecp"><div class="headrow"><b>🏁 Ces écuries recrutent</b></div>${L.map(r => `<div class="lrow grecr" data-act="ginfo" data-g="${esc(r.name)}" role="button"><div class="v6glogo sm" style="--gc:${esc(r.color || "#cfb27a")}">${esc(r.logo || "🏁")}</div><div class="grow" style="min-width:0"><b>${esc(r.name)}</b><div class="fine">${r.n} membre${r.n > 1 ? "s" : ""}${r.msg ? " · " + esc(r.msg) : ""}</div></div><button class="btn ghost" data-act="ginfo" data-g="${esc(r.name)}">Voir</button></div>`).join("")}<button class="btn ghost block" data-act="go" data-v="guild">Voir les écuries</button></div>`;
+      return h + `<div class="panel stack grecp"><div class="headrow"><b>🏁 Ces écuries recrutent</b></div>${L.map(r => window.gCardHTML ? gCardHTML(r) : "").join("")}<button class="btn ghost block" data-act="gall">Voir toutes les écuries</button></div>`;
     } catch (e) { return h; }
   };
 
@@ -443,6 +454,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     const log = (M.log || []).length ? `<details class="panel" style="margin-top:12px"><summary class="headrow" style="cursor:pointer"><b>📜 Historique</b><span class="pill">${M.log.length}</span></summary><div class="stack" style="margin-top:8px">${M.log.slice(0, 20).map(x => `<div class="mdrow"><span>${esc(x.t)}</span><em>${new Date(x.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</em></div>`).join("")}</div></details>` : "";
     const RQ = M.staff ? (U.greqs || []) : [];
     const reqs = RQ.length ? `<div class="panel stack greqp"><div class="headrow"><b>📨 Candidatures</b><span class="pill">${RQ.length}</span></div>${RQ.map(q => `<div class="lrow"><div class="grow" style="min-width:0"><b role="button" style="cursor:pointer" data-act="who" data-n="${esc(q.u)}">${esc(q.u)}</b><div class="fine">a postulé ${q.at ? new Date(q.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""}</div></div><button class="btn green" data-act="ganswer" data-n="${esc(q.u)}" data-ok="1">Accepter</button><button class="btn ghost" data-act="ganswer" data-n="${esc(q.u)}" data-ok="">Refuser</button></div>`).join("")}</div>` : "";
+    U.gparts = { reqs, pin, perkP, chest, war, log };
     return reqs + pin + h + perkP + chest + war + log;
   };
   Object.assign(OA, {
@@ -472,10 +484,10 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
  <div class="gpgh${P.banner ? " gb-" + esc(P.banner) : ""}"><button class="x" data-act="close" aria-label="Fermer">${I.x}</button>
   <div class="v6glogo gpgl${P.shape ? " gsh gs-" + esc(P.shape) : ""}">${esc(P.logo || "🏁")}</div>
   <h2 class="gpgn">${esc(g.name)}</h2>
-  <div class="gpgs"><span>Niveau ${lv}</span><span>#${P.rank}${P.of ? " sur " + P.of : ""}</span>${P.recruit ? `<span class="gpgrec">📣 Recrute</span>` : `<span>🔒 Sur invitation</span>`}</div>
+  <div class="gpgs"><span>Niveau ${lv}</span><span>#${P.rank}${P.of ? " sur " + P.of : ""}</span>${P.cap ? `<span>${g.members.length}/${P.cap} places</span>` : ""}${P.founder ? `<span class="gpgf">✦ Fondatrice</span>` : ""}${P.recruit ? `<span class="gpgrec">📣 Recrute</span>` : `<span>🔒 Sur invitation</span>`}</div>
  </div>
  <div class="gpgp"><div class="gpgpb"><i style="width:${pct}%"></i></div><small>${fmt(P.xp)} XP · niveau ${lv + 1} à ${fmt(nxt)} XP</small></div>
- <div class="gpgg">${st(g.members.length, "membre" + (g.members.length > 1 ? "s" : ""))}${st(fmt(P.cards || 0), "voitures")}${st(P.wins || 0, "victoire" + ((P.wins || 0) > 1 ? "s" : "") + " 🏆")}${st(P.podiums || 0, "podium" + ((P.podiums || 0) > 1 ? "s" : ""))}</div>
+ <div class="gpgg">${st(g.members.length, "membre" + (g.members.length > 1 ? "s" : ""))}${st(fmt(P.cards || 0), "voitures")}${st(P.wins || 0, "victoire" + ((P.wins || 0) > 1 ? "s" : "") + " 🏆")}${st(P.duels != null ? P.duels : (P.podiums || 0), P.duels != null ? "duels gagnés" : "podium" + ((P.podiums || 0) > 1 ? "s" : ""))}</div>
  ${P.msg ? `<div class="gpgm">« ${esc(P.msg)} »</div>` : ""}
  ${P.recruit && P.min_lv > 1 && !P.mine ? `<div class="fine" style="margin:0">Niveau ${P.min_lv} minimum pour rejoindre.</div>` : ""}
  ${act}
@@ -670,6 +682,146 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   setInterval(evApply, 30000);
 
   // ---------- démarrage ----------
+  // ================= ÉCURIES V2 : page de mon écurie, liste, duels, badges =================
+  const gLv = xp => Math.floor(Math.sqrt(Math.max(0, xp || 0) / 2000)) + 1;
+  const gCap = lv => Math.min(30, 10 + 5 * Math.floor((lv - 1) / 2));
+  const ago = t => { const d = (Date.now() - new Date(t).getTime()) / 86400000; return d < 1 ? "aujourd'hui" : d < 2 ? "hier" : `il y a ${Math.floor(d)} j`; };
+  window.gCardHTML = r => {
+    const lv = r.lv || gLv(r.xp), cap = r.cap || gCap(lv), free = Math.max(0, cap - (r.n || 0));
+    return `<div class="gcard" style="--gc:${esc(r.color || "#cfb27a")}" data-act="ginfo" data-g="${esc(r.name)}" role="button"><span class="gcb"></span><div class="v6glogo">${esc(r.logo || "🏁")}</div><div class="grow" style="min-width:0"><b>${esc(r.name)}</b><div class="gcm"><span>Niv. ${lv}</span><span>${r.n}/${cap} pilotes</span>${r.recruit ? `<span class="${free ? "ok" : ""}">${free ? `${free} place${free > 1 ? "s" : ""}` : "Complète"}</span>` : `<span>Sur invitation</span>`}</div>${r.msg ? `<div class="gcmsg">${esc(r.msg)}</div>` : ""}</div><span class="gcgo">›</span></div>`;
+  };
+  // données de mon écurie
+  let gpT = 0, glT = 0, gbT = 0;
+  function gpLoad(force) {
+    if (!ON() || !S.guild) return; if (!force && U.gmy && U.gmy.name === S.guild.name && Date.now() - gpT < 60000) return; gpT = Date.now();
+    R("guild_page", { gname: S.guild.name }).then(r => { U.gmy = r; gWelcome(r); if (U.view === "guild") render(true); }).catch(() => {});
+    R("guild_duel_state").then(r => { U.gduel = r || []; if (U.view === "guild") render(true); }).catch(() => {});
+  }
+  function glLoad(force) { if (!ON() || (!force && Date.now() - glT < 120000)) return; glT = Date.now(); R("guild_list").then(r => { U.glist = r || []; if (U.view === "guild" || U.view === "packs") render(true); }).catch(() => {}); }
+  function gbLoad() { if (!ON() || Date.now() - gbT < 600000) return; gbT = Date.now(); R("guild_badges").then(r => { U.gbdg = r || {}; }).catch(() => {}); }
+  function gWelcome(P) {
+    if (!P || !P.welcome || !P.mine) return; const k = "paddock-gwel-" + P.name; let seen = false; try { seen = localStorage.getItem(k) === "1"; } catch (e) {}
+    if (seen || document.querySelector(".overlay")) return; try { localStorage.setItem(k, "1"); } catch (e) {}
+    modal(`<div class="pp stack" style="--gc:${esc(P.color || "#cfb27a")};text-align:center"><div class="v6glogo gpgl" style="margin:6px auto 0">${esc(P.logo || "🏁")}</div><h2 style="justify-content:center;margin:0"><span>Bienvenue chez ${esc(P.name)} !</span></h2><div class="gpgm" style="text-align:left">${esc(P.welcome)}</div><button class="btn green block" data-act="close">C'est parti 🏁</button></div>`);
+  }
+  // badge d'écurie à côté des pseudos
+  const oNm = window.nm;
+  if (oNm) window.nm = n => { const h = oNm(n); const b = U && U.gbdg && U.gbdg[n]; if (!b) return h; return h.replace(/<\/span>$/, `<span class="gbdg" style="--gc:${esc(b.c)}" title="Écurie ${esc(b.g)}">${esc(b.l)}</span></span>`); };
+  // page
+  const SUBS = [["home", "Accueil"], ["pilots", "Pilotes"], ["garage", "Garage"], ["war", "Guerre"], ["log", "Historique"]];
+  function gHeader(P) {
+    const g = S.guild, ex = (U.gex && U.gex[g.name]) || {}, G = U.gpro || {};
+    const col = P.color || ex.color || "#cfb27a", logo = P.logo || ex.logo || "🏁", banner = P.banner || G.banner, shape = P.shape || G.shape;
+    const lv = P.lv || gLv(ex.xp), xp = P.xp != null ? P.xp : ex.xp || 0, cur = 2000 * (lv - 1) * (lv - 1), nxt = 2000 * lv * lv, pct = Math.max(3, Math.min(100, Math.round((xp - cur) / Math.max(1, nxt - cur) * 100)));
+    const cap = P.cap || gCap(lv), n = g.members.length, own = g.owner === S.user.name, staff = own || (U.gmore && U.gmore.staff);
+    const st = (v, l) => `<div class="gpgt"><b>${v}</b><small>${l}</small></div>`;
+    return `<div class="panel gmh" style="--gc:${esc(col)}"><div class="gpgh${banner ? " gb-" + esc(banner) : ""}">
+  <div class="v6glogo gpgl${shape ? " gsh gs-" + esc(shape) : ""}">${esc(logo)}</div>
+  <h2 class="gpgn">${esc(g.name)}</h2>
+  <div class="gpgs"><span>Niveau ${lv}</span>${P.rank ? `<span>#${P.rank}${P.of ? " sur " + P.of : ""}</span>` : ""}<span>${n}/${cap} places</span>${P.founder ? `<span class="gpgf">✦ Écurie fondatrice</span>` : ""}</div>
+  ${P.created ? `<div class="gpgd">Créée le ${new Date(P.created).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</div>` : ""}
+ </div>
+ <div class="gmhb"><div class="gpgp"><div class="gpgpb"><i style="width:${pct}%"></i></div><small>${fmt(xp)} XP · niveau ${lv + 1} à ${fmt(nxt)} XP${gCap(lv + 1) > cap ? ` (${gCap(lv + 1)} places)` : ""}</small></div>
+ <div class="gpgg">${st(`${n}<em>/${cap}</em>`, "pilotes")}${st(fmt(P.cards || 0), "voitures")}${st(P.wins || 0, "victoires 🏆")}${st(P.duels || 0, "duels gagnés")}</div>
+ <div class="gmha"><button class="btn green" data-act="ginvite">＋ Inviter</button><button class="btn ghost" data-act="gshare">🔗 Partager</button>${own ? `<button class="btn ghost" data-act="gxedit">⚙️ Réglages</button>` : ""}</div></div></div>`;
+  }
+  function gGoal() {
+    const G = S.guild.goal; const wk = S.guild.wk || {}; const mem = S.guild.members.slice().sort((a, b) => (wk[b] || 0) - (wk[a] || 0));
+    const max = Math.max(1, ...mem.map(m => wk[m] || 0)), pc = G ? Math.min(100, Math.round(G.pts / Math.max(1, G.target) * 100)) : 0;
+    const pod = mem.slice(0, 3).filter(m => (wk[m] || 0) > 0);
+    return `<div class="panel stack gwp"><div class="headrow"><b style="font-family:var(--f-head);font-size:18px">🎯 Objectif de la semaine</b>${G ? (G.done ? '<span class="pxtag good">Atteint · +60 pistons</span>' : `<span class="pill">${fmt(G.pts)} / ${fmt(G.target)}</span>`) : ""}</div>
+ ${G ? `<div class="gbig"><i style="width:${pc}%"></i><span>${pc} %</span></div>` : ""}
+ ${pod.length ? `<div class="gpod">${[1, 0, 2].map(i => pod[i] ? `<div class="gpo${i}"><div class="av" style="background:${avColor(pod[i])}">${avInner(pod[i])}</div><b>${esc(pod[i])}</b><em>${fmt(wk[pod[i]] || 0)} pts</em><span>${["🥇", "🥈", "🥉"][i]}</span></div>` : "<div></div>").join("")}</div>` : ""}
+ <div class="label" style="margin:2px 0 0">Contribution de chaque pilote</div>
+ <div class="stack" style="gap:6px">${mem.map(m => `<div class="gcon"><span class="gcn">${esc(m)}</span><div class="gcbar"><i style="width:${Math.round((wk[m] || 0) / max * 100)}%"></i></div><b>${fmt(wk[m] || 0)}</b></div>`).join("")}</div>
+ <div class="fine" style="text-align:left;margin:0">Paquet ouvert 1 pt · bataille gagnée 3 pts · échange 3 pts · vente ou enchère gagnée 2 pts. Objectif atteint : +60 pistons pour chaque membre.</div></div>`;
+  }
+  function gPilots(P) {
+    const g = S.guild, own = g.owner === S.user.name, staff = own || (U.gmore && U.gmore.staff), wk = g.wk || {}, seen = P.seen || {}, roles = Object.assign({}, (U.gpro && U.gpro.roles) || {}, P.roles || {});
+    const rk = m => m === g.owner ? 0 : roles[m] === "capitaine" ? 1 : roles[m] ? 2 : 3;
+    const mem = g.members.slice().sort((a, b) => rk(a) - rk(b) || (wk[b] || 0) - (wk[a] || 0));
+    const sn = m => { const a = (typeof A === "function" ? A(m) : {}) || {}; return seen[m] || (a.seen ? new Date(a.seen).toISOString() : null); };
+    const ina = mem.filter(m => { const t = sn(m); return t && Date.now() - new Date(t).getTime() > 7 * 86400000; });
+    const role = m => m === g.owner ? `<span class="gpgr own">👑 Chef</span>` : roles[m] ? `<span class="gpgr">${esc(window.gRole && gRole(m) || roles[m])}</span>` : "";
+    return `${staff && ina.length ? `<div class="panel stack gina"><div class="headrow"><b>💤 Pilotes inactifs</b><span class="pill">${ina.length}</span></div><div class="fine" style="text-align:left;margin:0">Pas connectés depuis plus de 7 jours.</div>${ina.map(m => `<div class="mdrow"><span>${esc(m)}</span><em>${ago(sn(m))}</em></div>`).join("")}</div>` : ""}
+ <div class="panel stack"><div class="headrow"><b>Pilotes</b><span class="pill">${g.members.length}/${P.cap || gCap(P.lv || 1)}</span></div>
+ ${mem.map(m => { const t = sn(m), off = t && Date.now() - new Date(t).getTime() > 7 * 86400000; return `<div class="lrow"><div class="av" style="background:${avColor(m)}" data-act="who" data-n="${esc(m)}" role="button">${avInner(m)}${dotHTML(m)}</div><div class="name grow" style="min-width:0" data-act="who" data-n="${esc(m)}" role="button">${nm(m)}<div class="sub">${role(m)}${fmt(wk[m] || 0)} pts cette semaine${staff && t ? ` · <span style="color:${off ? "var(--red,#f87171)" : "inherit"}">vu ${ago(t)}</span>` : ""}</div></div>${own && m !== S.user.name ? `<button class="btn ghost gmgo" data-act="gmanage" data-n="${esc(m)}" aria-label="Gérer">⋯</button>` : ""}</div>`; }).join("")}
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn green grow" data-act="ginvite">＋ Inviter un ami</button><button class="btn ghost grow" data-act="gshare">🔗 Lien de l'écurie</button></div>
+ ${staff ? `<button class="btn ghost block" data-act="gwelc">👋 Message de bienvenue${P.welcome ? " (activé)" : ""}</button>` : ""}
+ <button class="btn danger block" data-act="gleave">Quitter l'écurie</button></div>`;
+  }
+  function gDuel(P) {
+    const D = U.gduel || [], staff = S.guild.owner === S.user.name || (U.gmore && U.gmore.staff), lv = P.lv || 1;
+    const active = D.find(d => d.status === "on"), pend = D.filter(d => d.status === "pending");
+    let h = `<div class="panel stack gduel"><div class="headrow"><b>🥊 Duel d'écuries</b>${active ? '<span class="pill">EN COURS</span>' : ""}</div><div class="fine" style="text-align:left;margin:0">Défie une autre écurie : pendant 48 h, celle qui gagne le plus d'XP l'emporte et reçoit <b>500 pistons</b> dans son coffre. Se débloque au niveau 3.</div>`;
+    if (active) { const me = active.me_a ? active.a : active.b, them = active.me_a ? active.b : active.a, gm = active.me_a ? active.ga : active.gb, gt = active.me_a ? active.gb : active.ga, tot = Math.max(1, gm + gt);
+      h += `<div class="gdv"><div><b>${esc(me)}</b><em>${fmt(gm)} XP</em></div><span>VS</span><div><b>${esc(them)}</b><em>${fmt(gt)} XP</em></div></div><div class="gdbar"><i style="width:${Math.round(gm / tot * 100)}%"></i></div><div class="fine" style="margin:0">Fin ${new Date(active.ends).toLocaleString("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}</div>`; }
+    pend.forEach(d => { h += d.me_a ? `<div class="mdrow"><span>Défi envoyé à <b>${esc(d.b)}</b>, en attente</span>${staff ? `<button class="btn ghost" style="padding:6px 10px" data-act="gduelans" data-id="${d.id}" data-ok="">Annuler</button>` : ""}</div>` : `<div class="lrow"><div class="grow"><b>${esc(d.a)}</b> vous défie !</div>${staff ? `<button class="btn green" data-act="gduelans" data-id="${d.id}" data-ok="1">Accepter</button><button class="btn ghost" data-act="gduelans" data-id="${d.id}" data-ok="">Refuser</button>` : ""}</div>`; });
+    D.filter(d => d.status === "done").forEach(d => { h += `<div class="mdrow"><span>${d.won ? "🏆 Victoire" : d.won === false ? "Défaite" : "Égalité"} contre ${esc(d.me_a ? d.b : d.a)}</span><em>${fmt(d.me_a ? d.ga : d.gb)} – ${fmt(d.me_a ? d.gb : d.ga)} XP</em></div>`; });
+    if (!active && !pend.length && staff) h += lv >= 3 ? `<button class="btn green block" data-act="gduelpick">Défier une écurie</button>` : `<div class="fine" style="margin:0">🔒 Niveau 3 requis (ton écurie est niveau ${lv}).</div>`;
+    return h + `</div>`;
+  }
+  function gPerks(P) {
+    const lv = P.lv || 1, rows = [[1, "👥", "10 places"], [2, "🎁", "Bonus de paquets chaque semaine"], [3, "👥", "15 places · 💰 coffre partagé · 🥊 duels d'écuries"], [4, "🏆", "Récompenses doublées en guerre d'écuries"], [5, "👥", "20 places"], [6, "⭐", "Badge doré de l'écurie"], [7, "👥", "25 places"], [9, "👥", "30 places (maximum)"]];
+    return `<div class="panel stack"><div class="headrow"><b>Niveaux et avantages</b><span class="pill">Niv. ${lv}</span></div>${rows.map(x => `<div class="gperk ${lv >= x[0] ? "on" : ""}"><span>${lv >= x[0] ? x[1] : "🔒"}</span><div class="grow">${x[2]}</div><em>niv. ${x[0]}</em></div>`).join("")}</div>`;
+  }
+  function gAll() {
+    glLoad(); const L = U.glist; if (!L) return `<div class="panel"><div class="spin"></div></div>`;
+    const q = (U.gq || "").toLowerCase(), f = U.gf || "all";
+    const list = L.filter(r => (!q || r.name.toLowerCase().includes(q)) && (f === "all" || (f === "rec" && r.recruit) || (f === "free" && r.recruit && r.n < r.cap)));
+    return `<input class="input" id="gq" placeholder="Rechercher une écurie…" value="${esc(U.gq || "")}" style="margin-bottom:10px" oninput="U.gq=this.value;clearTimeout(window._gqT);window._gqT=setTimeout(()=>{render(true);const i=document.getElementById('gq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)">
+ <div class="tabs" style="margin-bottom:12px">${[["all", "Toutes"], ["rec", "Recrutent"], ["free", "Places libres"]].map(([k, l]) => `<button class="tab ${f === k ? "on" : ""}" data-act="gfilt" data-f="${k}">${l}</button>`).join("")}</div>
+ <div class="fine" style="text-align:left;margin:0 0 8px">${list.length} écurie${list.length > 1 ? "s" : ""}, classées par XP.</div>
+ <div class="stack">${list.map((r, i) => `<div class="gall"><b class="gallr">${i + 1}</b>${gCardHTML(r)}</div>`).join("") || '<div class="panel empty">Aucune écurie trouvée.</div>'}</div>`;
+  }
+  const oGuild3 = V.guild;
+  V.guild = function () {
+    const h = oGuild3.apply(this, arguments); if (!ON()) return h;
+    try {
+      gbLoad(); const tab = U.gtab || "g";
+      const segI = h.indexOf('<div class="seg">'), rI = h.indexOf('data-t="r"', segI), segE = h.indexOf("</div>", rI) + 6;
+      if (segI < 0 || rI < 0) return h;
+      const seg = `<div class="seg gseg"><button class="${tab === "g" ? "on" : ""}" data-act="gtab" data-t="g">🏁 Écurie</button><button class="${tab === "r" ? "on" : ""}" data-act="gtab" data-t="r">🏆 Classement</button><button class="${tab === "a" ? "on" : ""}" data-act="gtab" data-t="a">🔍 Toutes</button></div>`;
+      const title = `<div class="gttl"><span>Jouez en équipe</span><h1>Écuries</h1></div>`;
+      if (tab === "r") return title + seg + h.slice(segE);
+      if (tab === "a") return title + seg + gAll();
+      if (!S.guild) { glLoad(); const rec = (U.glist || []).filter(r => r.recruit).slice(0, 6); const base = h.slice(segE); const cut = base.indexOf('<div class="panel stack" style="margin-top:14px"><b style="font-family:var(--f-head);font-size:17px">Écuries qui recrutent');
+        return title + seg + (cut > 0 ? base.slice(0, cut) : base) + (rec.length ? `<div class="panel stack" style="margin-top:14px"><div class="headrow"><b>🏁 Ces écuries recrutent</b></div>${rec.map(gCardHTML).join("")}<button class="btn ghost block" data-act="gtab" data-t="a">Voir toutes les écuries</button></div>` : ""); }
+      gpLoad(); const P = U.gmy && U.gmy.name === S.guild.name ? U.gmy : {}, X = U.gparts || {}, sub = U.gsub || "home";
+      const subs = `<div class="gsubs">${SUBS.map(([k, l]) => `<button class="${sub === k ? "on" : ""}" data-act="gsub" data-s="${k}">${l}${k === "home" && X.reqs ? " •" : ""}${k === "war" && (U.gduel || []).some(d => d.status === "pending" && !d.me_a) ? " •" : ""}</button>`).join("")}</div>`;
+      let body = "";
+      if (sub === "home") body = (X.reqs || "") + (X.pin || "") + gGoal() + (X.perkP || "") + (X.chest || "");
+      else if (sub === "pilots") body = gPilots(P);
+      else if (sub === "garage") body = U.ggar && U.gpro && U.gpro.pro ? U.ggar : `<div class="panel empty">🏎️<b>Garage de l'écurie</b>Un garage commun de 12 places pour exposer vos plus belles voitures. Il s'active quand le chef de l'écurie est Pro 💎.</div>`;
+      else if (sub === "war") body = gDuel(P) + (X.war || "");
+      else body = gPerks(P) + (X.log ? X.log.replace("<details ", "<details open ") : `<div class="panel fine">Rien pour le moment.</div>`);
+      return gHeader(P) + seg + subs + `<div class="gbody">${body}</div>`;
+    } catch (e) { return h; }
+  };
+  Object.assign(OA, {
+    gsub: (el, d) => { U.gsub = d.s; render(); },
+    gfilt: (el, d) => { U.gf = d.f; render(); },
+    gall: () => { U.gtab = "a"; if (typeof go === "function") go("guild"); else { U.view = "guild"; render(); } },
+    gshare: async () => {
+      const url = `https://paddock.click/#e-${encodeURIComponent(S.guild ? S.guild.name : "")}`, txt = `Rejoins mon écurie ${S.guild ? S.guild.name : ""} sur Paddock 🏁`;
+      try { if (navigator.share) { await navigator.share({ title: "Paddock", text: txt, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      try { await navigator.clipboard.writeText(url); toast("Lien de l'écurie copié 🔗"); } catch (e) { modal(`<h2><span>Lien de l'écurie</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><input class="input" readonly value="${esc(url)}" onclick="this.select()">`); }
+    },
+    gwelc: () => { modal(`<h2><span>Message de bienvenue</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div class="fine" style="text-align:left;margin:0">S'affiche une fois à chaque nouveau pilote qui rejoint l'écurie. Laisse vide pour le désactiver.</div><textarea class="input" id="gwin" rows="4" maxlength="300" placeholder="Ex. : Bienvenue ! Ici on ouvre nos paquets chaque soir et on vise le top 3 en guerre.">${esc((U.gmy && U.gmy.welcome) || "")}</textarea><button class="btn green block" data-act="gwsave">Enregistrer</button></div>`); },
+    gwsave: async () => { try { await R("guild_set_welcome", { txt: $("#gwin").value }); closeModal(); toast("Message de bienvenue enregistré 👋"); gpLoad(true); } catch (x) { toast(x.message); } },
+    gmanage: (el, d) => { modal(`<h2><span>${esc(d.n)}</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><button class="btn ghost block" data-act="who" data-n="${esc(d.n)}">Voir le profil</button><button class="btn ghost block" data-act="gtransfer" data-n="${esc(d.n)}">👑 Lui donner le rôle de chef</button><div class="fine" style="text-align:left;margin:0">Les rôles (capitaine, mécanicien…) se règlent dans ⚙️ Réglages.</div></div>`); },
+    gtransfer: (el, d) => { modal(`<h2><span>Transférer l'écurie ?</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><div style="color:var(--muted)"><b style="color:var(--text)">${esc(d.n)}</b> deviendra le chef de l'écurie. Tu deviendras capitaine. Tu ne pourras pas annuler toi-même.</div><button class="btn danger block" data-act="gtransfergo" data-n="${esc(d.n)}">Oui, ${esc(d.n)} devient chef</button><button class="btn ghost block" data-act="close">Annuler</button></div>`); },
+    gtransfergo: async (el, d) => { el.disabled = true; try { await R("guild_transfer", { name: d.n }); closeModal(); toast(`${d.n} est le nouveau chef 👑`); try { await API().sync(); } catch (e) {} gpLoad(true); gproLoad(true); gmLoad(true); render(true); } catch (x) { toast(x.message); el.disabled = false; } },
+    gduelpick: () => { glLoad(true); const L = (U.glist || []).filter(r => S.guild && r.name !== S.guild.name);
+      modal(`<h2><span>Défier une écurie</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack" style="max-height:66vh;overflow:auto">${L.map(r => `<div class="lrow"><div class="v6glogo sm" style="--gc:${esc(r.color || "#cfb27a")}">${esc(r.logo || "🏁")}</div><div class="grow" style="min-width:0"><b>${esc(r.name)}</b><div class="fine" style="text-align:left;margin:0">Niv. ${r.lv} · ${r.n} pilotes</div></div><button class="btn green" data-act="gduelgo" data-g="${esc(r.name)}">Défier</button></div>`).join("") || '<div class="fine">Chargement… réessaie dans un instant.</div>'}</div>`); },
+    gduelgo: async (el, d) => { el.disabled = true; try { await R("guild_duel_challenge", { gname: d.g }); closeModal(); toast(`Défi envoyé à ${d.g} 🥊`); gpLoad(true); } catch (x) { toast(x.message); el.disabled = false; } },
+    gduelans: async (el, d) => { el.disabled = true; try { await R("guild_duel_answer", { did: +d.id, ok: !!d.ok }); toast(d.ok ? "Duel lancé ! 48 h pour gagner le plus d'XP 🥊" : "Défi retiré."); gpLoad(true); } catch (x) { toast(x.message); el.disabled = false; } },
+  });
+  // lien direct vers une écurie : paddock.click/#e-Nom
+  function gHash() { const m = /^#e-(.+)$/.exec(location.hash || ""); if (!m || !window.OG) return; let n = m[1]; try { n = decodeURIComponent(n); } catch (e) {} try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} window.OG(n); }
+  window.addEventListener("hashchange", gHash);
+  { let t = 0; const w = () => { if (typeof S !== "undefined" && S && S.user && ON()) gHash(); else if (t++ < 40) setTimeout(w, 1000); }; setTimeout(w, 2500); }
+
   let tries = 0;
   const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); applyFx(); applyRetro(); evApply(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
   setTimeout(boot, 1500);
