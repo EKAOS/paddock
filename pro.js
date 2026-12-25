@@ -42,6 +42,12 @@ body.lowfx .card.holo::after,body.lowfx .card.holo::before,body.lowfx .card .shi
 body.lowfx *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .a2st{display:grid;gap:8px}.a2st div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);font-size:14px}.a2st div>b:first-child{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#111;font-size:13px}
 .grecp{margin-top:14px}
+.tierp{font-weight:800!important}.tierp.tier-bronze{background:rgba(205,127,50,.18)!important;color:#f0b27a!important}.tierp.tier-argent{background:rgba(203,213,225,.16)!important;color:#e2e8f0!important}.tierp.tier-or{background:rgba(245,196,81,.2)!important;color:#fde68a!important}.tierp.tier-platine{background:linear-gradient(90deg,rgba(125,211,252,.22),rgba(196,181,253,.22))!important;color:#e0f2fe!important}
+.pfid.pf3.tier-argent{box-shadow:inset 0 0 0 1px rgba(226,232,240,.35)}.pfid.pf3.tier-or{box-shadow:inset 0 0 0 1px rgba(245,196,81,.5),0 0 30px rgba(245,196,81,.12)}.pfid.pf3.tier-platine{box-shadow:inset 0 0 0 1px rgba(125,211,252,.55),0 0 34px rgba(167,139,250,.18)}
+.secg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.secc{display:grid;justify-items:center;text-align:center;gap:3px;padding:12px 8px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2);opacity:.55}.secc.on{opacity:1;border-color:rgba(245,196,81,.45)}.secc span{font-size:26px}.secc b{font-size:13.5px}.secc small{font-size:11.5px;color:var(--muted)}
+body.retro{--bg:#12002b;--panel:#1d0640;--panel2:#26094f;--line:#3b0f6e;--line2:#4c1590;--green:#ff4fd8;--green-d:#a21caf;--text:#fdf4ff;--muted:#c4b5fd;background:#12002b;background-image:linear-gradient(transparent 0 calc(100% - 1px),rgba(255,79,216,.18) 0),linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(34,211,238,.14) 0);background-size:44px 44px;background-attachment:fixed}
+body.retro .btn.green,body.retro .btn.pro{background:linear-gradient(90deg,#ff4fd8,#22d3ee)!important;color:#12002b!important}
+body.retro h1,body.retro h2,body.retro .heye{text-shadow:0 0 12px rgba(255,79,216,.55)}
 `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -334,9 +340,79 @@ body.lowfx *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
     } catch (e) { return h; }
   };
 
+  // ---------- collections à thème ----------
+  const THEMES = [{"k": "films", "n": "Stars du grand écran", "e": "🎬", "p": 7, "ids": [383, 339, 415, 505, 91, 502, 156, 4038, 282, 1206, 65]}, {"k": "police", "n": "Forces de l'ordre", "e": "🚓", "p": 6, "ids": [3942, 6423, 32, 463, 11, 311, 309, 38, 0, 5840]}, {"k": "rallye", "n": "Rois du rallye", "e": "🌲", "p": 7, "ids": [263, 2859, 3561, 3260, 3482, 220, 3823, 4420, 5165, 3265]}, {"k": "concept", "n": "Concept cars", "e": "🔮", "p": 5, "ids": [4147, 3685, 2955, 1739, 1750, 5435, 2267, 2196, 1909, 3651]}, {"k": "elec", "n": "100 % électrique", "e": "⚡", "p": 6, "ids": [483, 484, 16, 27, 199, 538, 435, 150, 490, 475, 406, 564]}, {"k": "drag", "n": "Monstres du drag", "e": "🚦", "p": 7, "ids": [508, 3977, 3976, 3973, 3989, 3961, 3921, 3998, 3982, 3979]}];
+  window.THEMES = THEMES;
+  U.thcl = U.thcl || null; let thT = 0;
+  function thLoad() { if (!ON() || Date.now() - thT < 60000) return; thT = Date.now(); R("get_theme_claims").then(r => { U.thcl = r || []; if (U.view === "collection") render(true); }).catch(() => {}); }
+  const oSer = window.seriesHTML;
+  if (typeof oSer === "function") window.seriesHTML = function () {
+    const h = oSer.apply(this, arguments); thLoad(); const cl = U.thcl || [];
+    const rows = THEMES.map(t => { const o = t.ids.filter(id => S.col[id]).length, full = o === t.ids.length, c = cl.includes(t.k);
+      return `<details class="serrow" ${full && !c ? "open" : ""}><summary class="lrow"><span class="seremo">${t.e}</span><div class="grow" style="min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(t.n)}${NB()}</b><span style="color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap">${o} / ${t.ids.length}</span></div><div class="bar"><i style="width:${o / t.ids.length * 100}%"></i></div><div style="font-size:12.5px;color:${c ? "var(--green)" : "var(--muted)"};margin-top:5px">${c ? "Complétée · récompense récupérée" : `Récompense : ${t.p} paquets`}</div></div></summary>
+        ${full && !c ? `<button class="btn green block" style="margin-top:10px" data-act="thclaim" data-k="${t.k}">Récupérer ${t.p} paquets</button>` : ""}<div class="vit sergrid">${t.ids.map(id => S.col[id] ? cardHTML(id, { act: "allinfo" }) : `<div class="sermiss"><span style="font-size:20px">?</span><b>${esc(CARS[id].n)}</b><span>${RNAME[CARS[id].r]}</span></div>`).join("")}</div></details>`; }).join("");
+    return `<div class="label" style="font-weight:600;margin:0 0 10px">Collections à thème ${NB()}</div><div class="stack" style="margin-bottom:22px">${rows}</div><div class="label" style="font-weight:600;margin:0 0 10px">Séries</div>` + h;
+  };
+  OA.thclaim = async (el, d) => { el.disabled = true; try { const n = await R("claim_theme", { tk: d.k }); U.thcl = (U.thcl || []).concat(d.k); try { blip(880); } catch (e) {} toast(`Collection complétée : +${n} paquets !`); await API().sync(); render(true); } catch (x) { toast(x.message); el.disabled = false; } };
+
+  // ---------- carte de visite qui évolue avec le niveau ----------
+  const TIERS = [[50, "platine", "Pilote Platine", "💠"], [25, "or", "Pilote Or", "🥇"], [10, "argent", "Pilote Argent", "🥈"], [0, "bronze", "Pilote Bronze", "🥉"]];
+  window.tierOf = lv => TIERS.find(t => lv >= t[0]);
+  const oProf = V.profile;
+  V.profile = function () {
+    let h = oProf.apply(this, arguments);
+    try {
+      const lv = myLevel().lv, t = tierOf(lv);
+      h = h.replace('class="pfid pf3"', `class="pfid pf3 tier-${t[1]}"`).replace('<div class="pp2meta">', `<div class="pp2meta"><span class="tierp tier-${t[1]}">${t[3]} ${t[2]}</span>`);
+      if (U.ptab === "tro") h += secretHTML();
+    } catch (e) {}
+    return h;
+  };
+
+  // ---------- succès cachés ----------
+  const ownAll = ids => ids.every(id => S.col && S.col[id]);
+  const SECRETS = [
+    ["owl", "🦉", "Oiseau de nuit", "Ouvrir un paquet entre 2 h et 5 h du matin", () => !!lsGet("paddock-s-owl")],
+    ["v208", "🦁", "Fan du fondateur", "Posséder la 208 de Valentin", () => !!(S.col && S.col[6670])],
+    ["bttf", "⚡", "88 miles à l'heure", "Posséder la DeLorean DMC-12", () => !!(S.col && S.col[383])],
+    ["fr", "🥖", "Douce France", "Posséder la 2CV, la 4L et la 504", () => ownAll([65, 0, 38])],
+    ["tesla", "🔋", "Branché", "Posséder 4 Tesla différentes", () => [483, 484, 485, 486, 487, 488, 3989, 3992].filter(id => S.col && S.col[id]).length >= 4],
+    ["k1", "🏛️", "Musée vivant", "Posséder 1 000 voitures différentes", () => Object.keys(S.col || {}).length >= 1000],
+    ["leg25", "👑", "Collectionneur de couronnes", "Posséder 25 légendaires", () => Object.keys(S.col || {}).filter(id => CARS[id] && CARS[id].r === "L").length >= 25],
+    ["theme", "🎬", "Thématique", "Terminer une collection à thème", () => (U.thcl || []).length > 0],
+    ["rich", "💰", "Coffre-fort", "Avoir 100 000 pistons", () => (S.coins || 0) >= 100000],
+    ["noel", "🎄", "Esprit de Noël", "Se connecter un 25 décembre", () => !!lsGet("paddock-s-noel")],
+  ];
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function secretHTML() {
+    const got = SECRETS.filter(x => { try { return x[4](); } catch (e) { return false; } });
+    return `<div class="panel stack" style="margin-top:14px"><div class="headrow"><b>Succès cachés ${NB()}</b><span class="pill">${got.length} / ${SECRETS.length}</span></div><div class="secg">${SECRETS.map(x => { const ok = got.includes(x); return `<div class="secc ${ok ? "on" : ""}"><span>${ok ? x[1] : "❔"}</span><b>${ok ? esc(x[2]) : "???"}</b><small>${ok ? esc(x[3]) : "Succès caché"}</small></div>`; }).join("")}</div></div>`;
+  }
+  function secretCheck() {
+    if (typeof S === "undefined" || !S || !S.user) return;
+    const d = new Date(); if (d.getMonth() === 11 && d.getDate() === 25) lsSet("paddock-s-noel", "1");
+    let seen = []; try { seen = JSON.parse(lsGet("paddock-secrets") || "[]"); } catch (e) {}
+    const fresh = SECRETS.filter(x => !seen.includes(x[0]) && (() => { try { return x[4](); } catch (e) { return false; } })());
+    if (!fresh.length) return; lsSet("paddock-secrets", JSON.stringify(seen.concat(fresh.map(x => x[0]))));
+    if (seen.length || fresh.length < 4) fresh.slice(0, 2).forEach((x, i) => setTimeout(() => toast(`${x[1]} Succès caché débloqué : ${x[2]} !`), 800 + i * 2600));
+  }
+  document.addEventListener("click", e => { const el = e.target.closest && e.target.closest('[data-act="open"],#packbtn'); if (!el) return; const h = new Date().getHours(); if (h >= 2 && h < 5) lsSet("paddock-s-owl", "1"); }, true);
+  setInterval(secretCheck, 15000);
+
+  // ---------- thème rétro années 80 ----------
+  function applyRetro() { if (typeof S !== "undefined" && S && S.set) document.body.classList.toggle("retro", !!S.set.retro && !S.set.light); }
+  const oSet3 = V.settings;
+  V.settings = function () {
+    const h = oSet3.apply(this, arguments);
+    const btn = `<button class="btn ghost block" data-act="retro" style="margin-top:10px">${S.set.retro ? "🌆 Thème rétro 80 : activé" : "🌆 Thème rétro 80 : désactivé"}</button>`;
+    const i = h.lastIndexOf('<button class="btn ghost block" data-act="credits"'); return i > 0 ? h.slice(0, i) + btn + h.slice(i) : h + btn;
+  };
+  OA.retro = () => { S.set.retro = !S.set.retro; save(); applyRetro(); render(true); };
+
   // ---------- démarrage ----------
   let tries = 0;
-  const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); applyFx(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
+  const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); applyFx(); applyRetro(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
   setTimeout(boot, 1500);
   setInterval(() => { if (typeof S !== "undefined" && S && S.user && vip()) proLoad(); }, 60000);
 })();
