@@ -7,7 +7,7 @@ def get(url):
     return {}
 Q=json.load(open('tools/queries.json'));out={}
 for q in Q:
-    r=get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrsearch':q+' filetype:bitmap','gsrnamespace':'6','gsrlimit':'25','prop':'imageinfo','iiprop':'extmetadata|url|size','iiurlwidth':'330'}))
+    r=get('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode({'action':'query','format':'json','generator':'search','gsrsearch':q,'gsrnamespace':'6','gsrlimit':'25','prop':'imageinfo','iiprop':'extmetadata|url|size','iiurlwidth':'330'}))
     for p in r.get('query',{}).get('pages',{}).values():
         ii=(p.get('imageinfo') or [{}])[0]; m=ii.get('extmetadata',{})
         lic=(m.get('LicenseShortName') or {}).get('value','')
