@@ -329,7 +329,9 @@ body.light .probox .t{color:#4c2c8f}
 .prof.withbanner{margin-top:-40px;padding-left:6px;align-items:flex-start}
 .prof.withbanner>div:last-child{padding-top:46px;min-width:0}
 .prof.withbanner .av{border:4px solid var(--panel)}
-.pf3avw{position:relative;display:inline-block}.avcam{position:absolute;right:2px;bottom:6px;z-index:12;width:38px;height:38px;border-radius:50%;border:2px solid var(--bg);background:linear-gradient(135deg,#f5c451,#d6a43a);color:#1a1205;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}.avcam svg{width:18px;height:18px}.reveal .dots,.reveal .dots+.btn,.reveal>.btn{position:relative;z-index:6}.avscroll{max-height:240px;overflow-y:auto;padding:4px;border-radius:14px;background:var(--panel2)}.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pf3avw{position:relative;display:inline-block}.avcam{position:absolute;right:2px;bottom:6px;z-index:12;width:38px;height:38px;border-radius:50%;border:2px solid var(--bg);background:linear-gradient(135deg,#f5c451,#d6a43a);color:#1a1205;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4)}.avcam svg{width:18px;height:18px}.reveal .dots,.reveal .dots+.btn,.reveal>.btn{position:relative;z-index:6}.au-usp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}.au-usp span{padding:5px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line2);font-size:12.5px;font-weight:700;color:var(--text)}
+.au-strip{overflow:hidden;margin:10px -16px 0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}.au-track{display:flex;gap:10px;width:max-content;animation:austrip 60s linear infinite;padding:6px 0}.au-track .card{width:112px;flex:none}@keyframes austrip{to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){.au-track{animation:none}}
+.avscroll{max-height:240px;overflow-y:auto;padding:4px;border-radius:14px;background:var(--panel2)}.avgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .avpick{border:0;padding:0;background:none;border-radius:50%;aspect-ratio:1;max-width:100%}
 .avpick .av{width:100%;height:100%}
 .avpick.sel .av{outline:3px solid var(--green);outline-offset:2px}
@@ -1390,7 +1392,7 @@ var tips=["Ouverture du garage…","Série 02 : 2 150 nouvelles voitures","Astuc
 <div id="sbar" aria-hidden="true"></div><nav class="nav hidden" id="nav"><div class="nav-in" id="navin"></div></nav>
 <div id="layer"></div>
 
-<script src="cars.js?v=6852b"></script>
+<script src="cars.js?v=6852c"></script>
 <script>
 const RAR=["L","UR","SR","R","PC","C"];
 const RSHORT={ED:"ÉDITION",L:"LÉGENDAIRE",UR:"ULTRA RARE",SR:"SUPER RARE",R:"RARE",PC:"PEU COMMUNE",C:"COMMUNE"},RPIPS={ED:6,L:6,UR:5,SR:4,R:3,PC:2,C:1};
@@ -2507,8 +2509,8 @@ ar:"IKA",
 mx:"Mastretta",
 rs:"Zastava|Yugo",
 br:"Troller|Agrale|Gurgel"};
-const r={};for(const k in m)m[k].split("|").forEach(b=>r[b]=k);return r})();
-const CC_INFO={fr:["🇫🇷","France",["#1e40af","#ffffff","#dc2626"]],de:["🇩🇪","Allemagne",["#111111","#dc2626","#facc15"]],it:["🇮🇹","Italie",["#16a34a","#ffffff","#dc2626"]],gb:["🇬🇧","Royaume-Uni",["#1e3a8a","#ffffff","#dc2626"]],jp:["🇯🇵","Japon",["#ffffff","#dc2626","#ffffff"]],us:["🇺🇸","États-Unis",["#1e3a8a","#ffffff","#dc2626"]],cn:["🇨🇳","Chine",["#dc2626","#facc15","#dc2626"]],kr:["🇰🇷","Corée du Sud",["#ffffff","#dc2626","#1e40af"]],se:["🇸🇪","Suède",["#1d4ed8","#facc15","#1d4ed8"]],cz:["🇨🇿","Tchéquie",["#ffffff","#1e40af","#dc2626"]],es:["🇪🇸","Espagne",["#dc2626","#facc15","#dc2626"]],nl:["🇳🇱","Pays-Bas",["#dc2626","#ffffff","#1e40af"]],ru:["🇷🇺","Russie",["#ffffff","#1d4ed8","#dc2626"]],au:["🇦🇺","Australie",["#1e3a8a","#ffffff","#dc2626"]],in:["🇮🇳","Inde",["#f97316","#ffffff","#16a34a"]],my:["🇲🇾","Malaisie",["#dc2626","#ffffff","#1e3a8a"]],dk:["🇩🇰","Danemark",["#dc2626","#ffffff","#dc2626"]],hr:["🇭🇷","Croatie",["#dc2626","#ffffff","#1e40af"]],ch:["🇨🇭","Suisse",["#dc2626","#ffffff","#dc2626"]],at:["🇦🇹","Autriche",["#dc2626","#ffffff","#dc2626"]],ro:["🇷🇴","Roumanie",["#1e40af","#facc15","#dc2626"]],pl:["🇵🇱","Pologne",["#ffffff","#dc2626","#dc2626"]],tr:["🇹🇷","Turquie",["#dc2626","#ffffff","#dc2626"]],vn:["🇻🇳","Viêt Nam",["#dc2626","#facc15","#dc2626"]],ma:["🇲🇦","Maroc",["#dc2626","#16a34a","#dc2626"]],ir:["🇮🇷","Iran",["#16a34a","#ffffff","#dc2626"]],ar:["🇦🇷","Argentine",["#7dd3fc","#ffffff","#7dd3fc"]],mx:["🇲🇽","Mexique",["#16a34a","#ffffff","#dc2626"]],rs:["🇷🇸","Serbie",["#dc2626","#1e40af","#ffffff"]],br:["🇧🇷","Brésil",["#16a34a","#facc15","#1e40af"]]};
+const r={};for(const k in m)m[k].split("|").forEach(b=>r[b]=k);Object.assign(r,{Tempo:"de",NW:"cz",CG:"fr","Maruti Suzuki":"in",OM:"it",IAME:"ar",Siam:"ar",MBM:"ch",WM:"fr",Amphicar:"de",CEMSA:"it","L'Œuf":"fr",Cimos:"si",APAL:"be","B.Engineering":"it",GTA:"es",Arquus:"fr",Joss:"au",Corvus:"es",Felino:"ca",Asia:"kr",Kode:"jp",Magna:"at",Aspark:"jp","Toro Rosso":"it",Premier:"in",Dr:"it",Petropoulos:"gr",Willam:"fr"});return r})();
+const CC_INFO={be:["🇧🇪","Belgique",["#111111","#facc15","#dc2626"]],ca:["🇨🇦","Canada",["#dc2626","#ffffff","#dc2626"]],gr:["🇬🇷","Grèce",["#1d4ed8","#ffffff","#1d4ed8"]],si:["🇸🇮","Slovénie",["#ffffff","#1d4ed8","#dc2626"]],fr:["🇫🇷","France",["#1e40af","#ffffff","#dc2626"]],de:["🇩🇪","Allemagne",["#111111","#dc2626","#facc15"]],it:["🇮🇹","Italie",["#16a34a","#ffffff","#dc2626"]],gb:["🇬🇧","Royaume-Uni",["#1e3a8a","#ffffff","#dc2626"]],jp:["🇯🇵","Japon",["#ffffff","#dc2626","#ffffff"]],us:["🇺🇸","États-Unis",["#1e3a8a","#ffffff","#dc2626"]],cn:["🇨🇳","Chine",["#dc2626","#facc15","#dc2626"]],kr:["🇰🇷","Corée du Sud",["#ffffff","#dc2626","#1e40af"]],se:["🇸🇪","Suède",["#1d4ed8","#facc15","#1d4ed8"]],cz:["🇨🇿","Tchéquie",["#ffffff","#1e40af","#dc2626"]],es:["🇪🇸","Espagne",["#dc2626","#facc15","#dc2626"]],nl:["🇳🇱","Pays-Bas",["#dc2626","#ffffff","#1e40af"]],ru:["🇷🇺","Russie",["#ffffff","#1d4ed8","#dc2626"]],au:["🇦🇺","Australie",["#1e3a8a","#ffffff","#dc2626"]],in:["🇮🇳","Inde",["#f97316","#ffffff","#16a34a"]],my:["🇲🇾","Malaisie",["#dc2626","#ffffff","#1e3a8a"]],dk:["🇩🇰","Danemark",["#dc2626","#ffffff","#dc2626"]],hr:["🇭🇷","Croatie",["#dc2626","#ffffff","#1e40af"]],ch:["🇨🇭","Suisse",["#dc2626","#ffffff","#dc2626"]],at:["🇦🇹","Autriche",["#dc2626","#ffffff","#dc2626"]],ro:["🇷🇴","Roumanie",["#1e40af","#facc15","#dc2626"]],pl:["🇵🇱","Pologne",["#ffffff","#dc2626","#dc2626"]],tr:["🇹🇷","Turquie",["#dc2626","#ffffff","#dc2626"]],vn:["🇻🇳","Viêt Nam",["#dc2626","#facc15","#dc2626"]],ma:["🇲🇦","Maroc",["#dc2626","#16a34a","#dc2626"]],ir:["🇮🇷","Iran",["#16a34a","#ffffff","#dc2626"]],ar:["🇦🇷","Argentine",["#7dd3fc","#ffffff","#7dd3fc"]],mx:["🇲🇽","Mexique",["#16a34a","#ffffff","#dc2626"]],rs:["🇷🇸","Serbie",["#dc2626","#1e40af","#ffffff"]],br:["🇧🇷","Brésil",["#16a34a","#facc15","#1e40af"]]};
 const ccOf=id=>{const c=CARS[id];return c?BRAND_CC[c.b]||null:null};
 
 function v6var(id,o){if(o.var)return o.var;if(!(o.count||o.own||o.big))return"";const V6=typeof S!=="undefined"&&S&&S.var;if(!V6)return"";return V6.gold&&V6.gold[id]?"gold":V6.night&&V6.night[id]?"night":V6.sketch&&V6.sketch[id]?"sketch":""}
@@ -3426,7 +3428,7 @@ function socialHTML(){const P=window.OAUTHP||{};const ks=["google","apple","disc
 function signupHTML(){const L=BYR.L.filter(id=>CARS[id].th),U2=BYR.UR.filter(id=>CARS[id].th);const d=Math.floor(Date.now()/864e5);const c1=L[d%L.length]??BYR.L[0],c2=U2[(d*7)%U2.length]??BYR.UR[0];const tab=U.auth==="login"?"login":U.auth==="forgot"?"forgot":"signup";
  return`<div class="auth">
  <div class="au-hero" aria-hidden="true"><div class="au-beam"></div><div class="au-floor"></div><div class="au-fan l">${cardHTML(c1)}</div><div class="au-fan r">${cardHTML(c2)}</div><div class="au-pack">${PACKSVG}<i class="au-sheen"></i></div></div>
- <div class="au-brand"><div class="au-wm">PADDOCK</div><p>${fmt(CARS.length)} vraies voitures à collectionner, échanger et faire s'affronter.</p></div>
+ <div class="au-brand"><div class="au-wm">PADDOCK</div><p>${fmt(CARS.length)} vraies voitures à collectionner, échanger et faire s'affronter.</p><div class="au-usp"><span>🎁 10 paquets offerts</span><span>🆓 100 % gratuit</span><span>📱 Sans téléchargement</span></div></div>
  <div class="au-card"><div class="au-tabs" role="tablist"><button role="tab" class="${tab==="signup"?"on":""}" data-act="auth" data-m="signup">Inscription</button><button role="tab" class="${tab!=="signup"?"on":""}" data-act="auth" data-m="login">Connexion</button></div>
  ${tab==="forgot"?"":socialHTML()}
  ${tab==="forgot"?forgotForm():tab==="login"?loginForm():`<form class="stack" id="sgf" novalidate>${PENDING&&PENDING.user?`<div class="err" style="color:var(--gold)">Un compte existe déjà sur cet appareil (${esc(PENDING.user.name)}). En créer un nouveau remplacera l'ancien et toutes ses cartes.</div>`:""}
@@ -3436,7 +3438,8 @@ function signupHTML(){const L=BYR.L.filter(id=>CARS[id].th),U2=BYR.UR.filter(id=
  <label class="chk"><input type="checkbox" id="sc"><span>J'accepte les conditions d'utilisation et les règles de la communauté.</span></label><div class="err" id="ec"></div>
  <button class="btn green block au-go" type="submit">Créer mon compte · 10 paquets offerts</button>
  <div class="fine" style="margin:0">Démo : votre partie est enregistrée uniquement sur cet appareil.</div></form>`}</div>
- <div class="mgt" style="text-align:center;margin-top:26px">Dans le jeu</div>
+ <div class="mgt" style="text-align:center;margin-top:26px">À gagner dans les paquets</div><div class="au-strip" aria-hidden="true"><div class="au-track">${(()=>{const ids=[...BYR.L.filter(id=>CARS[id].th)].sort((a,b)=>((a*2654435761)%997)-((b*2654435761)%997)).slice(0,10);return ids.concat(ids).map(id=>cardHTML(id)).join("")})()}</div></div>
+ <div class="mgt" style="text-align:center;margin-top:22px">Dans le jeu</div>
  <div class="mgrid au-feat"><div class="mtile">${I.pack}<span>Ouvrez</span><small>5 voitures par paquet</small></div><div class="mtile">${I.book}<span>Collectionnez</span><small>6 raretés</small></div><div class="mtile">${I.gavel}<span>Échangez</span><small>et vendez aux enchères</small></div><div class="mtile">${I.swords}<span>Affrontez</span><small>vos amis</small></div><div class="mtile">${I.book}<span>Musée</span><small>depuis 1770</small></div><div class="mtile">${I.trophy}<span>Palmarès</span><small>séries et titres</small></div></div>
  <div style="height:30px"></div></div>`}
 function forgotForm(){return`<form class="stack" id="fgf" novalidate><h2 style="font-size:22px;margin-top:6px">Mot de passe oublié</h2><div style="color:var(--muted)">Entrez l'adresse e-mail de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe.</div>
@@ -3926,7 +3929,7 @@ function sellForm(id){const c=CARS[id];const sug=Math.round(VAL[c.r]*.8/5)*5;mod
  <div class="field"><label for="sdur">Durée</label><select class="select" id="sdur"><option value="5">5 minutes</option><option value="60" selected>1 heure</option><option value="360">6 heures</option><option value="720">12 heures</option></select></div>
  <button class="btn green block" data-act="sellgo" data-id="${id}">Mettre en vente</button></div>`);wantPrices([id])}
 document.addEventListener("input",e=>{const t=e.target;let r=0;
- if(t.id==="encq"){U.encq=t.value;r=1}else if(t.id==="modq"){U.modq=t.value;r=1}else if(t.id==="cq"){U.col.q=t.value;U.col.p=0;r=1}else if(t.id==="aq"){U.all.q=t.value;U.all.p=0;r=1}else if(t.id==="mq"){U.mk.q=t.value;r=1}else if(t.id==="pq"&&U.pcol){U.pcol.q=t.value;U.pcol.p=0;r=1}
+ if(t.id==="encq"){U.encq=t.value;r=1}else if(t.id==="modq"){U.modq=t.value;clearTimeout(window.__mqT);window.__mqT=setTimeout(()=>render(),220);return}else if(t.id==="cq"){U.col.q=t.value;U.col.p=0;r=1}else if(t.id==="aq"){U.all.q=t.value;U.all.p=0;r=1}else if(t.id==="mq"){U.mk.q=t.value;r=1}else if(t.id==="pq"&&U.pcol){U.pcol.q=t.value;U.pcol.p=0;r=1}
  else if(t.id==="fq"){const v=t.value.toLowerCase();document.querySelectorAll("#flist .lrow").forEach(x=>x.hidden=!x.dataset.fname.includes(v))}
  else if(t.id==="bidin"){U.bid=parseInt(t.value)||0}
  if(r)render()});
@@ -3969,7 +3972,7 @@ setInterval(()=>{if(S&&S.user&&!S.loggedOut)tick()},1000);
 </script>
 <script src="online.js?v=86"></script>
 <script src="v6.js?v=20"></script>
-<script src="pro.js?v=3"></script>
+<script src="pro.js?v=4"></script>
 <!-- ===== Intro Série 02 : présentée une fois par appareil au premier chargement après la mise à jour ===== -->
 <style>
 .s2i{position:fixed;inset:0;z-index:9000;background:radial-gradient(120% 80% at 50% 0%,#1a1611 0%,#0a0a0b 60%);color:var(--text,#f2efe8);display:flex;flex-direction:column;overflow:hidden;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);font-family:var(--f-body,"Manrope",system-ui,sans-serif);opacity:0;animation:s2in .45s ease forwards;touch-action:pan-y}

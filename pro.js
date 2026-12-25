@@ -37,6 +37,11 @@ body.oled .topbar,body.oled .tabbar,body.oled nav{background:#000!important}
 .gprole{align-items:center;gap:8px}.gprole .select{max-width:170px}
 .ggar .ggs{position:relative;display:grid;gap:3px}.ggs small{color:var(--muted);font-size:11px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ggx{position:absolute;top:-6px;right:-6px;background:var(--panel2);border-radius:50%;z-index:3}
 .ggc{border:0;padding:0;background:none;cursor:pointer}
+body.lowfx #snow,body.lowfx .snowcap,body.lowfx .au-track{display:none!important}
+body.lowfx .card.holo::after,body.lowfx .card.holo::before,body.lowfx .card .shine,body.lowfx .ed1tag,body.lowfx .decor{animation:none!important}
+body.lowfx *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.a2st{display:grid;gap:8px}.a2st div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);font-size:14px}.a2st div>b:first-child{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#111;font-size:13px}
+.grecp{margin-top:14px}
 `;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -240,9 +245,98 @@ body.oled .topbar,body.oled .tabbar,body.oled nav{background:#000!important}
   setInterval(giftPoll, 6000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) giftPoll(); });
 
+  // ---------- journal des erreurs et photos cassées (pour la modération) ----------
+  let errN = 0; const errSeen = new Set();
+  function logErr(m, src) {
+    if (!ON() || errN >= 6 || !m) return; const k = String(m).slice(0, 160); if (errSeen.has(k)) return; errSeen.add(k); errN++;
+    R("log_client_error", { m: k, src: String(src || "").slice(0, 200), ua: navigator.userAgent.slice(0, 160), v: location.pathname + " · " + (U.view || "") }).catch(() => {});
+  }
+  window.addEventListener("error", e => {
+    const t = e.target;
+    if (t && t.tagName === "IMG") { const c = t.closest && t.closest("[data-card]"); if (c && t.classList.contains("phimg") && !t.dataset.lo) badImg(+c.dataset.card); return; }
+    logErr(e.message, (e.filename || "").split("/").pop() + ":" + (e.lineno || 0));
+  }, true);
+  window.addEventListener("unhandledrejection", e => { const m = e.reason && (e.reason.message || String(e.reason)); if (m && !/fetch|network|load failed|abort/i.test(m)) logErr("Promesse : " + m, ""); });
+  const BAD = new Set(); let badT = null, badN = 0;
+  function badImg(id) { if (!ON() || !(id >= 0) || BAD.has(id) || badN >= 30) return; BAD.add(id); badN++; clearTimeout(badT); badT = setTimeout(() => { const ids = [...BAD]; BAD.clear(); R("report_broken_imgs", { ids }).catch(() => {}); }, 8000); }
+  const oMod = V.mod;
+  if (typeof oMod === "function") V.mod = function () {
+    const h = oMod.apply(this, arguments); try { if (!isMod(S.user.name)) return h; } catch (e) { return h; }
+    return `<div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ghost" data-act="moderrs" style="flex:1">🐞 Erreurs des joueurs</button><button class="btn ghost" data-act="modimgs" style="flex:1">🖼️ Photos cassées</button></div>` + h;
+  };
+  Object.assign(OA, {
+    moderrs: async () => {
+      modal(`<h2><span>Erreurs des joueurs</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="spin"></div>`);
+      let L = []; try { L = (await R("mod_client_errors")) || []; } catch (x) { toast(x.message); }
+      modal(`<h2><span>Erreurs des joueurs</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack" style="max-height:70vh;overflow:auto">${L.map(e => `<div class="lrow" style="display:block"><b style="font-size:13px">${esc(e.m)}</b><div class="fine">${e.n > 1 ? `×${e.n} · ` : ""}${esc(e.u || "?")} · ${new Date(e.at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${esc(e.v || "")}</div><div class="fine" style="opacity:.7">${esc(e.src || "")} · ${esc(/Android/.test(e.ua) ? "Android" : /iPhone|iPad/.test(e.ua) ? "iPhone" : "Ordinateur")}</div></div>`).join("") || '<div class="fine">Aucune erreur enregistrée 🎉</div>'}</div>`);
+    },
+    modimgs: async () => {
+      modal(`<h2><span>Photos cassées</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="spin"></div>`);
+      let L = []; try { L = (await R("mod_broken_imgs")) || []; } catch (x) { toast(x.message); }
+      modal(`<h2><span>Photos cassées</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="fine">Voitures dont la photo ne s'affiche pas chez les joueurs (la carte montre alors un dessin).</div><div class="stack" style="max-height:66vh;overflow:auto">${L.filter(x => CARS[x.c]).map(x => `<div class="mdrow"><span>#${x.c} · ${esc(CARS[x.c].n)}</span><em>${x.n} joueur${x.n > 1 ? "s" : ""}</em></div>`).join("") || '<div class="fine">Aucune photo cassée signalée 🎉</div>'}</div>`);
+    },
+  });
+
+  // ---------- connexion perdue ----------
+  window.addEventListener("offline", () => { try { toast("📶 Connexion perdue : le jeu reprendra dès que le réseau revient."); } catch (e) {} });
+  window.addEventListener("online", () => { try { toast("✅ Connexion retrouvée"); if (ON()) API().sync().then(() => render(true)).catch(() => {}); } catch (e) {} });
+
+  // ---------- animations allégées sur les téléphones modestes ----------
+  const slowDev = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3; } catch (e) { return false; } };
+  function applyFx() { if (typeof S === "undefined" || !S || !S.set) return; const v = S.set.lowfx; document.body.classList.toggle("lowfx", v === true || (v == null && slowDev())); }
+  const oSet2 = V.settings;
+  V.settings = function () {
+    const h = oSet2.apply(this, arguments); const v = S.set.lowfx, on = v === true || (v == null && slowDev());
+    const btn = `<button class="btn ghost block" data-act="lowfx" style="margin-top:10px">${on ? "✨ Animations réduites : activées" : "✨ Animations réduites : désactivées"}${v == null ? " (auto)" : ""}</button>`;
+    const i = h.lastIndexOf('<button class="btn ghost block" data-act="credits"'); return i > 0 ? h.slice(0, i) + btn + h.slice(i) : h + btn;
+  };
+  OA.lowfx = () => { const on = document.body.classList.contains("lowfx"); S.set.lowfx = !on; save(); applyFx(); render(true); toast(!on ? "Animations réduites : le jeu sera plus fluide." : "Toutes les animations sont de retour."); };
+
+  // ---------- vibration sur les grosses cartes ----------
+  let vibR = null, vibI = -1;
+  const oRev = V.reveal;
+  if (typeof oRev === "function") V.reveal = function () {
+    const h = oRev.apply(this, arguments);
+    try { const R2 = U.reveal, id = R2 && R2.ids ? R2.ids[R2.i] : null;
+      if (id != null && CARS[id] && (vibR !== R2 || vibI !== R2.i)) { vibR = R2; vibI = R2.i; const r = CARS[id].r; if (navigator.vibrate && (r === "L" || r === "UR")) navigator.vibrate(r === "L" ? [80, 50, 80, 50, 160] : [60, 40, 90]); } } catch (e) {}
+    return h;
+  };
+
+  // ---------- « ajoute Paddock à ton écran d'accueil », après 3 paquets ----------
+  document.addEventListener("click", e => {
+    const el = e.target.closest && e.target.closest('[data-act="open"],#packbtn'); if (!el) return;
+    try {
+      if (STANDALONE || IN_APP || localStorage.getItem("paddock-a2hs")) return;
+      const n = +(localStorage.getItem("paddock-opens") || 0) + 1; localStorage.setItem("paddock-opens", n);
+      if (n === 3) { localStorage.setItem("paddock-a2hs", "1"); U.a2hsDue = 1; }
+    } catch (x) {}
+  }, true);
+  setInterval(() => {
+    if (!U.a2hsDue || U.view === "reveal") return; const lay = document.getElementById("layer"); if (lay && lay.children.length) return; U.a2hsDue = 0;
+    const ios = typeof IS_IOS !== "undefined" && IS_IOS, evt = typeof INSTALL_EVT !== "undefined" && INSTALL_EVT;
+    modal(`<div class="pgwin"><div class="pgbig">📲</div><h2 style="justify-content:center"><span>Paddock sur ton écran d'accueil</span></h2><div class="fine" style="text-align:center">Ouvre le jeu d'un seul geste, en plein écran, et reçois les notifications de tes enchères et de tes paquets.</div>
+      ${ios ? '<div class="a2st"><div><b>1</b>Touche le bouton <b>Partager</b> en bas de Safari</div><div><b>2</b>Choisis <b>Sur l\'écran d\'accueil</b></div><div><b>3</b>Touche <b>Ajouter</b></div></div><button class="btn green block" data-act="close">J\'ai compris</button>'
+        : evt ? '<button class="btn green block" data-act="a2hsgo">Installer Paddock</button><button class="btn ghost block" data-act="close">Plus tard</button>'
+        : '<div class="a2st"><div><b>1</b>Ouvre le menu <b>⋮</b> du navigateur</div><div><b>2</b>Choisis <b>Ajouter à l\'écran d\'accueil</b></div></div><button class="btn green block" data-act="close">J\'ai compris</button>'}</div>`);
+  }, 2500);
+  OA.a2hsgo = async () => { try { closeModal(); INSTALL_EVT.prompt(); await INSTALL_EVT.userChoice; INSTALL_EVT = null; } catch (e) {} };
+
+  // ---------- les écuries qui recrutent, pour les joueurs sans écurie ----------
+  let grecT = 0;
+  const oPacks2 = V.packs;
+  V.packs = function () {
+    const h = oPacks2.apply(this, arguments);
+    try {
+      if (!ON() || S.guild || isLocked("guild")) return h;
+      if (Date.now() - grecT > 300000) { grecT = Date.now(); R("guild_recruiting").then(r => { U.grec = r || []; if (U.view === "packs") render(true); }).catch(() => {}); }
+      const L = (U.grec || []).slice(0, 2); if (!L.length) return h;
+      return h + `<div class="panel stack grecp"><div class="headrow"><b>🏁 Ces écuries recrutent</b></div>${L.map(r => `<div class="lrow"><div class="v6glogo sm" style="--gc:${esc(r.color || "#cfb27a")}">${esc(r.logo || "🏁")}</div><div class="grow" style="min-width:0"><b>${esc(r.name)}</b><div class="fine">${r.n} membre${r.n > 1 ? "s" : ""}${r.msg ? " · " + esc(r.msg) : ""}</div></div></div>`).join("")}<button class="btn ghost block" data-act="go" data-v="guild">Voir les écuries</button></div>`;
+    } catch (e) { return h; }
+  };
+
   // ---------- démarrage ----------
   let tries = 0;
-  const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
+  const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); applyFx(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
   setTimeout(boot, 1500);
   setInterval(() => { if (typeof S !== "undefined" && S && S.user && vip()) proLoad(); }, 60000);
 })();

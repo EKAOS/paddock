@@ -284,6 +284,9 @@
       const u = $("#su").value.trim(), m = $("#se").value.trim(), p = $("#sp").value, c = $("#sc").checked, inv = ($("#si") && $("#si").value.trim()) || "";
       let ok = true; const set = (id, t) => { const el = $("#" + id); if (el) el.textContent = t; if (t) ok = false; };
       set("eu", /^[A-Za-z0-9_.-]{3,20}$/.test(u) ? "" : "3 à 20 caractères : lettres, chiffres, _ . -");
+      { const nz = u.toLowerCase().replace(/[._-]/g, "").replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t").replace(/(.)\1+/g, "$1");
+        if (/(^pute|putes|putain|salope|salaud|conard|conase|encule|enfoire|batard|^fdp|fdp$|^ntm|ntm$|niquetamere|nique|^pd$|^pede|tapete|negre|negro|nig(?:a|er)|nazi|hitler|^bite|bite$|couile|chate(?!au)|^cul$|merde|fuck|shit|bitch|^dick|dick$|^cock|pusy|whore|slut|cunt|fagot|retard|porn|sexe|sexy|violeur|pedo)/.test(nz) || /^(admin|moderat|paddock|fondateur|staff|support)/.test(nz)) set("eu", "Ce pseudo n'est pas autorisé. Choisis-en un autre.");
+      }
       set("ee", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m) ? "" : "Entrez une adresse e-mail valide.");
       set("ep", p.length >= 8 ? "" : "Le mot de passe doit faire au moins 8 caractères.");
       set("ec", c ? "" : "Cochez la case pour accepter les conditions.");
@@ -380,7 +383,7 @@
     if (rv && q) { q.classList.remove("shake"); q.classList.add("tear"); const fx = S.set && S.set.ofx; if (fx && window.openFx) try { openFx(fx, q); } catch (e) {} await wait(fx ? 500 : 300); if (b.done < b.n) { q.classList.remove("tear"); return; } }
     b.closed = true; burst = null;
     if (q) q.classList.remove("shake");
-    if (!rv) throw b.err || new Error("Ouverture impossible pour l'instant.");
+    if (!rv) { const em = (b.err && b.err.message) || ""; render(true); throw /fetch|network|load failed|timeout|délai|connexion|offline/i.test(em) || (typeof navigator !== "undefined" && navigator.onLine === false) ? new Error("📶 Connexion perdue : ton paquet n'a pas été ouvert, il est toujours là. Vérifie ton réseau et réessaie.") : (b.err || new Error("Ouverture impossible pour l'instant.")); }
     U.reveal = rv; U.reveal.packs = b.n;
     blip(700, .12); _go("reveal"); sync().then(() => {}).catch(() => {}); setTimeout(() => { try { PROTOLOAD(); } catch (e) {} }, 1500);   // prototypes vérifiés une seule fois, après l'ouverture
   }
