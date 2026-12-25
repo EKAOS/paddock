@@ -376,7 +376,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     let h = oProf.apply(this, arguments);
     try {
       const lv = myLevel().lv, t = tierOf(lv);
-      h = h.replace('class="pfid pf3"', `class="pfid pf3 tier-${t[1]}"`).replace('<div class="pp2meta">', `<div class="pp2meta"><span class="tierp tier-${t[1]}">${t[3]} ${t[2]}</span>`);
+      h = h.replace('class="pfid pf3"', `class="pfid pf3 tier-${t[1]}"`);
       if (U.ptab === "tro") h += secretHTML();
     } catch (e) {}
     return h;
