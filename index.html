@@ -1247,7 +1247,11 @@ body.light .mtile.tg.on svg,body.light .dwal .wi svg,body.light .dpt.best>svg{co
 .nhd{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:8px;padding:9px 10px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);min-width:0}
 .nhd>div{display:contents}.nhd b{font:800 17px/1.1 var(--f-head);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.nhd small{grid-column:1/-1;margin-top:5px;font-size:11px;line-height:1.2;color:var(--muted)}
 .nhi{flex:none;width:24px;height:24px;border-radius:9px;display:grid;place-items:center;color:var(--green);background:rgba(207,178,122,.1)}.nhi svg{width:16px;height:16px}
-.nhd.hot{border-color:var(--green)}.nhd.hot b{color:var(--green)}
+.nhd.hot{border-color:var(--green)}
+.nhd.nhlg{grid-template-columns:1fr}.nhd.nhlg .nhi{display:none}.nhd.nhlg b{white-space:normal;overflow:visible;line-height:1.15;overflow-wrap:break-word}
+.lrow .grow>.fine,.v6gx .grow>.fine{text-align:left;margin-top:3px}
+.v6gx.gban .grow>b,.v6gx.gban .grow>.fine{text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.v6gx.gban .grow>.fine{color:rgba(255,255,255,.85)}.nhd.hot b{color:var(--green)}
 .nhr{display:flex;gap:8px;margin-top:10px}.nhr>*{flex:1}
 .pagehead{background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:16px!important;margin-bottom:14px}
 .pagehead::before{display:none}.pagehead h1{font-size:30px;text-transform:none;letter-spacing:0;font-stretch:normal}
@@ -2818,7 +2822,7 @@ function pityHTML(){if(typeof S.pity!=="number")return"";const n=Math.min(PITY_N
  return`<div class="pity ${left<=5?"hot":""}"><span class="pi">${I.star}</span><div class="grow"><div class="pt"><b>Légendaire garantie${NB()}</b><em>${left===1?"au prochain paquet !":`dans ${left} paquets max.`}</em></div><div class="pb"><i style="width:${pct.toFixed(1)}%"></i></div></div></div>`}
 function pityMini(){if(typeof S.pity!=="number")return"<span></span>";const n=Math.min(PITY_N-1,Math.max(0,S.pity)),left=PITY_N-n;return`<span class="hpity ${left<=5?"hot":""}">${I.star}<span>Légendaire garantie ${left===1?"<b>au prochain paquet</b>":`dans <b>${left}</b> paquets`}</span></span>`}
 function oddsModal(){modal(`<h2><span>Chances par carte</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2>${oddsHTML()}${pityHTML()}<p class="oddsx">Chaque carte a aussi <b>3 %</b> de chances d'être <b>brillante</b> et <b>2 %</b> d'être <b>vintage</b>${NB()}.</p>`)}
-function heroH(eye,title,sub,stats,after){return`<div class="panel nh"><div class="heye" style="text-align:left">${eye}</div><h1 class="nht">${title}</h1>${sub?`<p class="nhs">${sub}</p>`:""}${stats&&stats.length?`<div class="nhst">${stats.map(([ic,v,l,hot])=>`<div class="nhd${hot?" hot":""}"><span class="nhi">${ic}</span><div><b>${v}</b><small>${l}</small></div></div>`).join("")}</div>`:""}${after?`<div class="nhr">${after}</div>`:""}</div>`}
+function heroH(eye,title,sub,stats,after){return`<div class="panel nh"><div class="heye" style="text-align:left">${eye}</div><h1 class="nht">${title}</h1>${sub?`<p class="nhs">${sub}</p>`:""}${stats&&stats.length?`<div class="nhst">${stats.map(([ic,v,l,hot])=>`<div class="nhd${hot?" hot":""}${String(v).length>5?" nhlg":""}"><span class="nhi">${ic}</span><div><b${String(v).length>5?` style="font-size:${Math.max(11,Math.min(16,Math.floor(88/(Math.max(...String(v).replace(/<[^>]*>/g,"").split(/\s+/).map(w=>w.length))*.66))))}px"`:""}>${v}</b><small>${l}</small></div></div>`).join("")}</div>`:""}${after?`<div class="nhr">${after}</div>`:""}</div>`}
 V.packs=()=>{refillPacks();const tz=teaser(),td=tdyList(),nt=td.filter(x=>x.todo).length,fd="",tdTop=(nt?td.filter(x=>x.todo):td).slice(0,4),tdShown=U.allTdy?td:tdTop,tdMore=td.length>tdTop.length;return`${installBar()}<div class="packview hx">
  <div class="heye">Série ${S2_ON?"02":"01"}${S2_ON?" "+NB():""}</div><h1>Ouvrir un paquet</h1>
  ${S2_ON&&launchOn()?`<button class="lchbar" data-act="tdy" data-k="launch"><span>🏁</span><b class="grow">${launchEve()?"Soirée de lancement : une légendaire à gagner !":"Semaine de lancement : cadeaux et classement"}</b>${launchTodo()?'<i class="pftb">!</i>':""}<em>Voir</em></button>`:""}
