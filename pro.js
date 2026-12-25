@@ -706,7 +706,10 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   }
   // badge d'écurie à côté des pseudos
   const oNm = window.nm;
-  if (oNm) window.nm = n => { const h = oNm(n); const b = U && U.gbdg && U.gbdg[n]; if (!b) return h; return h.replace(/<\/span>$/, `<span class="gbdg" style="--gc:${esc(b.c)}" title="Écurie ${esc(b.g)}">${esc(b.l)}</span></span>`); };
+  let gbOff = 0;
+  if (oNm) window.nm = n => { const h = oNm(n); if (gbOff || (U && (U.view === "ranking" || U.view === "profile"))) return h; const b = U && U.gbdg && U.gbdg[n]; if (!b) return h; return h.replace(/<\/span>$/, `<span class="gbdg" style="--gc:${esc(b.c)}" title="Écurie ${esc(b.g)}">${esc(b.l)}</span></span>`); };
+  const oPH = window.profileHTML;
+  if (oPH) window.profileHTML = function () { gbOff++; try { return oPH.apply(this, arguments); } finally { gbOff--; } };
   // page
   const SUBS = [["home", "Accueil"], ["pilots", "Pilotes"], ["garage", "Garage"], ["war", "Guerre"], ["log", "Historique"]];
   function gHeader(P) {
