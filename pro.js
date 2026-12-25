@@ -825,6 +825,72 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   window.addEventListener("hashchange", gHash);
   { let t = 0; const w = () => { if (typeof S !== "undefined" && S && S.user && ON()) gHash(); else if (t++ < 40) setTimeout(w, 1000); }; setTimeout(w, 2500); }
 
+  // ---------- chat : appui long sur une réaction = qui l'a mise ----------
+  {
+    let tm = 0, sx = 0, sy = 0, eat = 0;
+    const stop = () => { if (tm) { clearTimeout(tm); tm = 0; } };
+    const show = async (id, e) => {
+      eat = Date.now(); try { navigator.vibrate && navigator.vibrate(15); } catch (x) {}
+      modal(`<h2><span>Réactions</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="spin"></div>`);
+      let r = {}; try { r = (await R("gchat_reactors", { id_: +id })) || {}; } catch (x) { toast(x.message); closeModal(); return; }
+      const ks = Object.keys(r).filter(k => (r[k] || []).length).sort((a, b) => (a === e ? -1 : b === e ? 1 : r[b].length - r[a].length));
+      modal(`<h2><span>Réactions</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack" style="max-height:64vh;overflow:auto">${ks.map(k => `<div><div class="label" style="margin:4px 0 6px">${k} <span style="color:var(--muted)">${r[k].length}</span></div><div class="stack" style="gap:6px">${r[k].map(u => `<div class="lrow" data-act="who" data-n="${esc(u)}" role="button" style="cursor:pointer;padding:8px 10px"><div class="av" style="background:${avColor(u)};width:34px;height:34px">${avInner(u)}</div><div class="name">${nm(u)}</div></div>`).join("")}</div></div>`).join("") || '<div class="fine">Personne pour le moment.</div>'}</div>`);
+    };
+    document.addEventListener("pointerdown", e => { const b = e.target.closest(".gcrx"); if (!b || e.button > 0) return; sx = e.clientX; sy = e.clientY; stop(); tm = setTimeout(() => { tm = 0; show(b.dataset.id, b.dataset.e); }, 450); }, { passive: true });
+    document.addEventListener("pointermove", e => { if (tm && (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10)) stop(); }, { passive: true });
+    ["pointerup", "pointercancel", "scroll"].forEach(ev => document.addEventListener(ev, stop, { passive: true, capture: ev === "scroll" }));
+    document.addEventListener("click", e => { if (Date.now() - eat < 800 && e.target.closest(".gcrx")) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    document.addEventListener("contextmenu", e => { const b = e.target.closest(".gcrx"); if (!b) return; e.preventDefault(); stop(); show(b.dataset.id, b.dataset.e); });
+    const st = document.createElement("style"); st.textContent = ".gcrx{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}"; document.head.appendChild(st);
+  }
+
+  // ---------- marché : vente groupée (Pro) ----------
+  {
+    const oMk = V.market;
+    if (oMk) V.market = function () {
+      const h = oMk.apply(this, arguments);
+      if (!ON() || !meVip()) return h;
+      const nm = S.listings.filter(l => l.mine).length, left = 15 - nm;
+      return h.replace(/(<button class="btn green block mksell"[^>]*>[^<]*<\/button>)/, `$1<button class="btn ghost block mksellm" data-act="msell" ${left <= 0 ? "disabled" : ""}>📦 Vente groupée <span class="pxtag">PRO</span>${NB()}</button>`);
+    };
+    const sug = id => Math.max(5, Math.round(VAL[CARS[id].r] * .8 / 5) * 5);
+    const left = () => 15 - S.listings.filter(l => l.mine).length;
+    const ids = () => { const q = (U.msq || "").toLowerCase(); return Object.keys(S.col).filter(id => S.col[id] > (U.msall ? 0 : 1) && CARS[id] && (!q || CARS[id].n.toLowerCase().includes(q))).sort((a, b) => RAR.indexOf(CARS[a].r) - RAR.indexOf(CARS[b].r) || CARS[a].n.localeCompare(CARS[b].n)).slice(0, 150); };
+    const listHTML = () => { const sel = U.msel || {}; return ids().map(id => { const c = CARS[id], on = !!sel[id]; return `<label class="msrow${on ? " on" : ""}"><input type="checkbox" data-msid="${id}" ${on ? "checked" : ""}><span class="msn"><b>${esc(c.n)}</b><small>${RNAME[c.r] || c.r} · ×${S.col[id]}</small></span><em>${fmt(sug(id))}</em></label>`; }).join("") || '<div class="fine">Aucune carte.</div>'; };
+    const count = () => Object.keys(U.msel || {}).length;
+    const foot = () => { const n = count(), l = left(); return `Mettre en vente (${n}${n > l ? ` / ${l} max` : ""})`; };
+    function msModal() {
+      modal(`<h2><span>Vente groupée</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack">
+ <div class="fine" style="text-align:left;margin:0">Coche les cartes à vendre (${left()} place${left() > 1 ? "s" : ""} libre${left() > 1 ? "s" : ""} au marché). Chaque carte part avec le même réglage.</div>
+ <input class="input" id="msq" placeholder="Marque, modèle…" value="${esc(U.msq || "")}" autocomplete="off">
+ <div class="spt"><button class="${U.msall ? "" : "on"}" data-act="msall" data-v="0">Doublons</button><button class="${U.msall ? "on" : ""}" data-act="msall" data-v="1">Toutes</button></div>
+ <div class="mslist" id="mslist">${listHTML()}</div>
+ <div class="field"><label for="msprice">Mise de départ</label><select class="select" id="msmode"><option value="sug">Prix conseillé de chaque carte</option><option value="fix">Même prix pour toutes</option></select><input class="input" id="msprice" inputmode="numeric" placeholder="Prix en pistons" style="margin-top:6px;display:none"></div>
+ <div class="field"><label for="msdur">Durée</label><select class="select" id="msdur"><option value="5">5 minutes</option><option value="60" selected>1 heure</option><option value="360">6 heures</option><option value="720">12 heures</option></select></div>
+ <button class="btn green block" data-act="msgo" id="msgo">${foot()}</button></div>`);
+    }
+    document.addEventListener("change", e => {
+      const t = e.target;
+      if (t.dataset && t.dataset.msid) { U.msel = U.msel || {}; if (t.checked) { if (count() >= left()) { t.checked = false; toast(`Maximum ${left()} cartes : ton marché est presque plein.`); return; } U.msel[t.dataset.msid] = 1; } else delete U.msel[t.dataset.msid]; t.closest(".msrow").classList.toggle("on", t.checked); const b = $("#msgo"); if (b) b.textContent = foot(); }
+      if (t.id === "msmode") { const p = $("#msprice"); if (p) p.style.display = t.value === "fix" ? "" : "none"; }
+    });
+    document.addEventListener("input", e => { if (e.target && e.target.id === "msq") { U.msq = e.target.value; const l = $("#mslist"); if (l) l.innerHTML = listHTML(); } });
+    Object.assign(OA, {
+      msell: () => { U.msel = {}; U.msq = ""; msModal(); },
+      msall: (el, d) => { U.msall = d.v === "1"; const l = $("#mslist"); if (l) l.innerHTML = listHTML(); el.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); },
+      msgo: async el => {
+        const sel = Object.keys(U.msel || {}).slice(0, left()); if (!sel.length) { toast("Coche au moins une carte."); return; }
+        const fix = $("#msmode").value === "fix", fp = Math.max(5, parseInt(($("#msprice") || {}).value) || 0), mins = +$("#msdur").value;
+        if (fix && !fp) { toast("Indique un prix."); return; }
+        el.disabled = true; let ok = 0, err = "";
+        for (const id of sel) { el.textContent = `Mise en vente… ${ok + 1}/${sel.length}`; try { await R("create_listing", { card: +id, price: fix ? fp : sug(id), minutes: mins }); ok++; } catch (x) { err = x.message; } }
+        closeModal(); U.msel = {}; toast(ok ? `${ok} carte${ok > 1 ? "s" : ""} mise${ok > 1 ? "s" : ""} en vente${err ? ` (erreur : ${err})` : ""}.` : err || "Rien n'a été mis en vente.");
+        U.mk.tab = "mine"; try { await API().sync(); } catch (x) {} if (typeof go === "function") go("market"); else render(true);
+      }
+    });
+    const st = document.createElement("style"); st.textContent = ".mksellm{margin-top:8px}.mslist{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.msrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer}.msrow.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}.msrow input{width:18px;height:18px;accent-color:var(--green);flex:none}.msn{flex:1;min-width:0;display:flex;flex-direction:column}.msn b{font-size:14px;overflow-wrap:anywhere}.msn small{color:var(--muted);font-size:12px}.msrow em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}"; document.head.appendChild(st);
+  }
+
   let tries = 0;
   const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); applyFx(); applyRetro(); evApply(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
   setTimeout(boot, 1500);
