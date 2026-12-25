@@ -315,9 +315,9 @@ body.lowfx *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
     if (!U.a2hsDue || U.view === "reveal") return; const lay = document.getElementById("layer"); if (lay && lay.children.length) return; U.a2hsDue = 0;
     const ios = typeof IS_IOS !== "undefined" && IS_IOS, evt = typeof INSTALL_EVT !== "undefined" && INSTALL_EVT;
     modal(`<div class="pgwin"><div class="pgbig">📲</div><h2 style="justify-content:center"><span>Paddock sur ton écran d'accueil</span></h2><div class="fine" style="text-align:center">Ouvre le jeu d'un seul geste, en plein écran, et reçois les notifications de tes enchères et de tes paquets.</div>
-      ${ios ? '<div class="a2st"><div><b>1</b>Touche le bouton <b>Partager</b> en bas de Safari</div><div><b>2</b>Choisis <b>Sur l\'écran d\'accueil</b></div><div><b>3</b>Touche <b>Ajouter</b></div></div><button class="btn green block" data-act="close">J\'ai compris</button>'
+      ${ios ? '<div class="a2st"><div><b>1</b><span>Touche le bouton <b>Partager</b> en bas de Safari</span></div><div><b>2</b><span>Choisis <b>Sur l\'écran d\'accueil</b></span></div><div><b>3</b><span>Touche <b>Ajouter</b></span></div></div><button class="btn green block" data-act="close">J\'ai compris</button>'
         : evt ? '<button class="btn green block" data-act="a2hsgo">Installer Paddock</button><button class="btn ghost block" data-act="close">Plus tard</button>'
-        : '<div class="a2st"><div><b>1</b>Ouvre le menu <b>⋮</b> du navigateur</div><div><b>2</b>Choisis <b>Ajouter à l\'écran d\'accueil</b></div></div><button class="btn green block" data-act="close">J\'ai compris</button>'}</div>`);
+        : '<div class="a2st"><div><b>1</b><span>Ouvre le menu <b>⋮</b> du navigateur</span></div><div><b>2</b><span>Choisis <b>Ajouter à l\'écran d\'accueil</b></span></div></div><button class="btn green block" data-act="close">J\'ai compris</button>'}</div>`);
   }, 2500);
   OA.a2hsgo = async () => { try { closeModal(); INSTALL_EVT.prompt(); await INSTALL_EVT.userChoice; INSTALL_EVT = null; } catch (e) {} };
 
