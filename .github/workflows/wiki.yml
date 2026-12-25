@@ -1,0 +1,17 @@
+name: Wikipédia catégories
+on:
+  push:
+    branches: [photos-bot]
+    paths: ['tools/wiki.py', 'tools/wiki.json']
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/wiki.py
+      - run: |
+          git config user.name "paddock-bot" && git config user.email "bot@paddock.click"
+          git add tools/wiki_result.json && git commit -m "Résultat Wikipédia catégories" && git push origin HEAD:photos-bot
