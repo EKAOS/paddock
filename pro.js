@@ -41,9 +41,8 @@ body.lowfx #snow,body.lowfx .snowcap,body.lowfx .au-track{display:none!important
 body.lowfx .card.holo::after,body.lowfx .card.holo::before,body.lowfx .card .shine,body.lowfx .ed1tag,body.lowfx .decor{animation:none!important}
 body.lowfx *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .a2st{display:grid;gap:8px}.a2st div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);font-size:14px}.a2st div>b:first-child{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--green);color:#111;font-size:13px}
-.grecp{margin-top:14px}
+.grecp{margin-top:14px}.grecr{cursor:pointer}.greqp{margin-bottom:12px}.greqp .lrow{gap:8px}.greqp .btn{padding:8px 12px}
 .tierp{font-weight:800!important}.tierp.tier-bronze{background:rgba(205,127,50,.18)!important;color:#f0b27a!important}.tierp.tier-argent{background:rgba(203,213,225,.16)!important;color:#e2e8f0!important}.tierp.tier-or{background:rgba(245,196,81,.2)!important;color:#fde68a!important}.tierp.tier-platine{background:linear-gradient(90deg,rgba(125,211,252,.22),rgba(196,181,253,.22))!important;color:#e0f2fe!important}
-.pfid.pf3.tier-argent{box-shadow:inset 0 0 0 1px rgba(226,232,240,.35)}.pfid.pf3.tier-or{box-shadow:inset 0 0 0 1px rgba(245,196,81,.5),0 0 30px rgba(245,196,81,.12)}.pfid.pf3.tier-platine{box-shadow:inset 0 0 0 1px rgba(125,211,252,.55),0 0 34px rgba(167,139,250,.18)}
 .secg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.secc{display:grid;justify-items:center;text-align:center;gap:3px;padding:12px 8px;border-radius:14px;background:var(--panel2);border:1px solid var(--line2);opacity:.55}.secc.on{opacity:1;border-color:rgba(245,196,81,.45)}.secc span{font-size:26px}.secc b{font-size:13.5px}.secc small{font-size:11.5px;color:var(--muted)}
 body.retro{--bg:#12002b;--panel:#1d0640;--panel2:#26094f;--line:#3b0f6e;--line2:#4c1590;--green:#ff4fd8;--green-d:#a21caf;--text:#fdf4ff;--muted:#c4b5fd;background:#12002b;background-image:linear-gradient(transparent 0 calc(100% - 1px),rgba(255,79,216,.18) 0),linear-gradient(90deg,transparent 0 calc(100% - 1px),rgba(34,211,238,.14) 0);background-size:44px 44px;background-attachment:fixed}
 body.retro .btn.green,body.retro .btn.pro{background:linear-gradient(90deg,#ff4fd8,#22d3ee)!important;color:#12002b!important}
@@ -349,7 +348,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
       if (!ON() || S.guild || isLocked("guild")) return h;
       if (Date.now() - grecT > 300000) { grecT = Date.now(); R("guild_recruiting").then(r => { U.grec = r || []; if (U.view === "packs") render(true); }).catch(() => {}); }
       const L = (U.grec || []).slice(0, 2); if (!L.length) return h;
-      return h + `<div class="panel stack grecp"><div class="headrow"><b>🏁 Ces écuries recrutent</b></div>${L.map(r => `<div class="lrow"><div class="v6glogo sm" style="--gc:${esc(r.color || "#cfb27a")}">${esc(r.logo || "🏁")}</div><div class="grow" style="min-width:0"><b>${esc(r.name)}</b><div class="fine">${r.n} membre${r.n > 1 ? "s" : ""}${r.msg ? " · " + esc(r.msg) : ""}</div></div></div>`).join("")}<button class="btn ghost block" data-act="go" data-v="guild">Voir les écuries</button></div>`;
+      return h + `<div class="panel stack grecp"><div class="headrow"><b>🏁 Ces écuries recrutent</b></div>${L.map(r => `<div class="lrow grecr" data-act="ginfo" data-g="${esc(r.name)}" role="button"><div class="v6glogo sm" style="--gc:${esc(r.color || "#cfb27a")}">${esc(r.logo || "🏁")}</div><div class="grow" style="min-width:0"><b>${esc(r.name)}</b><div class="fine">${r.n} membre${r.n > 1 ? "s" : ""}${r.msg ? " · " + esc(r.msg) : ""}</div></div><button class="btn ghost" data-act="ginfo" data-g="${esc(r.name)}">Voir</button></div>`).join("")}<button class="btn ghost block" data-act="go" data-v="guild">Voir les écuries</button></div>`;
     } catch (e) { return h; }
   };
 
@@ -375,8 +374,6 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   V.profile = function () {
     let h = oProf.apply(this, arguments);
     try {
-      const lv = myLevel().lv, t = tierOf(lv);
-      h = h.replace('class="pfid pf3"', `class="pfid pf3 tier-${t[1]}"`);
       if (U.ptab === "tro") h += secretHTML();
     } catch (e) {}
     return h;
@@ -427,7 +424,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   let gmT = 0;
   async function gmLoad(force) {
     if (!ON() || !S.guild) return; if (!force && U.gmore && U.gmore._g === S.guild.name && Date.now() - gmT < 60000) return; gmT = Date.now();
-    try { const r = await R("guild_more", { gname: S.guild.name }); U.gmore = Object.assign({ _g: S.guild.name }, r || {}); if (U.view === "guild") render(true); } catch (e) {}
+    try { const r = await R("guild_more", { gname: S.guild.name }); U.gmore = Object.assign({ _g: S.guild.name }, r || {}); if (r && r.staff) { try { U.greqs = await R("guild_requests_list") || []; } catch (e) { U.greqs = []; } } else U.greqs = []; if (U.view === "guild") render(true); } catch (e) {}
   }
   const wkLbl = w => { const m = /^(\d{4})-(\d{2})$/.exec(w || ""); return m ? `sem. ${+m[2]}` : w; };
   const oGuild2 = V.guild;
@@ -442,7 +439,9 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     const W = M.war || {}, top = (W.top || []).slice(0, 5);
     const war = `<div class="panel stack" style="margin-top:12px"><div class="headrow"><b>⚔️ Guerre d'écuries</b><span class="pill">${W.on ? "EN COURS" : "Ven. 18 h → dim. 22 h"}</span></div>${W.on && top.length ? `<div class="fine">L'XP gagnée par les membres pendant le week-end compte. Top 3 : 5, 3 et 2 paquets pour chaque membre${lv >= 4 ? " (doublés pour vous)" : ""}.</div>${top.map((x, i) => `<div class="gwar ${x.n === S.guild.name ? "me" : ""}"><b>${i < 3 ? med(i + 1) : i + 1}</b><span class="grow">${esc(x.n)}</span><em>${fmt(x.pts)} XP</em></div>`).join("")}` : '<div class="fine">Chaque week-end, les écuries s\'affrontent : l\'XP gagnée par les membres du vendredi 18 h au dimanche 22 h compte. Les 3 meilleures gagnent des paquets et un trophée.</div>'}${(M.trophies || []).length ? `<div class="gtro">${M.trophies.slice(0, 8).map(t => `<span title="${esc(wkLbl(t.wk))}">${med(t.r)} ${esc(wkLbl(t.wk))}</span>`).join("")}</div>` : ""}</div>`;
     const log = (M.log || []).length ? `<details class="panel" style="margin-top:12px"><summary class="headrow" style="cursor:pointer"><b>📜 Historique</b><span class="pill">${M.log.length}</span></summary><div class="stack" style="margin-top:8px">${M.log.slice(0, 20).map(x => `<div class="mdrow"><span>${esc(x.t)}</span><em>${new Date(x.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</em></div>`).join("")}</div></details>` : "";
-    return pin + h + perkP + chest + war + log;
+    const RQ = M.staff ? (U.greqs || []) : [];
+    const reqs = RQ.length ? `<div class="panel stack greqp"><div class="headrow"><b>📨 Candidatures</b><span class="pill">${RQ.length}</span></div>${RQ.map(q => `<div class="lrow"><div class="grow" style="min-width:0"><b role="button" style="cursor:pointer" data-act="who" data-n="${esc(q.u)}">${esc(q.u)}</b><div class="fine">a postulé ${q.at ? new Date(q.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) : ""}</div></div><button class="btn green" data-act="ganswer" data-n="${esc(q.u)}" data-ok="1">Accepter</button><button class="btn ghost" data-act="ganswer" data-n="${esc(q.u)}" data-ok="">Refuser</button></div>`).join("")}</div>` : "";
+    return reqs + pin + h + perkP + chest + war + log;
   };
   Object.assign(OA, {
     gpinedit: () => { modal(`<h2><span>Annonce de l'écurie</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack"><textarea class="input" id="gpinin" maxlength="200" rows="4" placeholder="Ex. : guerre d'écuries ce week-end, tout le monde ouvre ses paquets !">${esc((U.gmore && U.gmore.pin) || "")}</textarea><button class="btn green block" data-act="gpinsave">Épingler</button></div>`); },
@@ -451,6 +450,22 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     gchput: async () => { const v = parseInt(($("#gcin") || {}).value) || 0; try { await R("guild_chest_put", { amount: v }); toast(`${fmt(v)} pistons déposés dans le coffre.`); await API().sync(); gmLoad(true); } catch (x) { toast(x.message); } },
     gchgive: async () => { const n = ($("#gcto") || {}).value, v = parseInt(($("#gcam") || {}).value) || 0; try { await R("guild_chest_give", { name: n, amount: v }); toast(`${fmt(v)} pistons envoyés à ${n}.`); gmLoad(true); } catch (x) { toast(x.message); } },
   });
+  // ---------- postuler dans une écurie ----------
+  let myReqT = 0;
+  function myReqLoad(force) { if (!ON() || S.guild || (!force && Date.now() - myReqT < 60000)) return Promise.resolve(); myReqT = Date.now(); return R("guild_my_requests").then(r => { U.myreqs = r || []; }).catch(() => {}); }
+  const oOG = window.OG;
+  if (oOG) window.OG = async g => {
+    await oOG(g); if (!ON() || S.guild) return; await myReqLoad();
+    const pp = $(".modal .pp"); if (!pp || !pp.querySelector("h2") || pp.querySelector(".gapb")) return;
+    const sent = (U.myreqs || []).includes(g), b = document.createElement("div"); b.className = "gapb"; b.style.marginTop = "14px";
+    b.innerHTML = sent ? `<button class="btn ghost block" disabled>✓ Candidature envoyée</button>` : `<button class="btn green block" data-act="gapply" data-g="${esc(g)}">📨 Postuler ${NB()}</button>`;
+    pp.appendChild(b);
+  };
+  Object.assign(OA, {
+    gapply: async (el, d) => { el.disabled = true; try { await R("guild_apply", { gname: d.g }); U.myreqs = (U.myreqs || []).concat(d.g); el.outerHTML = `<button class="btn ghost block" disabled>✓ Candidature envoyée</button>`; toast(`Candidature envoyée à ${d.g} ! Le chef va te répondre.`); } catch (x) { toast(x.message); el.disabled = false; } },
+    ganswer: async (el, d) => { el.disabled = true; try { await R("guild_answer", { name: d.n, ok: !!d.ok }); toast(d.ok ? `${d.n} a rejoint l'écurie 🏁` : `Candidature de ${d.n} refusée.`); U.greqs = (U.greqs || []).filter(q => q.u !== d.n); if (d.ok) { try { await API().sync(); } catch (e) {} } gmLoad(true); render(true); } catch (x) { toast(x.message); el.disabled = false; } }
+  });
+
   // niveau minimum : réglage du chef dans « Modifier l'écurie »
   const oGx2 = OA.gxedit;
   OA.gxedit = (el, d) => {
