@@ -905,6 +905,15 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     const st = document.createElement("style"); st.textContent = ".mksellm{margin-top:8px}.mslist{max-height:42vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.msrow{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer}.msrow.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}.msrow input{width:18px;height:18px;accent-color:var(--green);flex:none}.msn{flex:1;min-width:0;display:flex;flex-direction:column}.msn b{font-size:14px;overflow-wrap:anywhere}.msn small{color:var(--muted);font-size:12px}.msrow em{font-style:normal;font-weight:700;font-size:13px;white-space:nowrap}"; document.head.appendChild(st);
   }
 
+  // ---------- liste de voitures pas à jour (cache) : on recharge une fois ----------
+  {
+    const stale = () => { let k = 0; try { k = +sessionStorage.getItem("pd-stale") || 0; } catch (e) {} if (Date.now() - k < 600000) return; try { sessionStorage.setItem("pd-stale", Date.now()); } catch (e) {} toast("Nouvelles voitures disponibles, mise à jour du jeu…"); setTimeout(() => location.reload(), 1200); };
+    window.PD_STALE = stale;
+    const oCM = window.cardModal; if (oCM) window.cardModal = function (id) { if (!CARS[id]) { stale(); return; } return oCM.apply(this, arguments); };
+    setInterval(() => { if (typeof S === "undefined" || !S || !S.col) return; const bad = Object.keys(S.col).some(id => !CARS[id]) || (S.listings || []).some(l => !CARS[l.card]); if (bad) { if (S.listings) S.listings = S.listings.filter(l => CARS[l.card]); stale(); } }, 4000);
+    const oMk2 = V.market; if (oMk2) V.market = function () { if (S && S.listings && S.listings.some(l => !CARS[l.card])) S.listings = S.listings.filter(l => CARS[l.card]); return oMk2.apply(this, arguments); };
+  }
+
   let tries = 0;
   const boot = () => { if (typeof S !== "undefined" && S && S.user) { applyOpts(); applyFx(); applyRetro(); evApply(); proLoad(); } else if (tries++ < 60) setTimeout(boot, 1000); };
   setTimeout(boot, 1500);
