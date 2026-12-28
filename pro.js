@@ -603,12 +603,13 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
       if (typeof isVip === "function" && isVip(S.user.name)) return;
       try { localStorage.setItem(K, String(Date.now())); } catch (e) {}
       const d = document.createElement("div"); d.className = "crpop propop"; d.setAttribute("role", "status");
-      d.innerHTML = `<button class="x" aria-label="Fermer">✕</button><b>💜 Soutiens Paddock</b><br>Paddock est un jeu indépendant. Prendre <b style="color:inherit">Paddock Pro</b>, c'est nous aider à faire vivre le jeu et à ajouter toujours plus de voitures. En plus, tu gagnes un pack de 10 cartes par jour et +25 % d'XP.<div style="margin-top:10px"><button class="btn green" data-act="getpro" style="padding:8px 14px">Découvrir Paddock Pro</button></div>`;
-      const close = () => { d.classList.remove("on"); setTimeout(() => d.remove(), 500); };
+      d.innerHTML = `<button class="x" aria-label="Fermer">✕</button><b>💜 Soutiens Paddock</b>Paddock est un jeu indépendant. Prendre <b style="color:inherit">Paddock Pro</b>, c'est nous aider à faire vivre le jeu et à ajouter toujours plus de voitures. En plus, tu gagnes un pack de 10 cartes par jour et +25 % d'XP.<div style="margin-top:10px"><button class="btn green" data-act="getpro" style="padding:8px 14px">Découvrir Paddock Pro</button></div>`;
+      const close = () => { d.classList.remove("on"); const b = document.querySelector(".propbg"); if (b) { b.classList.remove("on"); setTimeout(() => b.remove(), 400); } setTimeout(() => d.remove(), 500); };
       d.querySelector(".x").onclick = close; d.querySelector("[data-act=getpro]").addEventListener("click", close);
-      document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
-      setTimeout(() => { if (d.isConnected) close(); }, 20000);
+      const bg = document.createElement("div"); bg.className = "propbg"; bg.onclick = close;
+      document.body.appendChild(bg); document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.classList.add("on"); bg.classList.add("on"); }));
     };
+    { const st = document.createElement("style"); st.textContent = ".crpop.propop{top:50%;transform:translate(-50%,-50%) scale(.85);opacity:0;z-index:9601;text-align:center;padding:22px 20px 18px;border-radius:22px;transition:transform .35s cubic-bezier(.2,.9,.3,1.3),opacity .25s}.crpop.propop.on{transform:translate(-50%,-50%) scale(1);opacity:1}.crpop.propop>b:first-of-type{font-size:18px;display:block;margin-bottom:6px}.propbg{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}.propbg.on{opacity:1}"; document.head.appendChild(st); }
     setTimeout(go, 45000);
   })();
 
