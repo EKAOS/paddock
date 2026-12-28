@@ -592,14 +592,14 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     setTimeout(go, 4000);
   })();
 
-  // annonce en haut : soutenir Paddock avec Pro (joueurs non Pro, au plus une fois tous les 3 jours)
+  // annonce en haut : soutenir Paddock avec Pro (joueurs non Pro, une seule fois, dès la connexion)
   (function proPop() {
-    const K = "paddock-propop", GAP = 3 * 864e5;
-    let last = 0; try { last = +localStorage.getItem(K) || 0; } catch (e) {}
-    if (Date.now() - last < GAP) return;
+    const K = "paddock-propop";
+    let seen = false; try { seen = !!localStorage.getItem(K); } catch (e) {}
+    if (seen) return;
     let tries = 0;
     const go = () => {
-      if (!document.body || !ON() || !S || !S.user || document.querySelector(".crpop") || document.querySelector(".overlay") || document.querySelector(".gfpack")) { if (++tries < 120) setTimeout(go, 3000); return; }
+      if (!document.body || !ON() || !S || !S.user || document.querySelector(".crpop") || document.querySelector(".overlay") || document.querySelector(".gfpack")) { if (++tries < 400) setTimeout(go, 1500); return; }
       if (typeof isVip === "function" && isVip(S.user.name)) return;
       try { localStorage.setItem(K, String(Date.now())); } catch (e) {}
       const d = document.createElement("div"); d.className = "crpop propop"; d.setAttribute("role", "status");
@@ -610,7 +610,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
       document.body.appendChild(bg); document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.classList.add("on"); bg.classList.add("on"); }));
     };
     { const st = document.createElement("style"); st.textContent = ".crpop.propop{top:50%;transform:translate(-50%,-50%) scale(.85);opacity:0;z-index:9601;text-align:center;padding:22px 20px 18px;border-radius:22px;transition:transform .35s cubic-bezier(.2,.9,.3,1.3),opacity .25s}.crpop.propop.on{transform:translate(-50%,-50%) scale(1);opacity:1}.crpop.propop>b:first-of-type{font-size:18px;display:block;margin-bottom:6px}.propbg{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}.propbg.on{opacity:1}"; document.head.appendChild(st); }
-    setTimeout(go, 45000);
+    setTimeout(go, 2000);
   })();
 
   // ================= ATELIER : recyclage et fabrication =================
