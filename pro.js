@@ -592,6 +592,26 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     setTimeout(go, 4000);
   })();
 
+  // annonce en haut : soutenir Paddock avec Pro (joueurs non Pro, au plus une fois tous les 3 jours)
+  (function proPop() {
+    const K = "paddock-propop", GAP = 3 * 864e5;
+    let last = 0; try { last = +localStorage.getItem(K) || 0; } catch (e) {}
+    if (Date.now() - last < GAP) return;
+    let tries = 0;
+    const go = () => {
+      if (!document.body || !ON() || !S || !S.user || document.querySelector(".crpop") || document.querySelector(".overlay") || document.querySelector(".gfpack")) { if (++tries < 120) setTimeout(go, 3000); return; }
+      if (typeof isVip === "function" && isVip(S.user.name)) return;
+      try { localStorage.setItem(K, String(Date.now())); } catch (e) {}
+      const d = document.createElement("div"); d.className = "crpop propop"; d.setAttribute("role", "status");
+      d.innerHTML = `<button class="x" aria-label="Fermer">✕</button><b>💜 Soutiens Paddock</b><br>Paddock est un jeu indépendant. Prendre <b style="color:inherit">Paddock Pro</b>, c'est nous aider à faire vivre le jeu et à ajouter toujours plus de voitures. En plus, tu gagnes un pack de 10 cartes par jour et +25 % d'XP.<div style="margin-top:10px"><button class="btn green" data-act="getpro" style="padding:8px 14px">Découvrir Paddock Pro</button></div>`;
+      const close = () => { d.classList.remove("on"); setTimeout(() => d.remove(), 500); };
+      d.querySelector(".x").onclick = close; d.querySelector("[data-act=getpro]").addEventListener("click", close);
+      document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("on")));
+      setTimeout(() => { if (d.isConnected) close(); }, 20000);
+    };
+    setTimeout(go, 45000);
+  })();
+
   // ================= ATELIER : recyclage et fabrication =================
   const DV = { C: 1, PC: 2, R: 5, SR: 12, UR: 30, L: 80 };
   const CR_NEW = { C: 50, PC: 80, R: 150, SR: 300, UR: 600, L: 1200 }, CR_DL = Date.parse("2026-12-26T12:00:00Z");
