@@ -613,6 +613,47 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     setTimeout(go, 2000);
   })();
 
+  // notifications téléphone réparées : bulle une seule fois pour se réabonner
+  Object.assign(OA, {
+    pushfresh: async el => {
+      if (el) el.disabled = true;
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm !== "granted") { toast("Notifications refusées."); return; }
+        const key = await R("get_push_key"); if (!key) throw new Error("Notifications pas encore disponibles.");
+        const reg = await navigator.serviceWorker.ready, old = await reg.pushManager.getSubscription();
+        if (old) { await R("delete_push", { endpoint: old.endpoint }).catch(() => {}); await old.unsubscribe().catch(() => {}); }
+        const p = "=".repeat((4 - key.length % 4) % 4), b = atob((key + p).replace(/-/g, "+").replace(/_/g, "/"));
+        const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, c => c.charCodeAt(0)) }), j = sub.toJSON();
+        await R("save_push", { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth });
+        toast("Notifications activées sur ce téléphone.");
+      } catch (x) { toast(x.message || "Impossible d'activer les notifications."); }
+      finally { const d = document.querySelector(".ntpop"); if (d) d.querySelector(".x").click(); }
+    },
+  });
+  (function notifPop() {
+    const K = "paddock-ntpop";
+    let seen = false; try { seen = !!localStorage.getItem(K); } catch (e) {}
+    if (seen || !("serviceWorker" in navigator && "PushManager" in window && "Notification" in window && /^https:/.test(location.protocol))) return;
+    if (Notification.permission === "denied") return;
+    { const st = document.createElement("style"); st.textContent = ".crpop.ntpop{top:50%;transform:translate(-50%,-50%) scale(.85);opacity:0;z-index:9601;text-align:center;padding:22px 20px 18px;border-radius:22px;transition:transform .35s cubic-bezier(.2,.9,.3,1.3),opacity .25s}.crpop.ntpop.on{transform:translate(-50%,-50%) scale(1);opacity:1}.crpop.ntpop>b:first-of-type{font-size:18px;display:block;margin-bottom:6px}.ntbg{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}.ntbg.on{opacity:1}"; document.head.appendChild(st); }
+    let tries = 0;
+    const go = () => {
+      if (!document.body || !ON() || !S || !S.user || document.querySelector(".crpop") || document.querySelector(".overlay") || document.querySelector(".gfpack")) { if (++tries < 400) setTimeout(go, 1500); return; }
+      try { localStorage.setItem(K, "1"); } catch (e) {}
+      const had = Notification.permission === "granted";
+      const d = document.createElement("div"); d.className = "crpop ntpop"; d.setAttribute("role", "status");
+      d.innerHTML = had
+        ? `<button class="x" aria-label="Fermer">✕</button><b>🔔 Notifications réparées</b>Les notifications sur téléphone ne passaient plus toutes. Touche le bouton pour les réactiver sur ce téléphone.<div style="margin-top:12px"><button class="btn green" data-act="pushfresh" style="padding:8px 14px">Réactiver les notifications</button></div>`
+        : `<button class="x" aria-label="Fermer">✕</button><b>🔔 Active les notifications</b>Sois prévenu sur ton téléphone quand ton enchère est dépassée, quand tes paquets sont prêts ou quand on t'écrit.<div style="margin-top:12px"><button class="btn green" data-act="pushfresh" style="padding:8px 14px">Activer les notifications</button></div>`;
+      const bg = document.createElement("div"); bg.className = "ntbg";
+      const close = () => { d.classList.remove("on"); bg.classList.remove("on"); setTimeout(() => { d.remove(); bg.remove(); }, 450); };
+      d.querySelector(".x").onclick = close; bg.onclick = close;
+      document.body.appendChild(bg); document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.classList.add("on"); bg.classList.add("on"); }));
+    };
+    setTimeout(go, 2500);
+  })();
+
   // ================= ATELIER : recyclage et fabrication =================
   const DV = { C: 1, PC: 2, R: 5, SR: 12, UR: 30, L: 80 };
   const CR_NEW = { C: 50, PC: 80, R: 150, SR: 300, UR: 600, L: 1200 }, CR_DL = Date.parse("2026-12-26T12:00:00Z");
