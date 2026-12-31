@@ -774,6 +774,57 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   if (oNm) window.nm = n => { const h = oNm(n); if (gbOff || (U && (U.view === "ranking" || U.view === "profile"))) return h; const b = U && U.gbdg && U.gbdg[n]; if (!b) return h; return h.replace(/<\/span>$/, `<span class="gbdg" style="--gc:${esc(b.c)}" title="Écurie ${esc(b.g)}">${esc(b.l)}</span></span>`); };
   const oPH = window.profileHTML;
   if (oPH) window.profileHTML = function () { gbOff++; try { return oPH.apply(this, arguments); } finally { gbOff--; } };
+  // ================= CODES CRÉATEUR (bêta) =================
+  { const st = document.createElement("style"); st.textContent = ".ccbdg{display:inline-grid;place-items:center;height:18px;padding:0 5px;margin-left:4px;border-radius:6px;font-size:10px;font-weight:800;letter-spacing:.04em;line-height:1;vertical-align:middle;color:#fff;background:linear-gradient(135deg,#a855f7,#ec4899)}.ccbox{border:1px solid var(--gold,#cfb27a);border-radius:14px;padding:12px 14px;margin-bottom:12px;background:var(--panel2,rgba(255,255,255,.04))}.ccbox b.k{font-size:20px;letter-spacing:.08em;color:var(--gold,#cfb27a)}.ccstats{display:flex;gap:16px;margin-top:6px}.ccstats div{display:grid}.ccstats b{font-size:18px}"; document.head.appendChild(st); }
+  let ccNames = null, ccT = 0;
+  const ccLoad = () => { if (!ON() || Date.now() - ccT < 600000) return; ccT = Date.now(); R("creator_names").then(r => { ccNames = new Set(Array.isArray(r) ? r : []); try { render(true); } catch (e) {} }).catch(() => {}); };
+  const oNm2 = window.nm;
+  if (oNm2) window.nm = n => { const h = oNm2(n); ccLoad(); if (!ccNames || !ccNames.has(n) || gbOff || (U && (U.view === "ranking" || U.view === "profile"))) return h; return h.replace(/<\/span>$/, `<span class="ccbdg" title="Créateur Paddock">CRÉA</span></span>`); };
+  // le joueur entre un code créateur au même endroit que les codes de triche
+  const oChok = OA.chok;
+  OA.chok = async (el, d, e) => {
+    const i = document.getElementById("chcode"), c = (i && i.value || "").trim();
+    if (!c || !ON()) return oChok(el, d, e);
+    let r;
+    try { r = await R("use_creator_code", { c }); } catch (x) { return toast(x.message); }
+    if (!r || r.none) return oChok(el, d, e);
+    S.packs += r.packs || 0; U.mycc = undefined;
+    [660, 880, 1100, 1320].forEach((f, k) => setTimeout(() => blip(f, .1), k * 110));
+    modal(`<div class="chwin"><div class="che">🎬</div><h2>CODE CRÉATEUR</h2><div style="color:var(--muted)">Merci de soutenir <b style="color:var(--text)">${esc(r.creator || "ce créateur")}</b> ! Le cadeau est dans ton garage.</div><div class="chr"><span>+${r.packs} paquets</span></div><button class="btn green block" data-act="close">Super !</button></div>`, 1);
+    try { V6API.sync().then(() => render(true)).catch(() => {}); } catch (x) {}
+  };
+  // le créateur voit son code et ses chiffres dans la page des codes
+  const oCheat = window.cheatPanel;
+  if (typeof oCheat === "function") window.cheatPanel = function () {
+    const h = oCheat.apply(this, arguments);
+    if (!ON()) return h;
+    if (U.mycc === undefined) { U.mycc = null; R("my_creator_code").then(r => { U.mycc = r || false; render(true); }).catch(() => { U.mycc = false; }); }
+    const m = U.mycc;
+    const hint = `<div class="fine" style="margin:0 0 10px">🎬 Un code créateur ? Entre-le ici aussi : 10 paquets offerts (une fois par compte).</div>`;
+    if (!m) return hint + h;
+    return `<div class="ccbox"><div class="fine" style="margin:0">Ton code créateur${m.active ? "" : " (désactivé)"}</div><b class="k">${esc(m.code)}</b><div class="ccstats"><div><b>${fmt(m.uses || 0)}</b><small>joueur${(m.uses || 0) > 1 ? "s" : ""}</small></div><div><b>${fmt(m.earned || 0)}</b><small>pistons gagnés</small></div><div><b>${fmt(m.reward || 0)}</b><small>par joueur</small></div></div></div>` + hint + h;
+  };
+  // Modération (admin) : gérer les codes créateur
+  const oModCC = V.mod;
+  const amAdmin = () => { try { return !!A(S.user.name).admin; } catch (e) { return false; } };
+  if (typeof oModCC === "function") V.mod = function () { const h = oModCC.apply(this, arguments); return amAdmin() ? `<button class="btn ghost block" data-act="modcc" style="margin-bottom:10px">🎬 Codes créateur</button>` + h : h; };
+  Object.assign(OA, {
+    modcc: async () => {
+      let L = []; try { L = await R("mod_creator_list") || []; } catch (x) { return toast(x.message); }
+      modal(`<h2><span>Codes créateur</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2>
+<div class="fine">Le joueur qui entre le code gagne 10 paquets (une fois par compte). Le créateur gagne des pistons par joueur (100 joueurs payés par jour au plus).</div>
+<div class="stack" style="margin:10px 0"><input id="ccc" placeholder="Code (ex. TURBO)" maxlength="20" autocapitalize="characters" autocomplete="off"><input id="ccu" placeholder="Pseudo du créateur" autocomplete="off"><input id="ccp" type="number" min="0" max="1000" value="50" placeholder="Pistons par joueur"><button class="btn green block" data-act="modccsave">Créer le code</button></div>
+<div class="stack" style="max-height:50vh;overflow:auto">${L.length ? L.map(x => `<div class="lrow" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(x.code)}</b><span class="pill">${x.active ? "actif" : "désactivé"}</span></div><div class="fine">${esc(x.u || "?")} · ${fmt(x.uses)} joueur${x.uses > 1 ? "s" : ""} · ${fmt(x.earned)} pistons gagnés · ${fmt(x.reward)} par joueur</div><div class="row" style="gap:8px;margin-top:6px"><button class="btn ghost" style="flex:1" data-act="modcctog" data-c="${esc(x.code)}" data-u="${esc(x.u || "")}" data-p="${x.reward}" data-on="${x.active ? 0 : 1}">${x.active ? "Désactiver" : "Réactiver"}</button><button class="btn ghost" style="flex:1" data-act="modccdel" data-c="${esc(x.code)}">Supprimer</button></div></div>`).join("") : `<div class="fine">Aucun code pour l'instant.</div>`}</div>`, 1);
+    },
+    modccsave: async el => {
+      const c = (document.getElementById("ccc").value || "").trim(), u = (document.getElementById("ccu").value || "").trim(), p = +document.getElementById("ccp").value || 0;
+      if (!c || !u) return toast("Entre le code et le pseudo du créateur.");
+      el.disabled = true;
+      try { await R("mod_creator_save", { c, uname: u, pts: p, on_: true }); ccT = 0; toast("Code créateur enregistré."); OA.modcc(); } catch (x) { toast(x.message); el.disabled = false; }
+    },
+    modcctog: async (el, d) => { el.disabled = true; try { await R("mod_creator_save", { c: d.c, uname: d.u, pts: +d.p, on_: d.on === "1" }); ccT = 0; OA.modcc(); } catch (x) { toast(x.message); el.disabled = false; } },
+    modccdel: async (el, d) => { el.disabled = true; try { await R("mod_creator_delete", { c: d.c }); ccT = 0; toast("Code supprimé."); OA.modcc(); } catch (x) { toast(x.message); el.disabled = false; } },
+  });
   // page
   const SUBS = [["home", "Accueil"], ["pilots", "Pilotes"], ["garage", "Garage"], ["war", "Guerre"], ["log", "Historique"]];
   function gHeader(P) {
