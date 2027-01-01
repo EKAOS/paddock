@@ -849,7 +849,33 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
   // Modération (admin) : gérer les codes créateur
   const oModCC = V.mod;
   const amAdmin = () => { try { return !!A(S.user.name).admin; } catch (e) { return false; } };
-  if (typeof oModCC === "function") V.mod = function () { const h = oModCC.apply(this, arguments); return amAdmin() ? `<button class="btn ghost block" data-act="modcc" style="margin-bottom:10px">🎬 Codes créateur</button>` + h : h; };
+  if (typeof oModCC === "function") V.mod = function () { const h = oModCC.apply(this, arguments); return amAdmin() ? `<div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ghost" data-act="modccreq" style="flex:1">🎬 Demandes de créateurs</button><button class="btn ghost" data-act="modcc" style="flex:1">🎬 Codes créateur</button></div>` + h : h; };
+  const isCCReq = b => b && (b.page === "createur" || /^🎬 DEMANDE DE CODE CRÉATEUR/.test(b.txt || ""));
+  const fDate = t => new Date(t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  Object.assign(OA, {
+    // les bugs sans les demandes de créateurs
+    modbugs: async () => {
+      modal(`<h2><span>Bugs signalés</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="spin"></div>`);
+      let L = []; try { L = (await R("mod_bug_reports")) || []; } catch (x) { toast(x.message); }
+      L = L.filter(b => !isCCReq(b)); U.bugs = L;
+      modal(`<h2><span>Bugs signalés</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="stack" style="max-height:72vh;overflow:auto">${L.map((b, i) => `<div class="lrow" style="display:block;${b.done ? "opacity:.5" : ""}"><div style="font-size:14px;white-space:pre-wrap">${esc(b.txt)}</div>${b.img ? `<img src="${b.img}" alt="Capture" style="margin-top:8px;max-height:220px;border-radius:10px;cursor:zoom-in" data-act="modbugimg" data-i="${i}">` : ""}<div class="fine" style="text-align:left">${esc(b.u || "?")} · ${fDate(b.at)}${b.page ? " · écran " + esc(b.page) : ""}<br>${esc(b.ua || "")}</div><button class="btn ghost" style="margin-top:6px" data-act="modbugok" data-id="${b.id}">${b.done ? "↩︎ Remettre à traiter" : "✓ Réglé"}</button></div>`).join("") || '<div class="fine">Aucun bug signalé pour le moment.</div>'}</div>`);
+    },
+    modccreq: async () => {
+      modal(`<h2><span>Demandes de créateurs</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="spin"></div>`);
+      let L = []; try { L = (await R("mod_bug_reports")) || []; } catch (x) { toast(x.message); }
+      L = L.filter(isCCReq).sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0));
+      const field = (t, k) => { const m = (t || "").match(new RegExp("^" + k + " : (.*)$", "m")); return m ? m[1].trim() : ""; };
+      modal(`<h2><span>Demandes de créateurs</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2><div class="fine">${L.filter(b => !b.done).length} à traiter.</div><div class="stack" style="max-height:70vh;overflow:auto">${L.map(b => { const net = field(b.txt, "Réseau"), acc = field(b.txt, "Compte"), sub = field(b.txt, "Abonnés"), msg = field(b.txt, "Message"); return `<div class="lrow" style="display:block;${b.done ? "opacity:.5" : ""}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${nm(b.u || "?")}</b><span class="pill">${esc(net || "?")}</span></div><div style="margin-top:4px;font-size:14px">${esc(acc || "?")} · ${esc(sub || "?")} abonnés</div>${msg ? `<div class="fine" style="text-align:left;white-space:pre-wrap">« ${esc(msg)} »</div>` : ""}<div class="fine" style="text-align:left">${fDate(b.at)}</div><div class="row" style="gap:8px;margin-top:6px">${b.done ? "" : `<button class="btn green" style="flex:1" data-act="modccmk" data-u="${esc(b.u || "")}" data-h="${esc(acc)}" data-id="${b.id}">Créer son code</button>`}<button class="btn ghost" style="flex:1" data-act="modccreqok" data-id="${b.id}">${b.done ? "↩︎ Remettre à traiter" : "✓ Traitée"}</button></div></div>`; }).join("") || '<div class="fine">Aucune demande pour le moment.</div>'}</div>`, 1);
+    },
+    modccreqok: async (el, d) => { el.disabled = true; try { await R("mod_bug_done", { bid: +d.id }); OA.modccreq(); } catch (x) { toast(x.message); el.disabled = false; } },
+    modccmk: async (el, d) => {
+      U.ccReqId = +d.id || null;
+      await OA.modcc();
+      const c = document.getElementById("ccc"), u = document.getElementById("ccu");
+      if (u) u.value = d.u || "";
+      if (c) c.value = (d.h || d.u || "").replace(/^@/, "").replace(/[^A-Za-z0-9_-]/g, "").toUpperCase().slice(0, 20);
+    },
+  });
   Object.assign(OA, {
     modcc: async () => {
       let L = []; try { L = await R("mod_creator_list") || []; } catch (x) { return toast(x.message); }
@@ -862,7 +888,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
       const c = (document.getElementById("ccc").value || "").trim(), u = (document.getElementById("ccu").value || "").trim(), p = +document.getElementById("ccp").value || 0;
       if (!c || !u) return toast("Entre le code et le pseudo du créateur.");
       el.disabled = true;
-      try { await R("mod_creator_save", { c, uname: u, pts: p, on_: true }); ccT = 0; toast("Code créateur enregistré."); OA.modcc(); } catch (x) { toast(x.message); el.disabled = false; }
+      try { await R("mod_creator_save", { c, uname: u, pts: p, on_: true }); ccT = 0; if (U.ccReqId) { const id = U.ccReqId; U.ccReqId = null; await R("mod_bug_done", { bid: id }).catch(() => {}); } toast("Code créateur enregistré."); OA.modcc(); } catch (x) { toast(x.message); el.disabled = false; }
     },
     modcctog: async (el, d) => { el.disabled = true; try { await R("mod_creator_save", { c: d.c, uname: d.u, pts: +d.p, on_: d.on === "1" }); ccT = 0; OA.modcc(); } catch (x) { toast(x.message); el.disabled = false; } },
     modccdel: async (el, d) => { el.disabled = true; try { await R("mod_creator_delete", { c: d.c }); ccT = 0; toast("Code supprimé."); OA.modcc(); } catch (x) { toast(x.message); el.disabled = false; } },
