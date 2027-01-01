@@ -1047,6 +1047,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
  <div class="fine" style="text-align:left;margin:0">Coche les cartes à vendre (${left()} place${left() > 1 ? "s" : ""} libre${left() > 1 ? "s" : ""} au marché). Chaque carte part avec le même réglage.</div>
  <input class="input" id="msq" placeholder="Marque, modèle…" value="${esc(U.msq || "")}" autocomplete="off">
  <div class="spt"><button class="${U.msall ? "" : "on"}" data-act="msall" data-v="0">Doublons</button><button class="${U.msall ? "on" : ""}" data-act="msall" data-v="1">Toutes</button></div>
+ <button class="btn ghost block" data-act="msallsel">☑︎ Cocher tous mes doublons</button>
  <div class="mslist" id="mslist">${listHTML()}</div>
  <div class="field"><label for="msprice">Mise de départ</label><select class="select" id="msmode"><option value="sug">Prix conseillé de chaque carte</option><option value="fix">Même prix pour toutes</option></select><input class="input" id="msprice" inputmode="numeric" placeholder="Prix en pistons" style="margin-top:6px;display:none"></div>
  <div class="field"><label for="msdur">Durée</label><select class="select" id="msdur"><option value="5">5 minutes</option><option value="60" selected>1 heure</option><option value="360">6 heures</option><option value="720">12 heures</option></select></div>
@@ -1074,6 +1075,7 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     };
     Object.assign(OA, {
       msell: () => { U.msel = {}; U.msq = ""; msModal(); },
+      msallsel: () => { U.msall = false; U.msq = ""; U.msel = {}; const l = left(); Object.keys(S.col).filter(id => S.col[id] > 1 && CARS[id]).sort((a, b) => RAR.indexOf(CARS[a].r) - RAR.indexOf(CARS[b].r)).slice(0, l).forEach(id => { U.msel[id] = 1; }); msModal(); const n = count(); toast(n ? `${n} doublon${n > 1 ? "s" : ""} coché${n > 1 ? "s" : ""}${n >= l ? ` (maximum ${l} : places libres au marché)` : ""}.` : "Aucun doublon à vendre."); },
       msall: (el, d) => { U.msall = d.v === "1"; const l = $("#mslist"); if (l) l.innerHTML = listHTML(); el.parentNode.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); },
       msgo: async el => {
         const sel = Object.keys(U.msel || {}).slice(0, left()); if (!sel.length) { toast("Coche au moins une carte."); return; }
