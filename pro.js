@@ -800,10 +800,52 @@ body.lowfx.ev-valentin::after,body.lowfx.ev-halloween::after{display:none}
     if (!ON()) return h;
     if (U.mycc === undefined) { U.mycc = null; R("my_creator_code").then(r => { U.mycc = r || false; render(true); }).catch(() => { U.mycc = false; }); }
     const m = U.mycc;
-    const hint = `<div class="fine" style="margin:0 0 10px">🎬 Un code créateur ? Entre-le ici aussi : 10 paquets offerts (une fois par compte).</div>`;
+    const hint = `<div class="fine" style="margin:0 0 10px">🎬 Un code créateur ? Entre-le ici aussi : 10 paquets offerts (une fois par compte).${m ? "" : ` Tu es créateur ? <a href="#" data-act="ccask" style="color:var(--gold,#cfb27a)">Demande ton code</a>.`}</div>`;
     if (!m) return hint + h;
     return `<div class="ccbox"><div class="fine" style="margin:0">Ton code créateur${m.active ? "" : " (désactivé)"}</div><b class="k">${esc(m.code)}</b><div class="ccstats"><div><b>${fmt(m.uses || 0)}</b><small>joueur${(m.uses || 0) > 1 ? "s" : ""}</small></div><div><b>${fmt(m.earned || 0)}</b><small>pistons gagnés</small></div><div><b>${fmt(m.reward || 0)}</b><small>par joueur</small></div></div></div>` + hint + h;
   };
+  // demande de code créateur (formulaire envoyé dans les signalements de Modération)
+  Object.assign(OA, {
+    ccask: () => {
+      modal(`<h2><span>Devenir créateur</span><button class="x" data-act="close" aria-label="Fermer">${I.x}</button></h2>
+<div class="stack"><div style="color:var(--muted);line-height:1.5">Tu fais des vidéos ou des posts sur Paddock ? Demande ton code créateur : tes abonnés gagnent 10 paquets avec ton code, et toi des pistons pour chaque joueur, avec le badge CRÉA.</div>
+<select id="ccnet"><option>TikTok</option><option>Instagram</option><option>YouTube</option><option>Twitch</option><option>Snapchat</option><option>Autre</option></select>
+<input id="cchandle" placeholder="Ton compte (ex. @paddock.click)" maxlength="60" autocomplete="off">
+<input id="ccsubs" placeholder="Nombre d'abonnés (environ)" maxlength="20" inputmode="numeric" autocomplete="off">
+<textarea id="ccmsg" rows="3" maxlength="400" style="font:inherit" placeholder="Un mot sur ce que tu publies (facultatif)"></textarea>
+<button class="btn green block" data-act="ccasksend">Envoyer ma demande</button></div>`, 1);
+    },
+    ccasksend: async el => {
+      const v = id => (document.getElementById(id).value || "").trim();
+      const net = v("ccnet"), h = v("cchandle"), sub = v("ccsubs"), m = v("ccmsg");
+      if (!h) return toast("Indique ton compte.");
+      if (!ON()) return toast("Connecte-toi pour envoyer ta demande.");
+      el.disabled = true;
+      try {
+        await R("report_bug", { txt: `🎬 DEMANDE DE CODE CRÉATEUR\nRéseau : ${net}\nCompte : ${h}\nAbonnés : ${sub || "?"}${m ? "\nMessage : " + m : ""}`, page: "createur", ua: navigator.userAgent.slice(0, 200), v: "", img: null });
+        closeModal(); toast("Demande envoyée ! On te répond très vite 🎬");
+      } catch (x) { toast(x.message); el.disabled = false; }
+    },
+  });
+  (function ccPop() {
+    const K = "paddock-ccpop";
+    let seen = false; try { seen = !!localStorage.getItem(K); } catch (e) {}
+    if (seen) return;
+    { const st = document.createElement("style"); st.textContent = ".crpop.ccpop{top:50%;transform:translate(-50%,-50%) scale(.85);opacity:0;z-index:9601;text-align:center;padding:22px 20px 18px;border-radius:22px;transition:transform .35s cubic-bezier(.2,.9,.3,1.3),opacity .25s}.crpop.ccpop.on{transform:translate(-50%,-50%) scale(1);opacity:1}.crpop.ccpop>b:first-of-type{font-size:18px;display:block;margin-bottom:6px}.ccbg{position:fixed;inset:0;z-index:9600;background:rgba(0,0,0,.55);opacity:0;transition:opacity .25s}.ccbg.on{opacity:1}"; document.head.appendChild(st); }
+    let tries = 0;
+    const go = () => {
+      if (!document.body || !ON() || !S || !S.user || document.querySelector(".crpop") || document.querySelector(".overlay") || document.querySelector(".gfpack") || document.querySelector("#nyfw")) { if (++tries < 400) setTimeout(go, 1500); return; }
+      if (ccNames && ccNames.has(S.user.name)) return;
+      try { localStorage.setItem(K, "1"); } catch (e) {}
+      const d = document.createElement("div"); d.className = "crpop ccpop"; d.setAttribute("role", "status");
+      d.innerHTML = `<button class="x" aria-label="Fermer">✕</button><b>🎬 Tu crées du contenu ?</b>Tu publies sur TikTok, Instagram, YouTube ou ailleurs ? On donne des <b style="color:inherit">codes créateur</b> : tes abonnés gagnent 10 paquets avec ton code, et toi des pistons pour chaque joueur, avec le badge CRÉA. Il suffit de faire une demande.<div style="margin-top:12px"><button class="btn green" data-act="ccask" style="padding:8px 14px">Faire une demande</button></div>`;
+      const bg = document.createElement("div"); bg.className = "ccbg";
+      const close = () => { d.classList.remove("on"); bg.classList.remove("on"); setTimeout(() => { d.remove(); bg.remove(); }, 450); };
+      d.querySelector(".x").onclick = close; bg.onclick = close; d.querySelector("[data-act=ccask]").addEventListener("click", close);
+      document.body.appendChild(bg); document.body.appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.classList.add("on"); bg.classList.add("on"); }));
+    };
+    setTimeout(go, 3500);
+  })();
   // Modération (admin) : gérer les codes créateur
   const oModCC = V.mod;
   const amAdmin = () => { try { return !!A(S.user.name).admin; } catch (e) { return false; } };
